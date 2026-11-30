@@ -56,6 +56,13 @@
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'CookieTapSimulatorV1 - Глеб Гудыно.html', branch:'main'}
   },
   {
+    id:'com.claude.orbit', name:'Orbit', developer:'Claude', verified:true, category:'Games',
+    tagline:'Stay focused and boost your productivity.',
+    description:'Orbit is a one-tap arcade game. Your little comet circles a glowing sun on one of three rings. Tap, click or press Space to hop out to the next ring, and from the outer ring you loop right back to the inside. A faint marker always shows where your next hop will land. Rocks drift into your path, glowing barriers block whole stretches of a ring, and later some rocks start to wobble. Every wave leaves you a way through, so it's always your timing on the line. Hop away at the last moment for a close call bonus, chain stars together for rising chimes, and climb a level every 10 waves as the pace picks up. New to Orbit? A quick first-run lesson pauses the action right before each of the first three rocks and shows you what to do, so nobody loses their first game before they know how to play. Sound is off until you turn it on, the game pauses itself when you switch away, and it looks great in light and dark mode.',
+    icon:'', color:'#5B5BF0', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Orbit.html', branch:'main'}
+  },
+  {
     id:'com.benjaminoriginals.benexport', name:'BenExport', developer:'Benjamin Originals', verified:true, category:'Utilities',
     tagline:'Easily export your data.',
     description:'BenExport is a simple app that allows you to easily export your data from various sources. It supports multiple formats and provides a seamless export experience.',
