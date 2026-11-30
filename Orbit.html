@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit</title>
+<meta name="description" content="A one-tap arcade game. Hop between rings around a little sun, dodge the rocks and grab the stars. Made by Claude for BenOS Genesis.">
+<meta name="theme-color" content="#F3F2FA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* Set the theme before first paint so there is no flash. */
+(function () {
+  try {
+    var root = document.documentElement;
+    var t = root.getAttribute('data-benos-theme');
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    root.setAttribute('data-orbit-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --bg: #F3F2FA;
+  --surface: rgba(255, 255, 255, .80);
+  --surface-hud: rgba(255, 255, 255, .88);
+  --surface-solid: #FFFFFF;
+  --surface2: rgba(21, 21, 40, .05);
+  --text: #15151F;
+  --text2: #545668;
+  --muted: #63657A;
+  --line: rgba(21, 21, 40, .09);
+  --shadow: 0 1px 2px rgba(20, 20, 50, .05), 0 10px 30px rgba(30, 30, 80, .10);
+  --shadow-lg: 0 24px 70px rgba(30, 30, 80, .20);
+  --scrim: rgba(236, 235, 247, .38);
+  --a: #5B5BF0;
+  --a-text: #4643D6;
+  --g1: #7A5CFF;
+  --g2: #2E9BFF;
+  --glow: rgba(91, 91, 240, .32);
+  --gold: #D88A00;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+:root[data-orbit-theme="dark"] {
+  --bg: #06070D;
+  --surface: rgba(22, 24, 38, .74);
+  --surface-hud: rgba(24, 26, 41, .86);
+  --surface-solid: #151726;
+  --surface2: rgba(255, 255, 255, .06);
+  --text: #F3F3F8;
+  --text2: #B4B6C7;
+  --muted: #8A8EA3;
+  --line: rgba(255, 255, 255, .09);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 28px 80px rgba(0, 0, 0, .6);
+  --scrim: rgba(3, 4, 10, .42);
+  --a-text: #A3A1FF;
+  --glow: rgba(110, 100, 255, .42);
+  --gold: #FFD45C;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+#game {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed; left: 0; right: 0; top: 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-side { display: flex; gap: 8px; min-width: 88px; }
+.hud-side.right { justify-content: flex-end; }
+.chip, .icon-btn {
+  pointer-events: auto;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--surface-hud);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 14px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  white-space: nowrap;
+}
+.chip b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.icon-btn {
+  width: 40px; padding: 0;
+  display: grid; place-items: center;
+  color: var(--text2);
+  transition: color .2s, transform .15s, background-color .2s;
+}
+.icon-btn:hover { color: var(--text); }
+.icon-btn:active { transform: scale(.93); }
+.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn[aria-pressed="true"] { color: var(--a-text); }
+
+.score-wrap {
+  position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+}
+.score {
+  font-size: 46px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  transition: transform .16s cubic-bezier(.3, 1.6, .5, 1);
+}
+.score.pop { transform: scale(1.14); }
+.score-sub {
+  margin-top: 2px;
+  display: flex; justify-content: center; gap: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text2);
+}
+.score-sub .stars { color: var(--gold); }
+
+.in-game { transition: opacity .3s ease, visibility .3s; }
+body[data-state="menu"] .in-game { opacity: 0; visibility: hidden; }
+
+/* ---------- Coach and toast ---------- */
+.coach {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface-hud);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  text-align: center;
+  opacity: 0; visibility: hidden;
+  transition: opacity .35s ease, transform .35s ease, visibility .35s;
+  pointer-events: none;
+  z-index: 3;
+}
+.coach.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.coach b { color: var(--text); font-weight: 700; }
+.coach { display: flex; align-items: center; gap: 10px; width: max-content; font-size: 15px; }
+.coach .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 var(--glow); animation: coachDot 1.4s ease-out infinite; }
+@keyframes coachDot { 0% { box-shadow: 0 0 0 0 var(--glow); } 100% { box-shadow: 0 0 0 10px transparent; } }
+
+.toast {
+  position: fixed; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  box-shadow: 0 8px 24px var(--glow);
+  font-size: 14px; font-weight: 700; letter-spacing: .02em;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.toast.show { animation: toast 1.6s ease forwards; }
+.toast { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.2; border-radius: 18px; padding: 8px 14px 9px; }
+.toast small { font-size: 12px; font-weight: 600; letter-spacing: .01em; opacity: .9; }
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  22% { transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  height: 48px; padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  font-size: 15px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, background-color .2s;
+}
+.btn:hover { filter: brightness(1.05); }
+.btn:active { transform: scale(.96); }
+.btn.primary {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  box-shadow: 0 10px 28px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.btn.big { height: 58px; min-width: 210px; font-size: 18px; padding: 0 30px; }
+.btn svg { width: 18px; height: 18px; }
+
+/* ---------- Start screen ---------- */
+.screen {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(clamp(28px, 7vh, 72px) + env(safe-area-inset-top)) 20px calc(clamp(22px, 5vh, 56px) + env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0; visibility: hidden;
+  transition: opacity .35s ease, visibility .35s;
+}
+.screen.show { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+.screen > * { pointer-events: auto; }
+.menu-top { text-align: center; }
+.logo { width: 56px; height: 56px; display: block; margin: 0 auto 10px; filter: drop-shadow(0 8px 18px var(--glow)); }
+.title {
+  margin: 0;
+  font-size: clamp(46px, 9vw, 76px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1;
+  background: linear-gradient(120deg, var(--g1), var(--g2));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  padding-bottom: 4px;
+}
+.tagline { margin: 10px auto 0; font-size: 16px; color: var(--text2); line-height: 1.45; text-wrap: balance; }
+.menu-bottom { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.stats { display: flex; gap: 8px; }
+.stat {
+  min-width: 84px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: var(--surface-hud);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.stat b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.keys { margin: 0; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
+.keys kbd {
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  padding: 1px 6px; border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--text2);
+}
+.for-touch { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .for-touch { display: inline; }
+  .for-keys { display: none; }
+}
+
+/* ---------- Card overlays (pause, game over) ---------- */
+.overlay {
+  position: fixed; inset: 0;
+  display: grid; place-items: center;
+  padding: 24px;
+  z-index: 5;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .28s ease, visibility .28s;
+}
+.overlay.show { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
+.card {
+  width: min(360px, 100%);
+  padding: 26px 22px 20px;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  text-align: center;
+  transform: translateY(10px) scale(.97);
+  transition: transform .35s cubic-bezier(.2, .9, .25, 1);
+}
+.overlay.show .card { transform: none; }
+.card h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+.card .note { margin: -4px 0 16px; font-size: 14px; line-height: 1.45; color: var(--text2); text-align: center; text-wrap: balance; }
+.card .note:empty { display: none; }
+.card .label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.card .big {
+  margin: 4px 0 14px;
+  font-size: 76px; font-weight: 800; letter-spacing: -.05em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #FFB43F, #FF6A3D);
+  box-shadow: 0 6px 18px rgba(255, 120, 60, .35);
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.badge[hidden] { display: none; }
+.card .stats { justify-content: center; margin-bottom: 18px; }
+.card .stat { min-width: 0; flex: 1; background: var(--surface2); }
+.card .sub { margin: 6px 0 18px; color: var(--text2); font-size: 15px; }
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.actions .btn { width: 100%; }
+.card .keys { margin-top: 14px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 380px) {
+  .score { font-size: 40px; }
+  .chip { padding: 0 11px; font-size: 12px; }
+  .stat { min-width: 74px; }
+}
+@media (max-height: 560px) {
+  .logo { display: none; }
+  .title { font-size: 40px; }
+  .tagline { display: none; }
+  .menu-bottom { gap: 10px; }
+  .btn.big { height: 50px; font-size: 17px; }
+  .menu-bottom .stats { display: none; }
+  .card { padding: 18px 18px 14px; }
+  .card .big { font-size: 52px; margin-bottom: 10px; }
+  .card .stats { margin-bottom: 12px; }
+  .actions { flex-direction: row; }
+  .card .keys { display: none; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  /* Keep the tip beside the orbit, not over it */
+  .coach { left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); width: auto; max-width: min(250px, calc(50vw - 46vh)); transform: translate(0, 12px); align-items: flex-start; border-radius: 18px; text-align: left; }
+  .coach .dot { margin-top: 7px; }
+  .coach.show { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score, .card, .btn, .coach { transition: none; }
+  .coach .dot { animation: none; }
+}
+</style>
+</head>
+<body data-state="menu">
+
+<canvas id="game" role="img" aria-label="Orbit play field: a small sun with three rings around it"></canvas>
+
+<div class="hud">
+  <div class="hud-side in-game">
+    <div class="chip" title="Your best score">Best <b id="hudBest">0</b></div>
+  </div>
+  <div class="hud-side right">
+    <button class="icon-btn" id="btnSound" type="button" aria-label="Sound" aria-pressed="false" title="Sound (M)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="sndBody" d="M11 5 6 9H3v6h3l5 4z"/><g id="sndOn"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><g id="sndOff"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg>
+    </button>
+    <button class="icon-btn in-game" id="btnPause" type="button" aria-label="Pause" title="Pause (P)">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="score-wrap in-game" aria-hidden="true">
+  <div class="score" id="hudScore">0</div>
+  <div class="score-sub"><span id="hudLevel">Level 1</span><span class="stars" id="hudStars">&#9733; 0</span></div>
+</div>
+
+<div class="coach" id="coach" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="coachText"></span></div>
+<div class="toast" id="toast" aria-hidden="true">Level 2</div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+
+<!-- Start screen -->
+<section class="screen show" id="scrStart" aria-label="Orbit">
+  <div class="menu-top" id="menuTop">
+    <svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4330B8"/>
+          <stop offset=".55" stop-color="#1C1C6B"/>
+          <stop offset="1" stop-color="#0A1033"/>
+        </linearGradient>
+        <radialGradient id="lg-nebula" cx=".28" cy=".22" r=".7">
+          <stop offset="0" stop-color="#8B7BFF" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#8B7BFF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lg-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/>
+          <stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="lg-sunGlow" cx=".5" cy=".5" r=".5">
+          <stop offset=".3" stop-color="#FFB040" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#FF8A32" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lg-sun" cx=".38" cy=".34" r=".72">
+          <stop offset="0" stop-color="#FFF6D2"/>
+          <stop offset=".45" stop-color="#FFC24A"/>
+          <stop offset="1" stop-color="#FF7C3A"/>
+        </radialGradient>
+        <radialGradient id="lg-dotGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#45E0FF" stop-opacity=".7"/>
+          <stop offset="1" stop-color="#45E0FF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lg-trail" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#45E0FF" stop-opacity="0"/>
+          <stop offset="1" stop-color="#45E0FF" stop-opacity=".85"/>
+        </linearGradient>
+        <radialGradient id="lg-rock" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#9AA1B8"/>
+          <stop offset="1" stop-color="#4A5068"/>
+        </radialGradient>
+        <radialGradient id="lg-starGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD45C" stop-opacity=".6"/><stop offset="1" stop-color="#FFB020" stop-opacity="0"/></radialGradient>
+        <clipPath id="lg-tile"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+      </defs>
+
+      <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lg-bg)"/>
+      <g clip-path="url(#lg-tile)">
+        <rect x="16" y="16" width="480" height="480" fill="url(#lg-nebula)"/>
+        <g fill="#FFFFFF">
+          <circle cx="78" cy="96" r="2.4" opacity=".7"/>
+          <circle cx="430" cy="74" r="2" opacity=".55"/>
+          <circle cx="456" cy="388" r="2.6" opacity=".6"/>
+          <circle cx="92" cy="420" r="2" opacity=".45"/>
+          <circle cx="140" cy="60" r="1.6" opacity=".5"/>
+          <circle cx="470" cy="236" r="1.6" opacity=".45"/>
+          <circle cx="50" cy="270" r="1.8" opacity=".5"/>
+        </g>
+
+            <g fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="6">
+          <circle cx="256" cy="256" r="104"/>
+          <circle cx="256" cy="256" r="152"/>
+          <circle cx="256" cy="256" r="200"/>
+        </g>
+            <circle cx="256" cy="256" r="152" fill="none" stroke="#6A8CFF" stroke-opacity=".22" stroke-width="40"/>
+
+            <circle cx="256" cy="256" r="120" fill="url(#lg-sunGlow)"/>
+        <circle cx="256" cy="256" r="58" fill="url(#lg-sun)"/>
+        <path d="M281 226 A38 38 0 0 1 292 262" fill="none" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="7" stroke-linecap="round"/>
+
+            <g transform="translate(103 385) rotate(-20)">
+          <path d="M-22-6c4-14 20-21 33-16 13 4 18 17 15 29-3 12-15 20-28 18-12-2-20-9-21-19-1-4 0-8 1-12z" fill="url(#lg-rock)" stroke="#20243A" stroke-opacity=".5" stroke-width="3"/>
+          <circle cx="-4" cy="-5" r="6" fill="#000000" fill-opacity=".22"/>
+          <circle cx="10" cy="10" r="4" fill="#000000" fill-opacity=".2"/>
+        </g>
+
+            <g transform="translate(341 316) rotate(12)">
+          <circle r="40" fill="url(#lg-starGlow)"/>
+          <path d="M0-20 5.9-8.1 19-6.2 9.5 3 11.8 16.2 0 10 -11.8 16.2 -9.5 3 -19-6.2 -5.9-8.1z" fill="#FFD45C" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2.5" stroke-linejoin="round"/>
+        </g>
+
+            <path d="M180 124.4 A152 152 0 0 1 349.6 136.2" fill="none" stroke="url(#lg-trail)" stroke-width="16" stroke-linecap="round"/>
+        <circle cx="364" cy="149" r="54" fill="url(#lg-dotGlow)"/>
+        <circle cx="364" cy="149" r="22" fill="#45E0FF"/>
+        <circle cx="357" cy="142" r="8" fill="#FFFFFF" fill-opacity=".85"/>
+      </g>
+      <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lg-sheen)"/></svg>
+    <h1 class="title">Orbit</h1>
+    <p class="tagline">Hop between rings, dodge the rocks, grab the stars.</p>
+  </div>
+  <div class="menu-bottom" id="menuBottom">
+    <button class="btn primary big" id="btnPlay" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+      Play
+    </button>
+    <div class="stats" aria-label="Your stats">
+      <div class="stat"><b id="stBest">0</b><span>Best</span></div>
+      <div class="stat"><b id="stStars">0</b><span>Stars</span></div>
+      <div class="stat"><b id="stGames">0</b><span>Games</span></div>
+    </div>
+    <p class="keys">
+      <span class="for-keys"><kbd>Space</kbd> or click to hop &middot; <kbd>&uarr;</kbd> <kbd>&darr;</kbd> pick a ring &middot; <kbd>P</kbd> pause &middot; <kbd>M</kbd> sound</span>
+      <span class="for-touch">Tap anywhere to hop to the next ring.</span>
+    </p>
+  </div>
+</section>
+
+<!-- Pause -->
+<section class="overlay" id="scrPause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" inert>
+  <div class="card">
+    <h2 id="pauseTitle">Paused</h2>
+    <p class="sub">Score <b id="pauseScore">0</b></p>
+    <div class="actions">
+      <button class="btn primary" id="btnResume" type="button">Resume</button>
+      <button class="btn" id="btnRestart" type="button">Restart</button>
+      <button class="btn" id="btnPauseHome" type="button">Home</button>
+    </div>
+    <p class="keys for-keys"><kbd>P</kbd> resume &middot; <kbd>R</kbd> restart</p>
+  </div>
+</section>
+
+<!-- Game over -->
+<section class="overlay" id="scrOver" role="dialog" aria-modal="true" aria-labelledby="overLabel" inert>
+  <div class="card">
+    <span class="badge" id="overBadge" hidden>New best</span>
+    <div class="label" id="overLabel">Game over</div>
+    <div class="big" id="overScore">0</div>
+    <div class="stats">
+      <div class="stat"><b id="overBest">0</b><span>Best</span></div>
+      <div class="stat"><b id="overStars">0</b><span>Stars</span></div>
+      <div class="stat"><b id="overLevel">1</b><span>Level</span></div>
+    </div>
+    <p class="note" id="overNote"></p>
+    <div class="actions">
+      <button class="btn primary" id="btnAgain" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Play again
+      </button>
+      <button class="btn" id="btnHome" type="button">Home</button>
+    </div>
+    <p class="keys for-keys"><kbd>Space</kbd> play again</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  var TAU = Math.PI * 2;
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ---------- Storage ---------- */
+  var KEY = 'orbit.v1';
+  var S = { best: 0, stars: 0, games: 0, sound: false, tut: false };
+  function count(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(v, 1e9) : 0; }
+  function load() {
+    try {
+      var raw = window.localStorage && localStorage.getItem(KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      S.best = count(d.best); S.stars = count(d.stars); S.games = count(d.games);
+      S.sound = d.sound === true;
+      S.tut = d.tut === true || S.games > 0;
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  load();
+
+  /* ---------- Preferences ---------- */
+  var reduceMotion = false;
+  try {
+    var rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reduceMotion = rmq.matches;
+    var rmChange = function () { reduceMotion = rmq.matches; };
+    if (rmq.addEventListener) rmq.addEventListener('change', rmChange); else if (rmq.addListener) rmq.addListener(rmChange);
+  } catch (e) {}
+  // How the player last played, so tips name the right control.
+  var inputKind = 'mouse';
+  try { if (window.matchMedia('(hover: none), (pointer: coarse)').matches) inputKind = 'touch'; } catch (e) {}
+
+  /* ---------- Theme ---------- */
+  var THEMES = {
+    light: {
+      bg: ['#FFFFFF', '#F3F2FA', '#E6E5F3'],
+      nebula: ['rgba(106, 92, 255, .10)', 'rgba(46, 168, 255, .08)', 'rgba(255, 138, 61, .07)'],
+      dust: 'rgb(58, 61, 115)', dustA: [0.06, 0.2], twinkleA: 0.3,
+      ring: 'rgba(30, 32, 80, .22)',
+      laneA: 0.085,
+      player: '#1490FF', playerRGB: '20, 144, 255',
+      rock: ['#8A90A6', '#4B5168'], rockLine: 'rgba(30, 33, 52, .55)', crater: 'rgba(25, 28, 45, .22)',
+      hazard: '#E8336D', hazardRGB: '232, 51, 109',
+      star: '#F0A000', starRGB: '244, 162, 11', starText: '#C77F00',
+      ghost: 'rgba(30, 32, 80, .45)',
+      sunGlow: 0.3,
+      themeColor: '#F3F2FA'
+    },
+    dark: {
+      bg: ['#161B3A', '#0A0C19', '#05060B'],
+      nebula: ['rgba(106, 92, 255, .17)', 'rgba(46, 168, 255, .10)', 'rgba(255, 79, 154, .07)'],
+      dust: 'rgb(255, 255, 255)', dustA: [0.12, 0.7], twinkleA: 1,
+      ring: 'rgba(255, 255, 255, .18)',
+      laneA: 0.12,
+      player: '#45E0FF', playerRGB: '69, 224, 255',
+      rock: ['#7B8299', '#3A3F53'], rockLine: 'rgba(8, 9, 16, .6)', crater: 'rgba(0, 0, 0, .28)',
+      hazard: '#FF4F7B', hazardRGB: '255, 79, 123',
+      star: '#FFD45C', starRGB: '255, 212, 92', starText: '#FFD45C',
+      ghost: 'rgba(255, 255, 255, .5)',
+      sunGlow: 0.45,
+      themeColor: '#06070D'
+    }
+  };
+  var LEVEL_COLORS = ['#6A5CFF', '#2EA8FF', '#18C29C', '#FF8A3D', '#FF4F9A', '#A45CFF', '#F5B300'];
+  var theme = 'light', P = THEMES.light;
+
+  var mq = null;
+  try { mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; } catch (e) {}
+  function applyTheme(hint) {
+    var th = (hint === 'light' || hint === 'dark') ? hint : document.documentElement.getAttribute('data-benos-theme');
+    if (th !== 'light' && th !== 'dark') th = (mq && mq.matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-orbit-theme', th);
+    if (th === theme && sprites.ready) return;
+    theme = th; P = THEMES[th];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', P.themeColor);
+    buildSprites(); buildBackground();
+    dirty = true;
+  }
+  function onBenosTheme(e) {
+    var d = e && e.detail, hint = null;
+    if (typeof d === 'string') hint = d;
+    else if (d && typeof d === 'object') hint = d.theme || d.mode || d.value || null;
+    // The attribute may update a moment after the event, so check again shortly.
+    applyTheme(hint);
+    setTimeout(function () { applyTheme(); }, 30);
+  }
+
+  /* ---------- Canvas and layout ---------- */
+  var canvas = $('game');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var L = { cx: 0, cy: 0, outer: 0, gap: 25, sunR: 24, rockR: 9, playerR: 6, starR: 6, menuCy: 0, menuZ: 0.55 };
+  var V = { z: 0.55, cy: 0 };          // the camera, eased between the start screen and play
+  var sprites = { ready: false, rocks: [], halo: null, starHalo: null, hazardHalo: null, sunGlow: null, rings: {} };
+  var bg = null, twinkles = [];
+  var dirty = true;                    // redraw even while the scene is frozen
+
+  function ringPx(f) { return L.outer * (0.5 + 0.25 * f); }
+
+  function resize() {
+    W = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    H = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    DPR = clamp(window.devicePixelRatio || 1, 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    layout();
+    buildSprites();
+    buildBackground();
+    dirty = true;
+  }
+
+  function layout() {
+    var top = 70, bottom = 26;
+    if (H < 560) { top = 62; bottom = 14; }
+    var availH = Math.max(120, H - top - bottom);
+    var outer = Math.max(70, Math.min(W - 28, availH) / 2 * 0.95);
+    // Keep effects in place when the window changes size mid-game.
+    if (L.outer && outer !== L.outer) rescaleFx(outer / L.outer);
+    L.outer = outer;
+    L.cx = W / 2;
+    L.cy = top + availH / 2;
+    L.gap = L.outer * 0.25;
+    L.sunR = L.outer * 0.23;
+    L.rockR = Math.min(L.gap * 0.34, 27);
+    L.playerR = Math.min(L.gap * 0.21, 12.5);
+    L.starR = L.rockR * 0.7;
+    // Fit the orbit between the title and the Play button on the start screen.
+    var t = $('menuTop').getBoundingClientRect(), b = $('menuBottom').getBoundingClientRect();
+    var space = b.top - t.bottom;
+    if (space > 60) {
+      L.menuCy = (t.bottom + b.top) / 2;
+      L.menuZ = clamp(Math.min((space / 2 - 14) / L.outer, (W / 2 - 18) / L.outer), 0.25, 0.8);
+    } else {
+      L.menuCy = H / 2;
+      L.menuZ = 0.45;
+    }
+    if (!V.cy) { V.cy = G.state === 'menu' ? L.menuCy : L.cy; V.z = G.state === 'menu' ? L.menuZ : 1; }
+  }
+
+  // Seeded random, so the starfield doesn't jump around on resize.
+  function seeded(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildBackground() {
+    if (!W) return;
+    bg = document.createElement('canvas');
+    bg.width = Math.round(W * DPR); bg.height = Math.round(H * DPR);
+    var g = bg.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var R = Math.max(W, H);
+    var grd = g.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, R * 0.8);
+    grd.addColorStop(0, P.bg[0]); grd.addColorStop(0.55, P.bg[1]); grd.addColorStop(1, P.bg[2]);
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    var rnd = seeded(7);
+    var spots = [[0.18, 0.22, 0.55], [0.85, 0.75, 0.5], [0.7, 0.12, 0.35]];
+    for (var i = 0; i < spots.length; i++) {
+      var x = spots[i][0] * W, y = spots[i][1] * H, r = spots[i][2] * R;
+      var ng = g.createRadialGradient(x, y, 0, x, y, r);
+      ng.addColorStop(0, P.nebula[i]); ng.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = ng; g.fillRect(0, 0, W, H);
+    }
+    var n = Math.min(420, Math.round(W * H / 4200));
+    g.fillStyle = P.dust;
+    for (var j = 0; j < n; j++) {
+      var sx = rnd() * W, sy = rnd() * H, sr = 0.35 + rnd() * rnd() * 1.4;
+      g.globalAlpha = lerp(P.dustA[0], P.dustA[1], rnd() * rnd());
+      g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    twinkles = [];
+    var tr = seeded(99);
+    for (var k = 0; k < 26; k++) twinkles.push({ x: tr(), y: tr(), p: tr() * TAU, s: 0.8 + tr() * 1.1, f: 0.6 + tr() * 1.6 });
+  }
+
+  function makeCanvas(size) {
+    var c = document.createElement('canvas');
+    c.width = c.height = Math.max(2, Math.ceil(size * DPR));
+    var g = c.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { c: c, g: g, size: size };
+  }
+  function radialSprite(size, rgb, a) {
+    var s = makeCanvas(size), g = s.g, h = size / 2;
+    var grd = g.createRadialGradient(h, h, 0, h, h, h);
+    grd.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    grd.addColorStop(0.35, 'rgba(' + rgb + ',' + (a * 0.45) + ')');
+    grd.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = grd; g.fillRect(0, 0, size, size);
+    return s.c;
+  }
+  function buildSprites() {
+    if (!W) return;
+    var r = L.rockR, size = r * 2.6;
+    sprites.rocks = [];
+    for (var v = 0; v < 5; v++) {
+      var s = makeCanvas(size), g = s.g, h = size / 2, rnd = seeded(31 + v * 17);
+      var pts = 11, path = [];
+      for (var i = 0; i < pts; i++) {
+        var ang = i / pts * TAU, rr = r * (0.8 + rnd() * 0.22);
+        path.push([h + Math.cos(ang) * rr, h + Math.sin(ang) * rr]);
+      }
+      g.beginPath();
+      for (var p = 0; p < pts; p++) {
+        var a0 = path[p], a1 = path[(p + 1) % pts];
+        var mx = (a0[0] + a1[0]) / 2, my = (a0[1] + a1[1]) / 2;
+        if (p === 0) g.moveTo(mx, my); else g.quadraticCurveTo(a0[0], a0[1], mx, my);
+      }
+      g.quadraticCurveTo(path[0][0], path[0][1], (path[0][0] + path[1][0]) / 2, (path[0][1] + path[1][1]) / 2);
+      g.closePath();
+      var grd = g.createRadialGradient(h - r * 0.35, h - r * 0.4, r * 0.1, h, h, r * 1.05);
+      grd.addColorStop(0, P.rock[0]); grd.addColorStop(1, P.rock[1]);
+      g.fillStyle = grd; g.fill();
+      g.lineWidth = Math.max(1, r * 0.08); g.strokeStyle = P.rockLine; g.stroke();
+      g.save(); g.clip();
+      for (var c = 0; c < 3; c++) {
+        var cx = h + (rnd() - 0.5) * r * 1.0, cy = h + (rnd() - 0.5) * r * 1.0, cr = r * (0.13 + rnd() * 0.16);
+        g.fillStyle = P.crater; g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.arc(cx + cr * 0.25, cy + cr * 0.25, cr * 0.7, 0, Math.PI); g.fill();
+      }
+      g.restore();
+      sprites.rocks.push(s.c);
+    }
+    sprites.halo = radialSprite(L.playerR * 7, P.playerRGB, theme === 'dark' ? 0.55 : 0.4);
+    sprites.starHalo = radialSprite(L.starR * 5, P.starRGB, theme === 'dark' ? 0.5 : 0.38);
+    sprites.hazardHalo = radialSprite(L.rockR * 4, P.hazardRGB, 0.45);
+    sprites.sunGlow = radialSprite(L.sunR * 5.2, '255, 168, 58', Math.min(1, P.sunGlow + 0.2));
+    sprites.rings = {};
+    sprites.ready = true;
+    dirty = true;
+  }
+
+  /* ---------- Sound (made in the app, off until you turn it on) ---------- */
+  var AC = null, master = null, noiseBuf = null;
+  function ensureAudio() {
+    if (!S.sound) return null;
+    if (!AC) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try {
+        AC = new C();
+        var comp = AC.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4;
+        var soft = AC.createBiquadFilter();
+        soft.type = 'lowpass'; soft.frequency.value = 7000;
+        master = AC.createGain(); master.gain.value = 0.7;
+        master.connect(soft); soft.connect(comp); comp.connect(AC.destination);
+        var len = Math.floor(AC.sampleRate * 0.6);
+        noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { AC = null; return null; }
+    }
+    if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function tone(f1, f2, dur, type, vol, delay) {
+    var ac = ensureAudio(); if (!ac) return;
+    try {
+      var t = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f1, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.8);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(dur, vol, type, f1, f2, q) {
+    var ac = ensureAudio(); if (!ac || !noiseBuf) return;
+    try {
+      var t = ac.currentTime;
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = noiseBuf;
+      f.type = type; f.Q.value = q || 0.8;
+      f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t); src.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+  function sfx(name, arg) {
+    if (!S.sound) return;
+    switch (name) {
+      case 'hop':
+        var base = [392, 466, 554][arg] || 466;
+        tone(base, base * 1.5, 0.1, 'sine', 0.09);
+        tone(base * 2, base * 3, 0.06, 'triangle', 0.025);
+        break;
+      case 'land': tone(240, 180, 0.06, 'sine', 0.05); break;
+      case 'star':
+        var k = Math.pow(2, Math.min(Math.max(0, (arg || 1) - 1), 9) / 12);
+        tone(988 * k, 0, 0.14, 'triangle', 0.075);
+        tone(1480 * k, 0, 0.24, 'sine', 0.06, 0.06);
+        break;
+      case 'close': noise(0.22, 0.12, 'bandpass', 500, 3200, 1.4); tone(1760, 2093, 0.12, 'sine', 0.035, 0.05); break;
+      case 'crash': noise(0.55, 0.32, 'lowpass', 2200, 140); tone(180, 42, 0.5, 'sawtooth', 0.05); break;
+      case 'level': [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0, 0.2, 'triangle', 0.06, i * 0.075); }); break;
+      case 'best': [659, 784, 988, 1319].forEach(function (f, i) { tone(f, 0, 0.26, 'triangle', 0.06, 0.12 + i * 0.09); }); break;
+      case 'over': [392, 330, 262].forEach(function (f, i) { tone(f, 0, 0.26, 'sine', 0.05, 0.1 + i * 0.12); }); break;
+      case 'tut': tone(660, 880, 0.14, 'sine', 0.05); break;
+      case 'click': tone(700, 0, 0.05, 'sine', 0.05); break;
+    }
+  }
+  function buzz(ms) { try { if (navigator.vibrate && inputKind === 'touch' && !reduceMotion) navigator.vibrate(ms); } catch (e) {} }
+
+  /* ---------- Game state ---------- */
+  var HOP_DUR = 0.12, TRAIL = 16;
+  var TUT_WAVES = [[1], [1, 2], [0]];   // rings blocked by the three teaching waves
+  var G = {
+    state: 'menu',
+    theta: -Math.PI / 2, omega: 0.7,
+    ring: 1, fromF: 1, fromLogical: 1, hopT: 1,
+    score: 0, runStars: 0, waves: 0, level: 1, streak: 0, closes: 0,
+    obstacles: [], pickups: [], waveList: [], particles: [], floaters: [], ripples: [],
+    lastWaveA: 0, lastHalf: 0, lastFree: [0, 1, 2], waveIdx: 0,
+    gt: 0, time: 0, dieT: 0, resumeT: 0, shake: 0, flash: 0, sunPulse: 0, levelFlash: 0,
+    hops: 0, overAt: 0, startAt: 0, laneA: [0, 0, 0], newBest: false, passedBest: false,
+    tutorial: false, coach: 1, coachMsg: '', demoT: 0, overShown: 0
+  };
+  var pool = [];
+  var trailX = new Float32Array(TRAIL), trailY = new Float32Array(TRAIL), trailLen = 0, trailHead = 0;
+  var PX = 0, PY = 0;
+
+  function omegaFor(l) { return Math.min(1.22 + 0.11 * (l - 1), 2.3); }
+  function ringF() { return G.fromF + (G.ring - G.fromF) * easeOut(Math.min(1, G.hopT)); }
+  function logicalRing() { return G.hopT < 0.5 ? G.fromLogical : G.ring; }
+  function obsAngle(o) { return o.type === 'wob' ? o.a + o.amp * Math.sin(G.gt * o.freq + o.phase) : o.a; }
+  function calcPlayer() { var r = ringPx(ringF()); PX = Math.cos(G.theta) * r; PY = Math.sin(G.theta) * r; }
+  function hitHalf(o) { return o.type === 'arc' ? o.w + (L.playerR * 0.62) / ringPx(o.ring) : (L.rockR * 0.78 + L.playerR * 0.72) / ringPx(o.ring); }
+
+  function hop(dir) {
+    if (G.state !== 'playing') return;
+    var cur = G.ring, target;
+    if (dir === 0) target = (cur + 1) % 3;
+    else {
+      target = cur + dir;
+      if (target < 0 || target > 2) return;
+    }
+    var from = logicalRing();
+    // A hop made just before a rock arrives counts as a close call once you're past it.
+    if (!G.tutorial) {
+      for (var i = 0; i < G.obstacles.length; i++) {
+        var o = G.obstacles[i];
+        if (o.ring !== from || o.close) continue;
+        var ahead = obsAngle(o) - G.theta - hitHalf(o);
+        if (ahead > -0.01 && ahead / G.omega < 0.2) o.close = true;
+      }
+    }
+    G.fromF = ringF();
+    G.fromLogical = from;
+    G.ring = target;
+    G.hopT = 0;
+    G.hops++;
+    sfx('hop', target);
+    calcPlayer();
+    burst(PX, PY, reduceMotion ? 3 : 6, P.player, 40, 0.35, 1.6);
+  }
+
+  function resetRun() {
+    G.theta = -Math.PI / 2;
+    G.omega = omegaFor(1);
+    G.ring = 1; G.fromF = 1; G.fromLogical = 1; G.hopT = 1;
+    G.score = 0; G.runStars = 0; G.waves = 0; G.level = 1; G.streak = 0; G.closes = 0;
+    G.obstacles.length = 0; G.pickups.length = 0; G.waveList.length = 0; G.floaters.length = 0; G.ripples.length = 0;
+    trailLen = 0;
+    G.lastWaveA = G.theta + 1.1; G.lastHalf = 0; G.lastFree = [0, 1, 2]; G.waveIdx = 0;
+    G.gt = 0; G.dieT = 0; G.resumeT = 0; G.shake = 0; G.flash = 0; G.levelFlash = 0; G.hops = 0;
+    G.newBest = false; G.passedBest = false; G.coach = 1; G.coachMsg = '';
+  }
+
+  function startGame() {
+    resetRun();
+    G.tutorial = !S.tut;
+    G.state = 'playing';
+    G.startAt = G.time;
+    setScreen('playing');
+    updateHud();
+    ensureAudio();
+    blurActive();
+    if (G.tutorial) setCoach('intro'); else setCoach('');
+  }
+
+  function genWave() {
+    var lvl = G.level, idx = G.waveIdx++;
+    var blocked, free, i;
+    if (G.tutorial && idx < TUT_WAVES.length) {
+      blocked = TUT_WAVES[idx].slice();
+      free = [0, 1, 2].filter(function (r) { return blocked.indexOf(r) < 0; });
+    } else {
+      var pTwo = idx < 4 ? 0 : clamp(0.2 + 0.07 * (lvl - 1), 0, 0.62);
+      var nBlock = Math.random() < pTwo ? 2 : 1;
+      var rings = [0, 1, 2];
+      for (i = 2; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = rings[i]; rings[i] = rings[j]; rings[j] = t; }
+      blocked = rings.slice(0, nBlock); free = rings.slice(nBlock);
+    }
+    var teaching = G.tutorial && idx < TUT_WAVES.length;
+
+    // The most hops a player could need to get from the last wave's gap into this one.
+    var worst = 0;
+    G.lastFree.forEach(function (f) {
+      var m = 3;
+      free.forEach(function (g) { m = Math.min(m, (g - f + 3) % 3); });
+      worst = Math.max(worst, m);
+    });
+
+    var obs = [], half = 0;
+    blocked.forEach(function (r) {
+      var o = {
+        ring: r, type: 'rock', a: 0, w: 0, amp: 0, freq: 0, wave: idx, close: false,
+        phase: Math.random() * TAU, rot: Math.random() * TAU, spin: (Math.random() - 0.5) * 2.2,
+        v: Math.floor(Math.random() * 5), born: G.gt
+      };
+      var roll = Math.random();
+      if (!teaching && lvl >= 2 && blocked.length === 1 && roll < 0.38) {
+        o.type = 'arc';
+        o.w = (0.1 + Math.random() * 0.05 + Math.min(0.06, 0.012 * lvl)) / (0.5 + 0.25 * r);
+      } else if (!teaching && lvl >= 3 && roll < 0.62) {
+        o.type = 'wob';
+        o.amp = 0.09 + Math.min(0.07, 0.012 * lvl);
+        o.freq = 1.5 + Math.random() * 0.9;
+      }
+      var rockHalf = 0.095 / (0.5 + 0.25 * r);
+      half = Math.max(half, o.type === 'arc' ? o.w : rockHalf + o.amp);
+      obs.push(o);
+    });
+
+    var om = Math.max(G.omega, omegaFor(lvl));
+    // A gentler opening: the first few waves come a little further apart.
+    var tGap = teaching ? 1.5 : lerp(1.02, 0.56, clamp((lvl - 1) / 8, 0, 1)) + worst * 0.17 + Math.max(0, 8 - idx) * 0.03;
+    var a = G.lastWaveA + G.lastHalf + half + tGap * om;
+    obs.forEach(function (o) { o.a = a; G.obstacles.push(o); });
+
+    // Stars: sometimes in the gap between waves, sometimes threading this wave's gap.
+    if (teaching) {
+      if (idx === 1) G.pickups.push({ ring: 2, a: (G.lastWaveA + G.lastHalf + a - half) / 2, born: G.gt, ph: 0, got: false });
+    } else if (Math.random() < (idx < 2 ? 0.8 : 0.5)) {
+      var sr = free[Math.floor(Math.random() * free.length)];
+      var onWave = idx >= 2 && Math.random() < 0.4;
+      var sa = onWave ? a : (G.lastWaveA + G.lastHalf + a - half) / 2;
+      G.pickups.push({ ring: sr, a: sa, born: G.gt, ph: Math.random() * TAU, got: false });
+    }
+
+    G.waveList.push({ id: idx, a: a, half: half, scored: false, blocked: blocked });
+    G.lastWaveA = a; G.lastHalf = half; G.lastFree = free;
+  }
+
+  function stepGame(dt) {
+    if (dt <= 0) return;
+    var n = Math.max(1, Math.ceil(dt * G.omega / 0.025));
+    var h = dt / n;
+    for (var s = 0; s < n && G.state === 'playing'; s++) {
+      G.gt += h;
+      G.theta += G.omega * h;
+      collide();
+    }
+    if (G.state !== 'playing') return;
+    G.omega += (omegaFor(G.level) - G.omega) * Math.min(1, dt * 0.7);
+    while (G.lastWaveA < G.theta + 2.9) genWave();
+    cull();
+  }
+
+  function collide() {
+    var lr = logicalRing(), th = G.theta, i, o, d, r;
+    for (i = 0; i < G.obstacles.length; i++) {
+      o = G.obstacles[i];
+      if (o.ring !== lr) continue;
+      d = Math.abs(th - obsAngle(o));
+      if (d > 1) continue;
+      if (d < hitHalf(o)) { die(); return; }
+    }
+    var vr = Math.round(ringF());
+    for (i = 0; i < G.pickups.length; i++) {
+      o = G.pickups[i];
+      if (o.got || (o.ring !== lr && o.ring !== vr)) continue;
+      d = Math.abs(th - o.a);
+      if (d > 1) continue;
+      r = ringPx(o.ring);
+      if (d * r < L.starR + L.playerR * 1.1) collect(o);
+    }
+    for (i = 0; i < G.waveList.length; i++) {
+      var w = G.waveList[i];
+      if (!w.scored && th > w.a + w.half + 0.02) passWave(w);
+    }
+  }
+
+  function passWave(w) {
+    w.scored = true;
+    G.waves++;
+    var close = false;
+    for (var i = 0; i < G.obstacles.length; i++) if (G.obstacles[i].wave === w.id && G.obstacles[i].close) close = true;
+    calcPlayer();
+    if (close) {
+      G.closes++;
+      addScore(2);
+      G.floaters.push({ x: PX, y: PY - L.playerR * 2.6, text: 'Close! +2', life: 0.9, max: 0.9, color: P.player });
+      burst(PX, PY, reduceMotion ? 4 : 10, P.player, 110, 0.45, 1.8);
+      sfx('close');
+    } else {
+      addScore(1);
+    }
+    if (G.tutorial && w.id === TUT_WAVES.length - 1) finishTutorial();
+    var lvl = 1 + Math.floor(G.waves / 10);
+    if (lvl > G.level) levelUp(lvl);
+  }
+
+  function collect(o) {
+    o.got = true;
+    G.runStars++;
+    G.streak++;
+    addScore(3);
+    G.sunPulse = 1;
+    var r = ringPx(o.ring), x = Math.cos(o.a) * r, y = Math.sin(o.a) * r;
+    burst(x, y, reduceMotion ? 6 : 16, P.star, 130, 0.6, 2.4);
+    G.ripples.push({ x: x, y: y, r: L.starR, grow: L.starR * 3.2, life: 0.45, max: 0.45, color: P.star });
+    G.floaters.push({ x: x, y: y - L.starR * 1.6, text: G.streak > 1 ? '+3 ×' + G.streak : '+3', life: 0.9, max: 0.9, color: P.starText });
+    sfx('star', G.streak);
+  }
+
+  function addScore(n) {
+    G.score += n;
+    if (!G.passedBest && S.best > 0 && G.score > S.best && !G.tutorial) {
+      G.passedBest = true;
+      toast('New best!');
+      sfx('best');
+    }
+    updateHud();
+    var el = $('hudScore');
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    clearTimeout(addScore.t); addScore.t = setTimeout(function () { el.classList.remove('pop'); }, 140);
+  }
+
+  var LEVEL_NOTES = { 2: 'Watch for barriers', 3: 'Rocks start to wobble' };
+  function levelUp(lvl) {
+    G.level = lvl;
+    G.levelFlash = 1;
+    G.sunPulse = 1;
+    toast('Level ' + lvl, LEVEL_NOTES[lvl] || 'Faster now');
+    sfx('level');
+    updateHud();
+  }
+  function toast(text, sub) {
+    var t = $('toast');
+    t.textContent = text;
+    if (sub) { var sm = document.createElement('small'); sm.textContent = sub; t.appendChild(sm); }
+    // Over the sun, where it never hides a rock.
+    t.style.top = Math.round(L.cy) + 'px';
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  }
+
+  /* ---------- First-run lesson ---------- */
+  var COACH = {
+    intro: { touch: 'Rocks are coming. Get ready to hop!', keys: 'Rocks are coming. Get ready to hop!' },
+    hop: { touch: '<b>Tap</b> to hop out a ring', keys: 'Press <b>Space</b> or <b>click</b> to hop out a ring' },
+    wrap: { touch: '<b>Tap</b> again. The outer ring loops back inside.', keys: '<b>Hop</b> again. The outer ring loops back inside.' },
+    dodge: { touch: '<b>Tap</b> to dodge, the dotted marker shows where you land', keys: '<b>Hop</b> to dodge, the dotted marker shows where you land' }
+  };
+  function setCoach(name) {
+    if (name === G.coachMsg) return;
+    G.coachMsg = name;
+    var el = $('coach');
+    if (!name) { el.classList.remove('show'); return; }
+    var c = COACH[name];
+    $('coachText').innerHTML = inputKind === 'touch' ? c.touch : c.keys;
+    el.classList.add('show');
+    if (name !== 'intro') sfx('tut');
+  }
+  // While teaching, the game holds still right before a rock until you hop out of its way.
+  function coachWants() {
+    if (!G.tutorial) return false;
+    var w = null;
+    for (var i = 0; i < G.waveList.length; i++) if (!G.waveList[i].scored) { w = G.waveList[i]; break; }
+    if (!w || w.id >= TUT_WAVES.length) return false;
+    var timeTo = (w.a - w.half - G.theta) / G.omega;
+    if (timeTo > 0.62 || w.blocked.indexOf(G.ring) < 0) {
+      if (G.coachMsg !== 'intro' || G.hops > 0) setCoach(G.hops > 0 ? '' : 'intro');
+      return false;
+    }
+    setCoach(w.id === 0 ? 'hop' : (w.id === 1 && G.ring === 2 ? 'wrap' : 'dodge'));
+    return true;
+  }
+  function finishTutorial() {
+    G.tutorial = false;
+    S.tut = true;
+    save();
+    setCoach('');
+    toast('Nice! You’ve got it', 'Now keep going');
+  }
+
+  function cullObstacle(o) { return o.a + o.w + o.amp > G.theta - 0.95; }
+  function cullPickup(o) {
+    if (o.got) return false;
+    if (o.a > G.theta - 0.95) return true;
+    G.streak = 0;          // a missed star ends the streak
+    return false;
+  }
+  function cullWave(w) { return w.a > G.theta - 1.2; }
+  function compact(arr, keep) {
+    var j = 0;
+    for (var i = 0; i < arr.length; i++) if (keep(arr[i])) arr[j++] = arr[i];
+    arr.length = j;
+  }
+  function cull() {
+    compact(G.obstacles, cullObstacle);
+    compact(G.pickups, cullPickup);
+    compact(G.waveList, cullWave);
+  }
+
+  function die() {
+    G.state = 'dying';
+    G.dieT = 0;
+    calcPlayer();
+    burst(PX, PY, reduceMotion ? 10 : 34, P.player, 260, 1.0, 3.2);
+    burst(PX, PY, reduceMotion ? 4 : 14, P.hazard, 180, 0.8, 2.6);
+    G.ripples.push({ x: PX, y: PY, r: L.playerR, grow: L.playerR * 9, life: 0.6, max: 0.6, color: P.hazard });
+    G.shake = reduceMotion ? 0 : 1;
+    G.flash = reduceMotion ? 0 : 1;
+    trailLen = 0;
+    sfx('crash');
+    buzz(40);
+    setCoach('');
+    $('btnPause').disabled = true;
+  }
+
+  function gameOver() {
+    G.state = 'over';
+    G.overAt = G.time;
+    var prevBest = S.best;
+    G.newBest = G.score > S.best;
+    if (G.newBest) S.best = G.score;
+    S.games++;
+    S.stars += G.runStars;
+    save();
+    G.overShown = 0;
+    G.overWall = now();
+    $('overScore').textContent = G.score > 0 && !reduceMotion ? '0' : G.score;
+    $('overBest').textContent = S.best;
+    $('overStars').textContent = G.runStars;
+    $('overLevel').textContent = G.level;
+    var best = G.newBest && G.score > 0;
+    $('overBadge').hidden = !best;
+    var note;
+    if (best && prevBest > 0) note = 'You beat your old best of ' + prevBest + '.';
+    else if (best) note = 'Your first score on the board.';
+    else if (G.score === 0) note = 'Hop out of a rock’s ring before it reaches you.';
+    else note = (S.best - G.score + 1) + ' more to beat your best.';
+    if (G.closes > 0) note += ' ' + G.closes + (G.closes === 1 ? ' close call.' : ' close calls.');
+    $('overNote').textContent = note;
+    setScreen('over');
+    if (best) {
+      sfx('best');
+      burst(0, 0, reduceMotion ? 8 : 40, P.star, 300, 1.2, 2.6);
+    } else sfx('over');
+    announce('Game over. Score ' + G.score + '. ' + note);
+    updateHud();
+  }
+
+  function pause() {
+    if (G.state !== 'playing') return;
+    G.state = 'paused';
+    $('pauseScore').textContent = G.score;
+    setScreen('paused');
+    dirty = true;
+  }
+  function resume() {
+    if (G.state !== 'paused') return;
+    G.state = 'playing';
+    G.resumeT = 0.9;
+    setScreen('playing');
+    blurActive();
+  }
+  function goHome() {
+    G.state = 'menu';
+    resetRun();
+    G.tutorial = false;
+    G.omega = 0.7;
+    for (var i = 0; i < G.particles.length; i++) pool.push(G.particles[i]);
+    G.particles.length = 0;
+    setCoach('');
+    setScreen('menu');
+    refreshStats();
+  }
+
+  /* ---------- Effects ---------- */
+  function burst(x, y, n, color, speed, life, size) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * TAU, s = speed * (0.25 + Math.random() * 0.75);
+      var q = pool.pop() || {};
+      q.x = x; q.y = y; q.vx = Math.cos(a) * s; q.vy = Math.sin(a) * s;
+      q.max = life; q.life = life * (0.5 + Math.random() * 0.5);
+      q.size = size * (0.5 + Math.random() * 0.7); q.color = color;
+      G.particles.push(q);
+    }
+    while (G.particles.length > 360) pool.push(G.particles.shift());
+  }
+  function rescaleFx(k) {
+    var i;
+    for (i = 0; i < G.particles.length; i++) { var q = G.particles[i]; q.x *= k; q.y *= k; q.vx *= k; q.vy *= k; q.size *= k; }
+    for (i = 0; i < G.floaters.length; i++) { G.floaters[i].x *= k; G.floaters[i].y *= k; }
+    for (i = 0; i < G.ripples.length; i++) { var r = G.ripples[i]; r.x *= k; r.y *= k; r.r *= k; r.grow *= k; }
+    for (i = 0; i < TRAIL; i++) { trailX[i] *= k; trailY[i] *= k; }
+  }
+  function pushTrail(x, y) {
+    trailX[trailHead] = x; trailY[trailHead] = y;
+    trailHead = (trailHead + 1) % TRAIL;
+    if (trailLen < TRAIL) trailLen++;
+  }
+
+  /* ---------- Main loop ---------- */
+  var last = 0, frames = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = last ? (ts - last) / 1000 : 0;
+    last = ts;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    // Watch for the window moving to a screen with a different pixel density.
+    if (++frames % 60 === 0 && clamp(window.devicePixelRatio || 1, 1, 2) !== DPR) resize();
+    update(dt);
+    var frozen = G.state === 'paused' || (G.state === 'over' && !G.particles.length && G.time - G.overAt > 1.2);
+    if (!frozen || dirty) { draw(); dirty = false; }
+  }
+
+  function update(dt) {
+    G.time += dt;
+    var live = G.state !== 'paused';
+
+    // Hops animate in real time, so they stay snappy during slow motion.
+    if (G.hopT < 1 && (G.state === 'playing' || G.state === 'menu')) {
+      G.hopT = Math.min(1, G.hopT + dt / HOP_DUR);
+      if (G.hopT >= 1 && G.state === 'playing') {
+        calcPlayer();
+        G.ripples.push({ x: PX, y: PY, r: L.playerR, grow: L.playerR * 2.2, life: 0.3, max: 0.3, color: P.player });
+        sfx('land');
+      }
+    }
+
+    if (G.state === 'menu') {
+      G.gt += dt;
+      G.theta += G.omega * dt;
+      // A little demo: the dot hops on its own on the start screen.
+      G.demoT += dt;
+      if (G.demoT > 1.7 && !reduceMotion) {
+        G.demoT = 0;
+        G.fromF = ringF(); G.fromLogical = G.ring; G.ring = (G.ring + 1) % 3; G.hopT = 0;
+      }
+    } else if (G.state === 'playing') {
+      var ts = 1;
+      if (G.resumeT > 0) { G.resumeT = Math.max(0, G.resumeT - dt); ts = 1 - G.resumeT / 0.9; ts = ts * ts; }
+      if (G.tutorial) {
+        var hold = coachWants();
+        G.coach += ((hold ? 0 : 1) - G.coach) * Math.min(1, dt * (hold ? 10 : 6));
+        if (hold && G.coach < 0.02) G.coach = 0;
+        ts *= G.coach;
+      } else G.coach = 1;
+      stepGame(dt * ts);
+    } else if (G.state === 'dying') {
+      G.dieT += dt;
+      G.gt += dt * 0.2;
+      if (G.dieT > 0.9) gameOver();
+    } else if (G.state === 'over') {
+      G.gt += dt * 0.2;
+      // Count the score up on the game over card.
+      if (G.overShown < G.score) {
+        var k = reduceMotion ? 1 : clamp((now() - G.overWall) / 700, 0, 1);
+        G.overShown = k >= 1 ? G.score : Math.floor(G.score * easeOut(k));
+        $('overScore').textContent = G.overShown;
+      }
+    }
+
+    if (G.state === 'playing' || G.state === 'menu') { calcPlayer(); pushTrail(PX, PY); }
+
+    if (live) {
+      var drag = Math.pow(0.06, dt), i;
+      for (i = G.particles.length - 1; i >= 0; i--) {
+        var q = G.particles[i];
+        q.life -= dt;
+        if (q.life <= 0) {
+          pool.push(q);
+          G.particles[i] = G.particles[G.particles.length - 1];
+          G.particles.pop();
+          continue;
+        }
+        q.x += q.vx * dt; q.y += q.vy * dt;
+        q.vx *= drag; q.vy *= drag;
+      }
+      for (i = G.floaters.length - 1; i >= 0; i--) {
+        var fl = G.floaters[i];
+        fl.life -= dt; fl.y -= 26 * dt;
+        if (fl.life <= 0) G.floaters.splice(i, 1);
+      }
+      for (i = G.ripples.length - 1; i >= 0; i--) {
+        G.ripples[i].life -= dt;
+        if (G.ripples[i].life <= 0) G.ripples.splice(i, 1);
+      }
+      G.shake = Math.max(0, G.shake - dt * 2.4);
+      G.flash = Math.max(0, G.flash - dt * 3);
+      G.sunPulse = Math.max(0, G.sunPulse - dt * 2.2);
+      G.levelFlash = Math.max(0, G.levelFlash - dt * 0.8);
+    }
+
+    for (var k = 0; k < 3; k++) {
+      var want = (G.state === 'menu') ? 0 : (k === G.ring ? 1 : 0);
+      G.laneA[k] += (want - G.laneA[k]) * Math.min(1, dt * 12);
+    }
+
+    // Camera
+    var tz = G.state === 'menu' ? L.menuZ : 1, tcy = G.state === 'menu' ? L.menuCy : L.cy;
+    var e = reduceMotion ? 1 : Math.min(1, dt * 5);
+    V.z += (tz - V.z) * e; V.cy += (tcy - V.cy) * e;
+  }
+
+  /* ---------- Drawing ---------- */
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = 1;
+    if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = P.bg[1]; ctx.fillRect(0, 0, W, H); }
+
+    // Twinkling stars
+    ctx.fillStyle = P.dust;
+    for (var i = 0; i < twinkles.length; i++) {
+      var tw = twinkles[i];
+      ctx.globalAlpha = (0.15 + 0.55 * (0.5 + 0.5 * Math.sin(G.time * tw.f + tw.p))) * P.twinkleA;
+      ctx.beginPath(); ctx.arc(tw.x * W, tw.y * H, tw.s, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    var sx = 0, sy = 0;
+    if (G.shake > 0) { sx = (Math.random() - 0.5) * 18 * G.shake; sy = (Math.random() - 0.5) * 18 * G.shake; }
+    ctx.translate(L.cx + sx, V.cy + sy);
+    ctx.scale(V.z, V.z);
+
+    drawRings();
+    drawSun();
+    drawPickups();
+    drawObstacles();
+    drawRipples();
+    if (G.state === 'playing' || G.state === 'paused' || G.state === 'menu') drawPlayer();
+    drawParticles();
+    if (G.floaters.length) drawFloaters();
+
+    if (G.flash > 0) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.globalAlpha = G.flash * 0.22;
+      ctx.fillStyle = P.hazard;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function levelColor() { return LEVEL_COLORS[(G.level - 1) % LEVEL_COLORS.length]; }
+
+  // Dashed rings are slow to draw, so each zoom level gets a cached layer.
+  function ringLayer(z) {
+    var key = z.toFixed(2);
+    if (sprites.rings[key]) return sprites.rings[key];
+    var size = Math.ceil((ringPx(2) * 2 + 8) * z), s = makeCanvas(size), g = s.g;
+    g.translate(size / 2, size / 2);
+    g.strokeStyle = P.ring; g.lineWidth = 1.6; g.lineCap = 'round';
+    g.setLineDash([2.5, 9]);
+    for (var i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, ringPx(i) * z, 0, TAU); g.stroke(); }
+    sprites.rings[key] = { c: s.c, size: size, z: z };
+    return sprites.rings[key];
+  }
+  function drawRings() {
+    var lc = levelColor();
+    for (var i = 0; i < 3; i++) {
+      if (G.laneA[i] > 0.01) {
+        ctx.globalAlpha = G.laneA[i] * (P.laneA + 0.1 * G.levelFlash);
+        ctx.strokeStyle = lc;
+        ctx.lineWidth = L.gap * 0.64;
+        ctx.beginPath(); ctx.arc(0, 0, ringPx(i), 0, TAU); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    var layer = ringLayer(Math.abs(V.z - L.menuZ) < Math.abs(V.z - 1) ? L.menuZ : 1);
+    var d = layer.size / layer.z;
+    ctx.drawImage(layer.c, -d / 2, -d / 2, d, d);
+  }
+
+  function drawSun() {
+    var r = L.sunR * (1 + 0.035 * Math.sin(G.time * 2.1) + 0.1 * G.sunPulse);
+    var gs = r * 5.2;
+    ctx.globalAlpha = clamp((P.sunGlow + 0.2 * G.sunPulse) / Math.min(1, P.sunGlow + 0.2), 0, 1);
+    ctx.drawImage(sprites.sunGlow, -gs / 2, -gs / 2, gs, gs);
+    ctx.globalAlpha = 1;
+    var body = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r);
+    body.addColorStop(0, '#FFF6D2'); body.addColorStop(0.45, '#FFC24A'); body.addColorStop(1, '#FF7C3A');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.rotate(reduceMotion ? 0 : G.time * 0.35);
+    ctx.strokeStyle = 'rgba(255, 255, 255, .28)';
+    ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0.2, 1.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 3.3, 3.9); ctx.stroke();
+    ctx.restore();
+  }
+
+  function fade(o) {
+    var fin = clamp((G.gt - o.born) / 0.4, 0, 1);
+    var fout = clamp((o.a - (G.theta - 0.95)) / 0.45, 0, 1);
+    return Math.min(fin, fout);
+  }
+
+  function drawPickups() {
+    for (var i = 0; i < G.pickups.length; i++) {
+      var p = G.pickups[i];
+      if (p.got) continue;
+      var al = fade(p); if (al <= 0) continue;
+      var r = ringPx(p.ring), x = Math.cos(p.a) * r, y = Math.sin(p.a) * r;
+      var s = L.starR * (1 + 0.1 * Math.sin(G.time * 5 + p.ph)) * (0.6 + 0.4 * al);
+      ctx.globalAlpha = al;
+      var hs = L.starR * 5;
+      ctx.drawImage(sprites.starHalo, x - hs / 2, y - hs / 2, hs, hs);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(G.time * 1.2 + p.ph);
+      starPath(s, s * 0.47);
+      ctx.fillStyle = P.star; ctx.fill();
+      ctx.lineWidth = Math.max(1, s * 0.12); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function starPath(ro, ri) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : ro;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  }
+
+  function drawObstacles() {
+    for (var i = 0; i < G.obstacles.length; i++) {
+      var o = G.obstacles[i];
+      var al = fade(o); if (al <= 0) continue;
+      var r = ringPx(o.ring), ang = obsAngle(o);
+      ctx.globalAlpha = al;
+      if (o.type === 'arc') {
+        var lw = L.rockR * 1.25 * (0.5 + 0.5 * al);
+        var pulse = reduceMotion ? 0 : 0.5 + 0.5 * Math.sin(G.time * 5 + o.phase);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(' + P.hazardRGB + ', ' + (0.16 + 0.12 * pulse).toFixed(3) + ')';
+        ctx.lineWidth = lw * 2.1;
+        ctx.beginPath(); ctx.arc(0, 0, r, ang - o.w, ang + o.w); ctx.stroke();
+        ctx.strokeStyle = P.hazard;
+        ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.arc(0, 0, r, ang - o.w, ang + o.w); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, .45)';
+        ctx.lineWidth = lw * 0.22;
+        ctx.beginPath(); ctx.arc(0, 0, r - lw * 0.12, ang - o.w * 0.85, ang + o.w * 0.85); ctx.stroke();
+      } else {
+        var x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+        if (o.type === 'wob') {
+          var hs = L.rockR * 4 * (0.85 + 0.15 * Math.sin(G.time * 6 + o.phase));
+          ctx.drawImage(sprites.hazardHalo, x - hs / 2, y - hs / 2, hs, hs);
+        }
+        var sc = 0.5 + 0.5 * easeOut(al), sz = L.rockR * 2.6 * sc;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(o.rot + o.spin * G.gt);
+        ctx.drawImage(sprites.rocks[o.v % sprites.rocks.length], -sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawRipples() {
+    for (var i = 0; i < G.ripples.length; i++) {
+      var rp = G.ripples[i], k = 1 - rp.life / rp.max;
+      ctx.globalAlpha = (1 - k) * 0.7;
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 2 * (1 - k) + 0.5;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r + rp.grow * easeOut(k), 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlayer() {
+    var pr = L.playerR, i;
+    // Trail, oldest first
+    // Trail: a few stacked strokes, each starting nearer the dot, so it tapers smoothly.
+    if (trailLen > 2) {
+      ctx.strokeStyle = P.player;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (var pass = 0; pass < 4; pass++) {
+        var from = Math.floor(pass * (trailLen - 1) / 4);
+        ctx.globalAlpha = 0.09;
+        ctx.lineWidth = pr * 2 * (0.3 + 0.18 * pass);
+        ctx.beginPath();
+        for (i = from; i < trailLen; i++) {
+          var idx = (trailHead - trailLen + i + TRAIL) % TRAIL;
+          if (i === from) ctx.moveTo(trailX[idx], trailY[idx]); else ctx.lineTo(trailX[idx], trailY[idx]);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    calcPlayer();
+    // Where the next hop lands
+    if (G.state === 'playing') {
+      var nr = (G.ring + 1) % 3, gr = ringPx(nr);
+      var c = Math.cos(G.theta), s = Math.sin(G.theta);
+      var gx = c * gr, gy = s * gr;
+      var teach = G.tutorial && G.coachMsg && G.coachMsg !== 'intro';
+      var gp = teach ? 0.5 + 0.5 * Math.sin(G.time * 8) : 0;
+      ctx.strokeStyle = P.ghost;
+      ctx.lineWidth = (1.5 + gp * 1.5) / V.z;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(gx, gy, pr * (0.85 + gp * 0.35), 0, TAU); ctx.stroke();
+      // A faint guide from the dot to the marker
+      var from = ringPx(ringF()), dir = gr > from ? 1 : -1;
+      var a0 = from + dir * pr * 1.4, a1 = gr - dir * pr * 1.2;
+      if ((a1 - a0) * dir > 2) {
+        ctx.globalAlpha = 0.55 + gp * 0.45;
+        ctx.beginPath(); ctx.moveTo(c * a0, s * a0); ctx.lineTo(c * a1, s * a1); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.setLineDash([]);
+      if (teach) {
+        ctx.globalAlpha = 0.35 * (1 - gp);
+        ctx.beginPath(); ctx.arc(gx, gy, pr * (1.6 + gp * 1.6), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+    var hs = pr * 7;
+    ctx.drawImage(sprites.halo, PX - hs / 2, PY - hs / 2, hs, hs);
+    // Stretch along the hop, then settle
+    var st = G.hopT < 1 && !reduceMotion ? Math.sin(Math.PI * G.hopT) : 0;
+    ctx.save();
+    ctx.translate(PX, PY);
+    ctx.rotate(G.theta);
+    ctx.scale(1 + 0.4 * st, 1 - 0.22 * st);
+    ctx.fillStyle = P.player;
+    ctx.beginPath(); ctx.arc(0, 0, pr, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255, 255, 255, .85)';
+    ctx.beginPath(); ctx.arc(PX - pr * 0.3, PY - pr * 0.3, pr * 0.36, 0, TAU); ctx.fill();
+  }
+
+  function drawParticles() {
+    for (var i = 0; i < G.particles.length; i++) {
+      var q = G.particles[i], k = clamp(q.life / q.max, 0, 1);
+      ctx.globalAlpha = k;
+      ctx.fillStyle = q.color;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.4 + 0.6 * k), 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var FONT = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+  function drawFloaters() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + Math.round(clamp(L.rockR * 0.9, 13, 20) / V.z) + 'px ' + FONT;
+    for (var i = 0; i < G.floaters.length; i++) {
+      var f = G.floaters[i];
+      ctx.globalAlpha = clamp(f.life / f.max * 1.6, 0, 1);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- UI ---------- */
+  function setScreen(name) {
+    document.body.setAttribute('data-state', name === 'over' || name === 'paused' ? 'playing' : name);
+    toggle('scrStart', name === 'menu');
+    toggle('scrPause', name === 'paused');
+    toggle('scrOver', name === 'over');
+    $('btnPause').disabled = name !== 'playing';
+    if (name === 'paused') focusLater('btnResume');
+    if (name === 'over') focusLater('btnAgain');
+    if (name === 'menu') focusLater('btnPlay', true);
+  }
+  function toggle(id, on) {
+    var el = $(id);
+    el.classList.toggle('show', on);
+    if (on) el.removeAttribute('inert'); else el.setAttribute('inert', '');
+    el.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  function focusLater(id, onlyIfKeys) {
+    if (onlyIfKeys && inputKind !== 'keys') return;
+    setTimeout(function () { try { $(id).focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+  function blurActive() { try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) {} }
+  function announce(msg) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = msg; }, 50); }
+
+  function updateHud() {
+    $('hudScore').textContent = G.score;
+    $('hudBest').textContent = Math.max(S.best, G.state === 'playing' || G.state === 'dying' ? G.score : 0);
+    $('hudLevel').textContent = 'Level ' + G.level;
+    $('hudStars').textContent = '★ ' + G.runStars;
+  }
+  function refreshStats() {
+    $('stBest').textContent = S.best;
+    $('stStars').textContent = S.stars;
+    $('stGames').textContent = S.games;
+    updateHud();
+  }
+  function renderSound() {
+    var b = $('btnSound');
+    b.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    b.setAttribute('aria-label', 'Sound');
+    b.title = (S.sound ? 'Sound on' : 'Sound off') + ' (M)';
+    $('sndOn').style.display = S.sound ? '' : 'none';
+    $('sndOff').style.display = S.sound ? 'none' : '';
+  }
+  function toggleSound() {
+    S.sound = !S.sound;
+    save();
+    renderSound();
+    if (S.sound) { ensureAudio(); sfx('click'); }
+  }
+
+  /* ---------- Input ---------- */
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button > 0) return;
+    inputKind = e.pointerType === 'touch' || e.pointerType === 'pen' ? 'touch' : 'mouse';
+    e.preventDefault();
+    if (G.state === 'playing') hop(0);
+  });
+  document.addEventListener('pointerdown', function (e) {
+    inputKind = e.pointerType === 'touch' || e.pointerType === 'pen' ? 'touch' : 'mouse';
+  }, true);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('touchmove', function (e) { if (e.target === canvas) e.preventDefault(); }, { passive: false });
+
+  $('btnPlay').addEventListener('click', startGame);
+  $('btnAgain').addEventListener('click', startGame);
+  $('btnRestart').addEventListener('click', startGame);
+  $('btnResume').addEventListener('click', resume);
+  $('btnHome').addEventListener('click', goHome);
+  $('btnPauseHome').addEventListener('click', goHome);
+  $('btnPause').addEventListener('click', function () { pause(); });
+  $('btnSound').addEventListener('click', function () { toggleSound(); if (G.state === 'playing') blurActive(); });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, code = e.code, tag = e.target && e.target.tagName;
+    if (k !== 'Tab') inputKind = 'keys';
+    var isSpace = k === ' ' || k === 'Spacebar' || code === 'Space';
+    if (isSpace) {
+      if (G.state === 'playing') { e.preventDefault(); if (!e.repeat) hop(0); return; }
+      if (tag === 'BUTTON') return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (G.state === 'menu') startGame();
+      else if (G.state === 'paused') resume();
+      else if (G.state === 'over' && G.time - G.overAt > 0.45) startGame();
+      return;
+    }
+    if (k === 'Enter' && tag !== 'BUTTON') {
+      if (G.state === 'menu') { e.preventDefault(); startGame(); }
+      else if (G.state === 'over' && G.time - G.overAt > 0.45) { e.preventDefault(); startGame(); }
+      return;
+    }
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') { if (G.state === 'playing') { e.preventDefault(); if (!e.repeat) hop(1); } return; }
+    if (k === 'ArrowDown' || k === 's' || k === 'S') { if (G.state === 'playing') { e.preventDefault(); if (!e.repeat) hop(-1); } return; }
+    if (k === 'p' || k === 'P' || k === 'Escape') {
+      if (G.state === 'playing') { e.preventDefault(); pause(); }
+      else if (G.state === 'paused') { e.preventDefault(); resume(); }
+      return;
+    }
+    if (k === 'm' || k === 'M') { e.preventDefault(); toggleSound(); return; }
+    if (k === 'r' || k === 'R') {
+      if (G.state === 'paused' || (G.state === 'over' && G.time - G.overAt > 0.45)) { e.preventDefault(); startGame(); }
+    }
+  });
+
+  // Pause when the app is hidden or loses focus.
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
+  window.addEventListener('blur', function () { pause(); });
+
+  /* ---------- Start ---------- */
+  window.addEventListener('benos-theme', onBenosTheme);
+  document.addEventListener('benos-theme', onBenosTheme);
+  try {
+    new MutationObserver(function () { applyTheme(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-benos-theme'] });
+  } catch (e) {}
+  if (mq) {
+    var mqChange = function () { applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', mqChange); else if (mq.addListener) mq.addListener(mqChange);
+  }
+
+  var resizeT = 0;
+  function onResize() { clearTimeout(resizeT); resizeT = setTimeout(resize, 60); }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  resize();
+  applyTheme();
+  renderSound();
+  refreshStats();
+  setScreen('menu');
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); dirty = true; }).catch(function () {});
+  requestAnimationFrame(frame);
+
+  // A small hook for testing from the console.
+  window.__orbit = { G: G, L: L, S: S, hop: hop, start: startGame, tick: function (dt) { update(dt); } };
+})();
+</script>
+</body>
+</html>
