@@ -35,6 +35,13 @@
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenReminders.html', branch:'main'}
   },
   {
+    id:'com.benjaminoriginals.bentertainment', name:'Bentertainment', developer:'Benjamin Originals', verified:true, category:'Entertainment',
+    tagline:'The best of Benjamin Originals, in one app.',
+    description:'Coming soon.',
+    icon:'', color:'#2986cc', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Bentertainment.html', branch:'main'}
+  },
+  {
     id:'com.claude.focus-timer', name:'Focus Timer', developer:'Claude', verified:true, category:'Productivity',
     tagline:'Stay focused and boost your productivity.',
     description:'Focus Timer helps you do your best work in short, focused sessions. Pick Focus, Short Break or Long Break, press Start, and a large progress ring counts down while you work. Name what you\'re working on, and when the session ends a soft chime lets you know it\'s time for a break. Every session counts toward your day. See today\'s sessions and focus time, a daily goal, your streak and a chart of the last 7 days at a glance. Set your own session lengths, choose when the long break comes, auto-start the next session if you like, and control it all from the keyboard. Your stats stay private on your device, and the app looks great in light and dark mode.',
