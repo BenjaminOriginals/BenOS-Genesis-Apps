@@ -4,14 +4,6 @@
    The App Store reads this file from GitHub every time it opens, so editing
    it here changes the Store for everyone — no BenOS update needed.
 
-   HOW TO EDIT
-   - Each app is one { ... } block. Copy a block to add an app, delete one to
-     remove it. Keep a comma after every block.
-   - Bump `version` when you push a new build of the app's HTML: people who
-     have it installed will see an UPDATE button.
-   - Same format as STORE_APPS inside BenOS: 'single quotes', unquoted keys,
-     // comments and trailing commas are all fine. \n makes a new line.
-
    FIELDS
    id          unique, reverse-domain (com.developer.app) — never change it
    name, developer, tagline, description
