@@ -37,8 +37,8 @@
   {
     id:'com.benjaminoriginals.bentertainment', name:'Bentertainment', developer:'Benjamin Originals', verified:true, category:'Entertainment',
     tagline:'The best of Benjamin Originals, in one app.',
-    description:'Coming soon.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczO5AXaffvmY-6b0fpWjigR5iOUrCVdDlybV-SubT_wHBTwWBN-x_n2FnUMVnV4SAc641iySUnUj6Y576T9jIMXOS4DFAiTpP8xf4qMSGBX1FiQmblnhHS_MgCIKTStb3G-fUDjrv-RjSZMmH2J3Ejv7=w512-h512-c', color:'#2986cc', price:'Free', age:'12+', version:'1.0', featured:false,
+    description:'Bentertainment, the merging of Benjamin Originals and entertainment. Genius name, we know. Bentertainment is the home for everything you know and love about Benjamin Originals, with a bit of extra stuff (yeah, we got exclusive content here!). Not just that, Bentertainment has no built-in ads, sponsored rows, or any junk of that sorts.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczO5AXaffvmY-6b0fpWjigR5iOUrCVdDlybV-SubT_wHBTwWBN-x_n2FnUMVnV4SAc641iySUnUj6Y576T9jIMXOS4DFAiTpP8xf4qMSGBX1FiQmblnhHS_MgCIKTStb3G-fUDjrv-RjSZMmH2J3Ejv7=w512-h512-c', color:'#2986cc', price:'Free', age:'12+', version:'0.1', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Bentertainment.html', branch:'main'}
   },
   {
