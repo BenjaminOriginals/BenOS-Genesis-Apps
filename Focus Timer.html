@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Timer</title>
+<meta name="description" content="A calm, beautiful focus timer with breaks, daily stats and streaks. Made by Claude for BenOS Genesis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Set the theme before first paint so there is no flash. */
+(function () {
+  try {
+    var root = document.documentElement;
+    var t = root.getAttribute('data-benos-theme');
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    root.setAttribute('data-ft-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --surface2: #F2F1EC;
+  --surface3: #E9E7E1;
+  --text: #16161A;
+  --text2: #55565E;
+  --muted: #8C8D96;
+  --line: rgba(22, 22, 26, .08);
+  --track: rgba(22, 22, 26, .07);
+  --shadow: 0 1px 2px rgba(20, 20, 30, .04), 0 10px 30px rgba(20, 20, 30, .06);
+  --shadow-lg: 0 20px 60px rgba(20, 20, 30, .18);
+  --overlay: rgba(20, 20, 24, .32);
+  --radius: 24px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+:root[data-ft-theme="dark"] {
+  --bg: #0D0E12;
+  --surface: #16171D;
+  --surface2: #1E2028;
+  --surface3: #282A33;
+  --text: #F3F3F5;
+  --text2: #B3B4BD;
+  --muted: #7A7C88;
+  --line: rgba(255, 255, 255, .07);
+  --track: rgba(255, 255, 255, .075);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .32);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .55);
+  --overlay: rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+/* Mode accents */
+body, body[data-mode="focus"] {
+  --a: #F2602F; --a-text: #D9481A; --g1: #FF9B45; --g2: #F2445F;
+  --a-soft: rgba(242, 96, 47, .12); --a-glow: rgba(242, 96, 47, .30);
+}
+body[data-mode="short"] {
+  --a: #0FA97E; --a-text: #0B8C68; --g1: #3AD9A8; --g2: #0B9CA6;
+  --a-soft: rgba(15, 169, 126, .12); --a-glow: rgba(15, 169, 126, .28);
+}
+body[data-mode="long"] {
+  --a: #4A78F5; --a-text: #3A63D8; --g1: #62A6FF; --g2: #7A5CFF;
+  --a-soft: rgba(74, 120, 245, .13); --a-glow: rgba(74, 120, 245, .30);
+}
+:root[data-ft-theme="dark"] body[data-mode="focus"] { --a-text: #FF8A5C; --a-soft: rgba(255, 122, 76, .14); }
+:root[data-ft-theme="dark"] body[data-mode="short"] { --a-text: #3FD8A9; --a-soft: rgba(47, 211, 160, .13); }
+:root[data-ft-theme="dark"] body[data-mode="long"] { --a-text: #86A8FF; --a-soft: rgba(110, 149, 255, .15); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .4s ease, color .4s ease;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 18% -8%, var(--a-soft), transparent 62%),
+    radial-gradient(700px 480px at 105% 110%, var(--a-soft), transparent 60%);
+  transition: opacity .5s ease;
+  z-index: 0;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; border-radius: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.app {
+  position: relative; z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 28px 28px;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; height: 48px; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; flex: none; box-shadow: 0 4px 12px var(--a-glow); }
+.top-actions { display: flex; gap: 8px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text2);
+  box-shadow: var(--shadow);
+  transition: background-color .2s, color .2s, transform .15s;
+}
+.icon-btn:hover { color: var(--text); background: var(--surface2); }
+.icon-btn:active { transform: scale(.95); }
+.icon-btn svg { width: 19px; height: 19px; }
+
+/* Layout */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(330px, .9fr);
+  gap: 22px;
+  margin-top: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: background-color .4s ease, border-color .4s ease;
+}
+
+/* Timer card */
+.timer-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 26px 24px 30px;
+  gap: 22px;
+  min-width: 0;
+}
+.tabs {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+.tab {
+  position: relative; z-index: 1;
+  border: 0; background: transparent;
+  height: 36px; padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text2);
+  white-space: nowrap;
+  transition: color .25s;
+}
+.tab[aria-selected="true"] { color: var(--text); }
+.tab-ind {
+  position: absolute; z-index: 0; top: 4px; left: 0; height: 36px; width: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.08);
+  transition: transform .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1);
+}
+:root[data-ft-theme="dark"] .tab-ind { background: var(--surface3); }
+
+.ring-wrap {
+  --ring: min(78vw, clamp(240px, calc(100vh - 440px), 400px));
+  position: relative;
+  width: var(--ring); height: var(--ring);
+  flex: none;
+}
+.ring-wrap::before {
+  content: ""; position: absolute; inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--a-soft), transparent 70%);
+  filter: blur(18px);
+  opacity: .9;
+}
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring .track { fill: none; stroke: var(--track); }
+.ring .bar { fill: none; stroke: url(#ringGrad); stroke-linecap: round; }
+.ring .head { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.25)); }
+.ring .ticks line { stroke: var(--track); stroke-width: 1.2; stroke-linecap: round; }
+#gStop1 { stop-color: var(--g1); transition: stop-color .4s; }
+#gStop2 { stop-color: var(--g2); transition: stop-color .4s; }
+
+.ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.mode-label {
+  font-size: calc(var(--ring) * .036 + 4px);
+  font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--a-text);
+  transition: color .4s;
+}
+.time {
+  font-size: calc(var(--ring) * .235);
+  font-weight: 300;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  margin: calc(var(--ring) * .012) 0 calc(var(--ring) * .018);
+}
+.time.wide { font-size: calc(var(--ring) * .19); }
+.sub { font-size: calc(var(--ring) * .03 + 6px); color: var(--muted); font-weight: 500; min-height: 1.3em; }
+
+.timer-card.done .ring-wrap { animation: pop .9s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { 0% { transform: scale(1); } 30% { transform: scale(1.035); } 100% { transform: scale(1); } }
+
+.dots { display: flex; gap: 8px; align-items: center; height: 10px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--track); transition: background-color .3s, transform .3s; }
+.dot.on { background: var(--a); }
+.dot.now { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--a); }
+.running .dot.now { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.25); } }
+
+.task {
+  position: relative;
+  width: min(100%, 380px);
+}
+.task svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+.task input {
+  width: 100%; height: 46px;
+  padding: 0 16px 0 42px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--surface2);
+  font-size: 15px;
+  transition: border-color .2s, background-color .2s;
+}
+.task input::placeholder { color: var(--muted); }
+.task input:focus { border-color: var(--a); background: var(--surface); }
+
+.controls { display: flex; align-items: center; gap: 18px; }
+.ctrl {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--text2);
+  display: grid; place-items: center;
+  transition: background-color .2s, color .2s, transform .15s;
+}
+.ctrl:hover { color: var(--text); background: var(--surface3); }
+.ctrl:active { transform: scale(.94); }
+.ctrl svg { width: 21px; height: 21px; }
+.primary {
+  height: 62px; min-width: 172px;
+  padding: 0 30px;
+  border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  color: #fff;
+  font-size: 17px; font-weight: 600; letter-spacing: .01em;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  box-shadow: 0 10px 28px var(--a-glow), inset 0 1px 0 rgba(255,255,255,.25);
+  transition: transform .15s, box-shadow .3s, filter .2s;
+}
+.primary:hover { filter: brightness(1.05); box-shadow: 0 14px 34px var(--a-glow), inset 0 1px 0 rgba(255,255,255,.25); }
+.primary:active { transform: scale(.97); }
+.primary svg { width: 20px; height: 20px; }
+
+/* Side */
+.side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.panel { padding: 22px; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+.panel-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.panel-note { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+
+.goal-bar { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; margin-bottom: 18px; }
+.goal-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: width .6s cubic-bezier(.3,.7,.2,1); }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--surface2); border-radius: 16px; padding: 14px 15px 13px; min-width: 0; }
+.stat-label { font-size: 12.5px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.stat-label svg { width: 14px; height: 14px; }
+.stat-value { font-size: 26px; font-weight: 600; letter-spacing: -.025em; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-value small { font-size: 15px; font-weight: 500; color: var(--text2); margin-left: 1px; margin-right: 4px; letter-spacing: 0; }
+.stat-value small:last-child { margin-right: 0; }
+.flame { color: var(--a); }
+
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 136px; align-items: end; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; min-width: 0; }
+.bar-area { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.bar-val { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar {
+  width: min(100%, 30px);
+  border-radius: 8px;
+  background: var(--a);
+  opacity: .35;
+  min-height: 4px;
+  transition: height .6s cubic-bezier(.3,.7,.2,1), opacity .3s;
+}
+.bar.empty { background: var(--track); opacity: 1; }
+.col.today .bar:not(.empty) { opacity: 1; background: linear-gradient(180deg, var(--g1), var(--g2)); }
+.col-day { font-size: 12px; color: var(--muted); font-weight: 500; }
+.col.today .col-day { color: var(--text); font-weight: 600; }
+
+.list-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0; }
+.item { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--a); flex: none; }
+.item-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-label.plain { color: var(--text2); font-weight: 400; }
+.item-meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.empty-state { color: var(--muted); font-size: 14px; line-height: 1.5; padding: 6px 2px; }
+
+/* Modal */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.modal.open { display: flex; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } }
+.sheet {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow-lg);
+  padding: 22px 22px 18px;
+  animation: rise .28s cubic-bezier(.2,.8,.2,1);
+}
+.sheet.small { width: min(380px, 100%); }
+@keyframes rise { from { transform: translateY(14px) scale(.98); opacity: 0; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sheet-title { font-size: 18px; font-weight: 600; letter-spacing: -.015em; margin: 0; }
+.close-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface2); color: var(--text2); display: grid; place-items: center; }
+.close-btn:hover { color: var(--text); background: var(--surface3); }
+.close-btn svg { width: 16px; height: 16px; }
+.group-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 2px 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row-label { font-size: 15px; font-weight: 500; }
+.row-hint { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface2); border-radius: 12px; padding: 3px; flex: none; }
+.stepper button { width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--text2); display: grid; place-items: center; font-size: 18px; line-height: 1; user-select: none; -webkit-user-select: none; }
+.stepper button:hover { background: var(--surface); color: var(--text); }
+:root[data-ft-theme="dark"] .stepper button:hover { background: var(--surface3); }
+.stepper output { min-width: 56px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepper output small { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: 2px; }
+.switch { position: relative; width: 48px; height: 28px; border-radius: 99px; border: 0; background: var(--surface3); flex: none; transition: background-color .25s; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s cubic-bezier(.3,.7,.2,1); }
+.switch[aria-checked="true"] { background: var(--a); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.range { -webkit-appearance: none; appearance: none; width: 140px; height: 6px; border-radius: 99px; background: var(--surface3); flex: none; }
+.range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; }
+.range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; }
+.text-btn { border: 0; background: var(--surface2); border-radius: 10px; height: 34px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--text); flex: none; }
+.text-btn:hover { background: var(--surface3); }
+.text-btn.danger { color: #E5484D; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.btn { height: 42px; padding: 0 18px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600; }
+.btn.ghost { background: var(--surface2); color: var(--text); }
+.btn.ghost:hover { background: var(--surface3); }
+.btn.solid { background: var(--text); color: var(--surface); }
+.btn.danger { background: #E5484D; color: #fff; }
+.confirm-body { color: var(--text2); font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+
+.keys { display: grid; gap: 2px; margin-top: 10px; }
+.key-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.key-row:last-child { border-bottom: 0; }
+kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 8px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--line); border-bottom-width: 2px; font-family: var(--font); font-size: 12.5px; font-weight: 600; color: var(--text2); }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; z-index: 60;
+  transform: translate(-50%, 20px);
+  opacity: 0; pointer-events: none;
+  max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  font-size: 14.5px; font-weight: 500;
+  transition: opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast .item-dot { flex: none; }
+
+/* Desktop: fit the window, let the session list scroll */
+@media (min-width: 901px) and (min-height: 700px) {
+  .app { height: 100vh; }
+  main { min-height: 0; }
+  .side { min-height: 0; }
+}
+/* Tablet and phone: single column */
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  .ring-wrap { --ring: min(400px, 46vh, 80vw); }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .side .list-panel { grid-column: 1 / -1; }
+  .list { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .app { padding: 12px 16px 24px; }
+  main { gap: 16px; margin-top: 8px; }
+  .side { grid-template-columns: 1fr; gap: 16px; }
+  .timer-card { padding: 20px 16px 24px; gap: 18px; }
+  .ring-wrap { --ring: min(320px, 78vw, 44vh); }
+  .tab { padding: 0 13px; font-size: 13.5px; height: 34px; }
+  .tab-ind { height: 34px; }
+  .panel { padding: 18px; }
+  .controls { gap: 14px; }
+  .primary { min-width: 150px; height: 58px; }
+  .ctrl { width: 50px; height: 50px; }
+  .chart { height: 124px; gap: 8px; }
+}
+@media (max-width: 360px) {
+  .tab { padding: 0 10px; font-size: 13px; }
+  .primary { min-width: 130px; padding: 0 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-mode="focus">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bmGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FF9B45"/><stop offset="1" stop-color="#F2445F"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="18" fill="url(#bmGrad)"/>
+        <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5"/>
+        <path d="M32 15 A17 17 0 1 1 15 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="4.5" fill="#fff"/>
+      </svg>
+      <span>Focus Timer</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnKeys" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings" title="Settings (,)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card timer-card" id="timerCard" aria-label="Timer">
+      <div class="tabs" role="tablist" aria-label="Session type">
+        <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+        <button class="tab" role="tab" data-mode="focus" type="button" aria-selected="true">Focus</button>
+        <button class="tab" role="tab" data-mode="short" type="button" aria-selected="false">Short Break</button>
+        <button class="tab" role="tab" data-mode="long" type="button" aria-selected="false">Long Break</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop id="gStop1" offset="0"/><stop id="gStop2" offset="1"/>
+            </linearGradient>
+          </defs>
+          <g class="ticks" id="ticks"></g>
+          <circle class="track" cx="120" cy="120" r="104" stroke-width="9"/>
+          <g transform="rotate(-90 120 120)">
+            <circle class="bar" id="ringBar" cx="120" cy="120" r="104" stroke-width="9"/>
+            <circle class="head" id="ringHead" cx="224" cy="120" r="3.2"/>
+          </g>
+        </svg>
+        <div class="ring-center">
+          <div class="mode-label" id="modeLabel">Focus</div>
+          <div class="time" id="time" role="timer" aria-live="off">25:00</div>
+          <div class="sub" id="sub">Session 1 of 4</div>
+        </div>
+      </div>
+
+      <div class="dots" id="dots" aria-hidden="true"></div>
+
+      <label class="task">
+        <span class="sr-only">What are you working on?</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+        <input id="task" type="text" maxlength="60" placeholder="What are you working on?" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="controls">
+        <button class="ctrl" id="btnReset" type="button" aria-label="Reset" title="Reset (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/></svg>
+        </button>
+        <button class="primary" id="btnStart" type="button" aria-label="Start" title="Start or pause (Space)">
+          <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.6-.4.6-1.4 0-1.8L9.6 4.7C8.9 4.3 8 4.8 8 5.6Z"/></svg>
+          <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>
+          <span id="startText">Start</span>
+        </button>
+        <button class="ctrl" id="btnSkip" type="button" aria-label="Skip to next" title="Skip (S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5v13l9-6.5-9-6.5Z" fill="currentColor" stroke="none"/><path d="M18.5 5.5v13"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Statistics">
+      <section class="card panel">
+        <div class="panel-head">
+          <div class="panel-title">Today</div>
+          <div class="panel-note" id="goalNote">0 of 8 sessions</div>
+        </div>
+        <div class="goal-bar" role="progressbar" aria-label="Daily goal" aria-valuemin="0" id="goalBar"><div class="goal-fill" id="goalFill"></div></div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Sessions</div>
+            <div class="stat-value" id="stSessions">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Focus time</div>
+            <div class="stat-value" id="stMinutes">0<small>m</small></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label"><svg class="flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c.3 3-1.6 4.6-3.2 6.3C7.8 10.3 6 12.2 6 15.1 6 18.9 8.7 22 12 22s6-2.7 6-6.4c0-2.3-1-4-2.2-5.4-.3 1.4-1 2.5-2.2 3 .6-3.6-.4-7.7-1-10.9Z"/></svg>Streak</div>
+            <div class="stat-value" id="stStreak">0<small>days</small></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">This week</div>
+            <div class="stat-value" id="stWeek">0<small>m</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <div class="panel-title">Last 7 days</div>
+          <div class="panel-note" id="chartNote">Focus minutes</div>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="Focus minutes for the last 7 days"></div>
+      </section>
+
+      <section class="card panel list-panel">
+        <div class="panel-head">
+          <div class="panel-title">Today's sessions</div>
+          <div class="panel-note" id="listNote"></div>
+        </div>
+        <ul class="list" id="list"></ul>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="mSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="settingsTitle">Settings</h2>
+      <button class="close-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="group-title">Timer</div>
+    <div id="setTimer"></div>
+    <div class="group-title">Flow</div>
+    <div id="setFlow"></div>
+    <div class="group-title">Sound</div>
+    <div id="setSound"></div>
+    <div class="group-title">Data</div>
+    <div class="row">
+      <span class="row-label">Statistics<span class="row-hint">Sessions, minutes and streak on this device</span></span>
+      <button class="text-btn danger" type="button" id="btnClear">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shortcuts -->
+<div class="modal" id="mKeys" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <div class="sheet small">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="keysTitle">Keyboard shortcuts</h2>
+      <button class="close-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="keys">
+      <div class="key-row"><span>Start or pause</span><kbd>Space</kbd></div>
+      <div class="key-row"><span>Reset</span><kbd>R</kbd></div>
+      <div class="key-row"><span>Skip to next</span><kbd>S</kbd></div>
+      <div class="key-row"><span>Focus, Short Break, Long Break</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span></div>
+      <div class="key-row"><span>Edit task</span><kbd>T</kbd></div>
+      <div class="key-row"><span>Settings</span><kbd>,</kbd></div>
+      <div class="key-row"><span>This list</span><kbd>?</kbd></div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal" id="mConfirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet small">
+    <h2 class="sheet-title" id="confirmTitle"></h2>
+    <p class="confirm-body" id="confirmBody"></p>
+    <div class="sheet-foot">
+      <button class="btn ghost" type="button" id="confirmNo">Cancel</button>
+      <button class="btn solid" type="button" id="confirmYes">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="item-dot"></span><span id="toastText"></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Small helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'focus-timer.v1';
+  var DAY_MS = 86400000;
+  var MODES = ['focus', 'short', 'long'];
+  var MODE_NAME = { focus: 'Focus', short: 'Short Break', long: 'Long Break' };
+  var LIMITS = {
+    focus: [1, 120], short: [1, 60], long: [1, 60],
+    longEvery: [2, 8], goal: [1, 24]
+  };
+  var DEFAULTS = {
+    focus: 25, short: 5, long: 15, longEvery: 4, goal: 8,
+    autoBreak: true, autoFocus: false, sound: true, volume: 0.7
+  };
+
+  function clamp(v, lo, hi) { v = Number(v); if (!isFinite(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(ms) { var d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function keyToDate(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(date, n) { var d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + n); return d; }
+  function fmtClock(ms) {
+    try { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    catch (e) { var d = new Date(ms); return d.getHours() + ':' + pad(d.getMinutes()); }
+  }
+  function fmtMinutesHTML(m) {
+    m = Math.round(m);
+    if (m < 60) return m + '<small>m</small>';
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + '<small>h</small>' + (r ? r + '<small>m</small>' : '');
+  }
+  function fmtMinutesShort(m) {
+    m = Math.round(m);
+    if (m < 60) return m + 'm';
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + 'h' + (r ? ' ' + r + 'm' : '');
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- State ---------- */
+  var S = load();
+  var T = S.timer;
+
+  function freshTimer(mode) {
+    var total = S.settings[mode] * 60000;
+    return { mode: mode, total: total, remaining: total, endAt: null };
+  }
+
+  function normalize(d) {
+    d = (d && typeof d === 'object') ? d : {};
+    var st = Object.assign({}, DEFAULTS, (d.settings && typeof d.settings === 'object') ? d.settings : {});
+    Object.keys(LIMITS).forEach(function (k) { st[k] = Math.round(clamp(st[k], LIMITS[k][0], LIMITS[k][1])); });
+    st.volume = clamp(st.volume, 0, 1);
+    st.autoBreak = !!st.autoBreak; st.autoFocus = !!st.autoFocus; st.sound = !!st.sound;
+    var days = {};
+    if (d.days && typeof d.days === 'object') {
+      Object.keys(d.days).forEach(function (k) {
+        var v = d.days[k];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') days[k] = { s: Math.max(0, v.s | 0), m: Math.max(0, +v.m || 0) };
+      });
+    }
+    var log = Array.isArray(d.log) ? d.log.filter(function (e) { return e && isFinite(e.t) && isFinite(e.d); }) : [];
+    var out = { settings: st, days: days, log: log, cycle: Math.max(0, d.cycle | 0), label: typeof d.label === 'string' ? d.label.slice(0, 60) : '', timer: null };
+    var t = d.timer;
+    if (t && MODES.indexOf(t.mode) >= 0 && isFinite(t.total) && t.total > 0) {
+      out.timer = {
+        mode: t.mode, total: t.total,
+        remaining: clamp(t.remaining, 0, t.total),
+        endAt: (t.endAt && isFinite(t.endAt)) ? t.endAt : null
+      };
+    }
+    return out;
+  }
+  function load() {
+    try {
+      var raw = window.localStorage && localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) {}
+    return normalize({});
+  }
+  function trim() {
+    var cutoff = dayKey(Date.now() - 90 * DAY_MS);
+    Object.keys(S.days).forEach(function (k) { if (k < cutoff) delete S.days[k]; });
+    var logCut = Date.now() - 8 * DAY_MS;
+    S.log = S.log.filter(function (e) { return e.t >= logCut; }).slice(-200);
+  }
+  function save() {
+    try { trim(); S.timer = T; localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  /* ---------- Theme ---------- */
+  var mq = null;
+  try { mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; } catch (e) {}
+  function applyTheme(hint) {
+    var th = (hint === 'light' || hint === 'dark') ? hint : document.documentElement.getAttribute('data-benos-theme');
+    if (th !== 'light' && th !== 'dark') th = (mq && mq.matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-ft-theme', th);
+  }
+  function onBenosTheme(e) {
+    var d = e && e.detail, hint = null;
+    if (typeof d === 'string') hint = d;
+    else if (d && typeof d === 'object') hint = d.theme || d.mode || d.value || null;
+    // The attribute may update a moment after the event, so check again shortly.
+    applyTheme(hint);
+    setTimeout(function () { applyTheme(); }, 30);
+  }
+  window.addEventListener('benos-theme', onBenosTheme);
+  document.addEventListener('benos-theme', onBenosTheme);
+  try {
+    new MutationObserver(function () { applyTheme(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-benos-theme'] });
+  } catch (e) {}
+  if (mq) {
+    var mqChange = function () { applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', mqChange); else if (mq.addListener) mq.addListener(mqChange);
+  }
+  applyTheme();
+
+  /* ---------- Sound (WebAudio, no files) ---------- */
+  var ac = null;
+  function audio() {
+    try {
+      if (!ac) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        ac = new C();
+      }
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  function bell(ctx, out, freq, t, level) {
+    var partials = [[1, 1], [2.0, 0.42], [2.76, 0.18], [5.4, 0.06]];
+    partials.forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * p[0];
+      var peak = Math.max(0.0002, level * p[1]);
+      var decay = 2.2 / Math.sqrt(p[0]);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + decay + 0.05);
+    });
+  }
+  function chime(kind) {
+    if (!S.settings.sound || S.settings.volume <= 0) return;
+    var ctx = audio(); if (!ctx) return;
+    try {
+      var now = ctx.currentTime + 0.03;
+      var out = ctx.createGain();
+      out.gain.value = 0.32 * S.settings.volume;
+      out.connect(ctx.destination);
+      // Focus done: a rising major chord. Break done: a gentle two-note call back.
+      var notes = kind === 'break' ? [880.0, 659.25] : (kind === 'test' ? [783.99] : [659.25, 830.61, 987.77]);
+      notes.forEach(function (f, i) { bell(ctx, out, f, now + i * 0.19, 0.9); });
+    } catch (e) {}
+  }
+
+  /* ---------- Elements ---------- */
+  var el = {
+    card: $('timerCard'), time: $('time'), sub: $('sub'), modeLabel: $('modeLabel'),
+    bar: $('ringBar'), head: $('ringHead'), ticks: $('ticks'), dots: $('dots'),
+    start: $('btnStart'), startText: $('startText'), icoPlay: $('icoPlay'), icoPause: $('icoPause'),
+    reset: $('btnReset'), skip: $('btnSkip'), task: $('task'), tabInd: $('tabInd'),
+    goalNote: $('goalNote'), goalFill: $('goalFill'), goalBar: $('goalBar'),
+    stSessions: $('stSessions'), stMinutes: $('stMinutes'), stStreak: $('stStreak'), stWeek: $('stWeek'),
+    chart: $('chart'), list: $('list'), listNote: $('listNote'),
+    toast: $('toast'), toastText: $('toastText')
+  };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var R = 104, CIRC = 2 * Math.PI * R;
+  el.bar.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+
+  // Minute ticks around the ring
+  (function () {
+    var s = '';
+    for (var i = 0; i < 60; i++) {
+      var a = i / 60 * Math.PI * 2, big = i % 5 === 0;
+      var r1 = 118, r2 = big ? 114 : 116;
+      s += '<line x1="' + (120 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (120 - r1 * Math.cos(a)).toFixed(2) +
+           '" x2="' + (120 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (120 - r2 * Math.cos(a)).toFixed(2) + '"' +
+           (big ? '' : ' opacity=".55"') + '/>';
+    }
+    el.ticks.innerHTML = s;
+  })();
+
+  /* ---------- Timer core ---------- */
+  function isRunning() { return !!(T && T.endAt); }
+  function remainingMs() { return T.endAt ? Math.max(0, T.endAt - Date.now()) : T.remaining; }
+
+  function setMode(mode, opts) {
+    opts = opts || {};
+    T = freshTimer(mode);
+    document.body.setAttribute('data-mode', mode);
+    save();
+    renderMode();
+    renderAll();
+    if (opts.start) start();
+  }
+
+  function start() {
+    if (isRunning()) return;
+    audio(); // unlock sound during the click
+    if (T.remaining <= 0) T.remaining = T.total;
+    T.endAt = Date.now() + T.remaining;
+    save();
+    renderControls(); renderTime(true); loop();
+  }
+  function pause() {
+    if (!isRunning()) return;
+    T.remaining = remainingMs();
+    T.endAt = null;
+    save();
+    renderControls(); renderTime(true);
+  }
+  function toggle() { if (isRunning()) pause(); else start(); }
+
+  function reset() {
+    T = freshTimer(T.mode);
+    save();
+    renderControls(); renderTime(true);
+  }
+
+  function addFocus(atMs, minutes, countSession) {
+    var k = dayKey(atMs);
+    var d = S.days[k] || (S.days[k] = { s: 0, m: 0 });
+    if (countSession) d.s += 1;
+    d.m = Math.round((d.m + minutes) * 10) / 10;
+    S.log.push({ t: atMs, d: Math.round(minutes * 10) / 10, l: (S.label || '').trim(), p: countSession ? 0 : 1 });
+  }
+
+  function nextAfterFocus() { return (S.cycle > 0 && S.cycle % S.settings.longEvery === 0) ? 'long' : 'short'; }
+
+  function complete(atMs, silent) {
+    var mode = T.mode, next, msg;
+    if (mode === 'focus') {
+      addFocus(atMs, T.total / 60000, true);
+      S.cycle += 1;
+      next = nextAfterFocus();
+      msg = next === 'long' ? 'Great work. Time for a long break.' : 'Session complete. Take a short break.';
+    } else {
+      if (mode === 'long') S.cycle = 0;
+      next = 'focus';
+      msg = 'Break is over. Ready to focus?';
+    }
+    var auto = !silent && (next === 'focus' ? S.settings.autoFocus : S.settings.autoBreak);
+    setMode(next, { start: auto });
+    if (!silent) {
+      chime(mode === 'focus' ? 'focus' : 'break');
+      el.card.classList.remove('done'); void el.card.offsetWidth; el.card.classList.add('done');
+      toast(msg);
+    }
+    return mode;
+  }
+
+  function skip() {
+    var mode = T.mode;
+    if (mode === 'focus') {
+      var elapsedMin = Math.floor((T.total - remainingMs()) / 60000);
+      if (elapsedMin >= 1) { addFocus(Date.now(), elapsedMin, false); }
+      setMode('short');
+      toast(elapsedMin >= 1 ? 'Skipped. ' + elapsedMin + ' min added to today.' : 'Skipped to a short break.');
+    } else {
+      if (mode === 'long') S.cycle = 0;
+      setMode('focus');
+      toast('Break skipped.');
+    }
+  }
+
+  function tick() {
+    if (isRunning() && Date.now() >= T.endAt) complete(T.endAt, false);
+  }
+
+  /* ---------- Rendering ---------- */
+  var lastText = '', lastDay = dayKey(Date.now()), raf = 0;
+
+  function renderMode() {
+    document.body.setAttribute('data-mode', T.mode);
+    el.modeLabel.textContent = MODE_NAME[T.mode];
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-mode') === T.mode ? 'true' : 'false'); });
+    moveIndicator();
+  }
+  function moveIndicator() {
+    var active = tabs.filter(function (b) { return b.getAttribute('data-mode') === T.mode; })[0];
+    if (!active) return;
+    el.tabInd.style.width = active.offsetWidth + 'px';
+    el.tabInd.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+
+  function renderTime(force) {
+    var ms = remainingMs();
+    var frac = T.total > 0 ? ms / T.total : 0;
+    frac = Math.min(1, Math.max(0, frac));
+    el.bar.setAttribute('stroke-dashoffset', (CIRC * (1 - frac)).toFixed(2));
+    el.bar.style.opacity = frac <= 0.0005 ? '0' : '1';
+    var ang = frac * Math.PI * 2;
+    el.head.setAttribute('cx', (120 + R * Math.cos(ang)).toFixed(2));
+    el.head.setAttribute('cy', (120 + R * Math.sin(ang)).toFixed(2));
+    el.head.style.opacity = frac <= 0.0005 ? '0' : '1';
+
+    var secs = Math.ceil(ms / 1000);
+    var text = pad(Math.floor(secs / 60)) + ':' + pad(secs % 60);
+    if (Math.floor(secs / 60) >= 100) text = Math.floor(secs / 60) + ':' + pad(secs % 60);
+    if (text !== lastText || force) {
+      lastText = text;
+      el.time.textContent = text;
+      el.time.classList.toggle('wide', text.length > 5);
+      try { document.title = (isRunning() ? text + ' · ' : '') + MODE_NAME[T.mode] + ' · Focus Timer'; } catch (e) {}
+      renderSub();
+    }
+  }
+  function renderSub() {
+    var n = S.settings.longEvery, s;
+    if (isRunning()) s = 'Ends at ' + fmtClock(T.endAt);
+    else if (T.remaining < T.total) s = 'Paused';
+    else if (T.mode === 'focus') s = 'Session ' + ((S.cycle % n) + 1) + ' of ' + n;
+    else s = T.mode === 'long' ? 'You earned this one' : 'Breathe, stretch, look away';
+    el.sub.textContent = s;
+  }
+  function renderControls() {
+    var run = isRunning();
+    var label = run ? 'Pause' : (T.remaining < T.total ? 'Resume' : 'Start');
+    el.startText.textContent = label;
+    el.start.setAttribute('aria-label', label);
+    el.icoPlay.style.display = run ? 'none' : '';
+    el.icoPause.style.display = run ? '' : 'none';
+    el.card.classList.toggle('running', run);
+    renderDots();
+  }
+  function renderDots() {
+    var n = S.settings.longEvery;
+    var filled = S.cycle === 0 ? 0 : (S.cycle % n === 0 ? n : S.cycle % n);
+    if (T.mode === 'focus' && filled === n) filled = 0;
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      var cls = 'dot' + (i < filled ? ' on' : '') + (T.mode === 'focus' && i === filled ? ' now' : '');
+      html += '<span class="' + cls + '"></span>';
+    }
+    el.dots.innerHTML = html;
+  }
+
+  function dayData(k) { return S.days[k] || { s: 0, m: 0 }; }
+  function streak() {
+    var today = new Date(), d = today, count = 0;
+    if (!(dayData(dayKey(d.getTime())).s > 0)) d = addDays(today, -1);
+    while (dayData(dayKey(d.getTime())).s > 0 && count < 400) { count++; d = addDays(d, -1); }
+    return count;
+  }
+  function renderStats() {
+    var now = new Date(), todayK = dayKey(now.getTime()), today = dayData(todayK), goal = S.settings.goal;
+    el.goalNote.textContent = today.s + ' of ' + goal + ' session' + (goal === 1 ? '' : 's');
+    el.goalFill.style.width = Math.min(100, today.s / goal * 100) + '%';
+    el.goalBar.setAttribute('aria-valuemax', String(goal));
+    el.goalBar.setAttribute('aria-valuenow', String(Math.min(goal, today.s)));
+    el.stSessions.textContent = today.s;
+    el.stMinutes.innerHTML = fmtMinutesHTML(today.m);
+    var st = streak();
+    el.stStreak.innerHTML = st + '<small>' + (st === 1 ? 'day' : 'days') + '</small>';
+
+    var week = [], max = 0, total = 0;
+    for (var i = 6; i >= 0; i--) {
+      var dt = addDays(now, -i), k = dayKey(dt.getTime()), v = dayData(k).m;
+      week.push({ date: dt, m: v, today: i === 0 });
+      total += v; if (v > max) max = v;
+    }
+    el.stWeek.innerHTML = fmtMinutesHTML(total);
+    var scale = Math.max(max, 30);
+    var html = '';
+    week.forEach(function (w) {
+      var name;
+      try { name = w.date.toLocaleDateString([], { weekday: 'short' }); } catch (e) { name = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][w.date.getDay()]; }
+      if (name.length > 3) name = name.slice(0, 3);
+      var h = w.m > 0 ? Math.max(6, w.m / scale * 82) : 0;
+      html += '<div class="col' + (w.today ? ' today' : '') + '" title="' + esc(name + ': ' + fmtMinutesShort(w.m)) + '">' +
+        '<div class="bar-area">' + (w.m > 0 ? '<div class="bar-val">' + fmtMinutesShort(w.m) + '</div>' : '') +
+        '<div class="bar' + (w.m > 0 ? '' : ' empty') + '" style="height:' + (w.m > 0 ? h.toFixed(1) + '%' : '4px') + '"></div></div>' +
+        '<div class="col-day">' + esc(name) + '</div></div>';
+    });
+    el.chart.innerHTML = html;
+    el.chart.setAttribute('aria-label', 'Focus minutes for the last 7 days: ' + week.map(function (w) { return fmtMinutesShort(w.m); }).join(', '));
+
+    var items = S.log.filter(function (e) { return dayKey(e.t) === todayK; }).slice().reverse();
+    if (!items.length) {
+      el.list.innerHTML = '<li class="empty-state">No sessions yet today. Press Start and your first one will show up here.</li>';
+      el.listNote.textContent = '';
+    } else {
+      el.list.innerHTML = items.map(function (e) {
+        var label = e.l ? esc(e.l) : (e.p ? 'Partial focus' : 'Focus session');
+        return '<li class="item"><span class="item-dot"' + (e.p ? ' style="opacity:.4"' : '') + '></span>' +
+          '<span class="item-label' + (e.l ? '' : ' plain') + '">' + label + '</span>' +
+          '<span class="item-meta">' + esc(fmtClock(e.t)) + ' · ' + fmtMinutesShort(e.d) + '</span></li>';
+      }).join('');
+      el.listNote.textContent = fmtMinutesShort(today.m) + ' total';
+    }
+  }
+  function renderAll() { renderControls(); renderTime(true); renderStats(); }
+
+  function loop() {
+    if (raf) return;
+    var step = function () {
+      raf = 0;
+      tick();
+      renderTime(false);
+      if (isRunning() && !document.hidden && !raf) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = 0;
+  function toast(msg) {
+    el.toastText.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 3200);
+  }
+
+  /* ---------- Modals ---------- */
+  var openModal = null, lastFocus = null;
+  function showModal(id) {
+    closeModal();
+    lastFocus = document.activeElement;
+    openModal = $(id);
+    openModal.classList.add('open');
+    var f = openModal.querySelector('button, input');
+    if (f) setTimeout(function () { try { f.focus(); } catch (e) {} }, 30);
+  }
+  function closeModal() {
+    if (!openModal) return;
+    var m = openModal, cb = null;
+    m.classList.remove('open');
+    if (m.id === 'mConfirm' && confirmCb) { cb = confirmCb; confirmCb = null; }
+    openModal = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    if (cb) cb(false);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    m.addEventListener('mousedown', function (e) { if (e.target === m) closeModal(); });
+    Array.prototype.forEach.call(m.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeModal); });
+  });
+
+  var confirmCb = null;
+  function confirmBox(title, body, yesText, danger, cb) {
+    $('confirmTitle').textContent = title;
+    $('confirmBody').textContent = body;
+    var yes = $('confirmYes');
+    yes.textContent = yesText || 'OK';
+    yes.className = 'btn ' + (danger ? 'danger' : 'solid');
+    showModal('mConfirm');
+    confirmCb = cb;
+    if (!danger) setTimeout(function () { try { yes.focus(); } catch (e) {} }, 40);
+  }
+  $('confirmYes').addEventListener('click', function () { var cb = confirmCb; confirmCb = null; closeModal(); if (cb) cb(true); });
+  $('confirmNo').addEventListener('click', closeModal);
+
+  /* ---------- Settings ---------- */
+  function stepperRow(parent, key, label, hint, unit) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="row-label">' + esc(label) + (hint ? '<span class="row-hint">' + esc(hint) + '</span>' : '') + '</span>' +
+      '<span class="stepper"><button type="button" aria-label="Decrease ' + esc(label) + '">&minus;</button>' +
+      '<output aria-live="polite"></output>' +
+      '<button type="button" aria-label="Increase ' + esc(label) + '">+</button></span>';
+    var btns = row.querySelectorAll('button'), out = row.querySelector('output');
+    function show() { out.innerHTML = S.settings[key] + (unit ? '<small>' + esc(unit) + '</small>' : ''); }
+    function change(delta) {
+      var lim = LIMITS[key];
+      var v = Math.round(clamp(S.settings[key] + delta, lim[0], lim[1]));
+      if (v === S.settings[key]) return;
+      S.settings[key] = v;
+      show(); onSettingsChanged(key);
+    }
+    [[btns[0], -1], [btns[1], 1]].forEach(function (pair) {
+      var b = pair[0], d = pair[1], hold = 0, rep = 0;
+      var stop = function () { clearTimeout(hold); clearInterval(rep); hold = rep = 0; };
+      b.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        change(d);
+        hold = setTimeout(function () { rep = setInterval(function () { change(d); }, 70); }, 420);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (ev) { b.addEventListener(ev, stop); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(d); } });
+    });
+    show();
+    parent.appendChild(row);
+  }
+  function switchRow(parent, key, label, hint) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="row-label">' + esc(label) + (hint ? '<span class="row-hint">' + esc(hint) + '</span>' : '') + '</span>' +
+      '<button type="button" class="switch" role="switch" aria-label="' + esc(label) + '"></button>';
+    var sw = row.querySelector('.switch');
+    function show() { sw.setAttribute('aria-checked', S.settings[key] ? 'true' : 'false'); }
+    sw.addEventListener('click', function () { S.settings[key] = !S.settings[key]; show(); onSettingsChanged(key); });
+    show();
+    parent.appendChild(row);
+  }
+  function buildSettings() {
+    var t = $('setTimer'), f = $('setFlow'), s = $('setSound');
+    stepperRow(t, 'focus', 'Focus', null, 'min');
+    stepperRow(t, 'short', 'Short break', null, 'min');
+    stepperRow(t, 'long', 'Long break', null, 'min');
+    stepperRow(f, 'longEvery', 'Long break after', 'Focus sessions in a round', '');
+    stepperRow(f, 'goal', 'Daily goal', 'Sessions per day', '');
+    switchRow(f, 'autoBreak', 'Auto-start breaks', 'Begin the break when focus ends');
+    switchRow(f, 'autoFocus', 'Auto-start focus', 'Begin the next session after a break');
+    switchRow(s, 'sound', 'Chime', 'Play a soft bell when a session ends');
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="row-label">Volume</span><span style="display:flex;align-items:center;gap:10px">' +
+      '<input class="range" type="range" min="0" max="100" step="1" aria-label="Volume">' +
+      '<button type="button" class="text-btn">Test</button></span>';
+    var range = row.querySelector('input'), test = row.querySelector('button');
+    range.value = Math.round(S.settings.volume * 100);
+    range.addEventListener('input', function () { S.settings.volume = clamp(range.value / 100, 0, 1); save(); });
+    range.addEventListener('change', function () { chime('test'); });
+    test.addEventListener('click', function () { var was = S.settings.sound; S.settings.sound = true; chime('test'); S.settings.sound = was; });
+    s.appendChild(row);
+  }
+  function onSettingsChanged(key) {
+    if (key === T.mode && !isRunning() && T.remaining === T.total) {
+      T = freshTimer(T.mode);
+    }
+    save();
+    renderControls(); renderTime(true); renderStats();
+  }
+  $('btnClear').addEventListener('click', function () {
+    confirmBox('Reset statistics?', 'This clears your sessions, focus minutes and streak on this device. Your settings stay as they are.', 'Reset', true, function (ok) {
+      showModal('mSettings');
+      if (!ok) return;
+      S.days = {}; S.log = []; S.cycle = 0;
+      save(); renderAll();
+      toast('Statistics cleared.');
+    });
+  });
+
+  /* ---------- Events ---------- */
+  el.start.addEventListener('click', toggle);
+  el.reset.addEventListener('click', reset);
+  el.skip.addEventListener('click', skip);
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { requestMode(b.getAttribute('data-mode')); });
+  });
+  function requestMode(mode) {
+    if (mode === T.mode) return;
+    var elapsed = T.total - remainingMs();
+    if (T.mode === 'focus' && elapsed >= 60000) {
+      confirmBox('Switch to ' + MODE_NAME[mode] + '?', 'Your current focus session will stop and won’t count as complete.', 'Switch', false, function (ok) {
+        if (ok) setMode(mode);
+      });
+    } else {
+      setMode(mode);
+    }
+  }
+
+  el.task.value = S.label;
+  el.task.addEventListener('input', function () { S.label = el.task.value.slice(0, 60); save(); });
+  el.task.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); el.task.blur(); }
+  });
+
+  $('btnSettings').addEventListener('click', function () { showModal('mSettings'); });
+  $('btnKeys').addEventListener('click', function () { showModal('mKeys'); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openModal) { e.preventDefault(); closeModal(); return; }
+    if (openModal) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === ' ' || k === 'Spacebar') {
+      e.preventDefault(); toggle();
+      if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    }
+    else if (k === 'r' || k === 'R') reset();
+    else if (k === 's' || k === 'S') skip();
+    else if (k === '1') requestMode('focus');
+    else if (k === '2') requestMode('short');
+    else if (k === '3') requestMode('long');
+    else if (k === 't' || k === 'T') { e.preventDefault(); el.task.focus(); }
+    else if (k === ',') showModal('mSettings');
+    else if (k === '?' || k === '/') showModal('mKeys');
+  });
+
+  window.addEventListener('resize', moveIndicator);
+  document.addEventListener('visibilitychange', function () { tick(); renderTime(true); if (isRunning()) loop(); });
+
+  // Background-safe clock: catches the end of a session even if animation frames pause.
+  setInterval(function () {
+    try {
+      tick();
+      if (document.hidden) renderTime(false);
+      var k = dayKey(Date.now());
+      if (k !== lastDay) { lastDay = k; renderStats(); renderSub(); }
+    } catch (e) {}
+  }, 500);
+
+  /* ---------- Start up ---------- */
+  buildSettings();
+  var restoredMsg = null;
+  if (!T) {
+    T = freshTimer('focus');
+  } else if (T.endAt && T.endAt <= Date.now()) {
+    // A session finished while the app was closed. Count it, then wait for the user.
+    var finished = complete(T.endAt, true);
+    restoredMsg = finished === 'focus' ? 'Your focus session finished while you were away. It’s been counted.' : 'Your break finished while you were away.';
+  }
+  document.body.setAttribute('data-mode', T.mode);
+  renderMode();
+  renderAll();
+  if (isRunning()) loop();
+  if (restoredMsg) setTimeout(function () { toast(restoredMsg); }, 400);
+  // Fonts can change tab widths, so place the indicator again once they load.
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator); } catch (e) {}
+  setTimeout(moveIndicator, 300);
+  save();
+})();
+</script>
+</body>
+</html>
