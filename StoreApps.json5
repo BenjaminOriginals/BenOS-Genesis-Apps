@@ -38,7 +38,7 @@
     id:'com.benjaminoriginals.bentertainment', name:'Bentertainment', developer:'Benjamin Originals', verified:true, category:'Entertainment',
     tagline:'The best of Benjamin Originals, in one app.',
     description:'Coming soon.',
-    icon:'', color:'#2986cc', price:'Free', age:'All', version:'1.0', featured:false,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczO5AXaffvmY-6b0fpWjigR5iOUrCVdDlybV-SubT_wHBTwWBN-x_n2FnUMVnV4SAc641iySUnUj6Y576T9jIMXOS4DFAiTpP8xf4qMSGBX1FiQmblnhHS_MgCIKTStb3G-fUDjrv-RjSZMmH2J3Ejv7=w512-h512-c', color:'#2986cc', price:'Free', age:'All', version:'1.0', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Bentertainment.html', branch:'main'}
   },
   {
