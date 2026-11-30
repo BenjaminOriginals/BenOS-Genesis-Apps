@@ -1,0 +1,74 @@
+/* ==========================================================================
+   BenOS Genesis — App Store listings
+   --------------------------------------------------------------------------
+   The App Store reads this file from GitHub every time it opens, so editing
+   it here changes the Store for everyone — no BenOS update needed.
+
+   HOW TO EDIT
+   - Each app is one { ... } block. Copy a block to add an app, delete one to
+     remove it. Keep a comma after every block.
+   - Bump `version` when you push a new build of the app's HTML: people who
+     have it installed will see an UPDATE button.
+   - Same format as STORE_APPS inside BenOS: 'single quotes', unquoted keys,
+     // comments and trailing commas are all fine. \n makes a new line.
+
+   FIELDS
+   id          unique, reverse-domain (com.developer.app) — never change it
+   name, developer, tagline, description
+   verified    true / false (Verified Developer badge)
+   category    Utilities | Games | Productivity | Creativity | Entertainment
+   icon        image URL (any shape: Desktop crops it to the tile shape,
+               centred; phones show it square), or null for a letter tile
+   color       hex accent, e.g. '#0a84ff'
+   price       'Free' or a label like '$1.99'
+   age         'All', '4+', '9+', '12+', '17+'
+   version     e.g. '1.2'
+   featured    true for the Discover banner (first featured app wins)
+   permissions optional, e.g. ['files']
+   github      where the app's HTML lives: {repo, path, branch}
+   ========================================================================== */
+[
+  {
+    id:'com.benjaminoriginals.flappy', name:'Flappy', developer:'Benjamin Originals', verified:true, category:'Games',
+    tagline:'A bird, some pipes, and a lot of fun!',
+    description:'Flappy is a simple yet addictive game where you control a bird and navigate it through a series of pipes. Tap or press space to flap and avoid the moving pipes to achieve the highest score possible! Cool features:\n- 6 difficulty levels\n- Record of most recent scores and best score for each difficulty\n- Endless gameplay\n- Responsive design for all devices\n- Smooth animations',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPhqrLl5NILv25mZLSaReccb17yh_jNF3yHOvk1gA6fpqch5MpDkgD6zB8SFcOmDWJj6ZniupBmtl6rGWT7wQkDUtxSVtPMcDaEQdw4SG-twXGvDkhwgkAXRNtB4AMcgF2Sl9I0Smy-gnRgaVjq5mO2=w602-h546-c', color:'#0a84ff', price:'Free', age:'4+', version:'6.0', featured:true,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Flappy.html', branch:'main'}
+  },
+  {
+    id:'com.benjaminoriginals.benreminders', name:'BenReminders', developer:'Benjamin Originals', verified:true, category:'Utilities',
+    tagline:'A simple, lightweight reminders app for BenOS.',
+    description:'BenReminders is a simple, lightweight reminders app for BenOS. It allows you to create, edit, and delete reminders with ease. You can set due dates and times for your reminders, and the app will notify you when they are due. Perfect for keeping track of tasks and important events.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPxpxvn0MclEh2bBOh2p99SHwzi3lRjb8pYuaWDC3xqkpc7BsgMvmE0I6DU3eOJeM4PfWxpzZ-GRsrF1HP-tcLg2ZHuIIUB4AKB4puB9zUPnFlShGuCj8sQXkHHdcDf_tR0mQYDNOoG_pyfXB-AraLr=w602-h546-c', color:'#9871ff', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenReminders.html', branch:'main'}
+  },
+  {
+    id:'com.claude.focus-timer', name:'Focus Timer', developer:'Claude', verified:true, category:'Productivity',
+    tagline:'Stay focused and boost your productivity.',
+    description:'Focus Timer helps you do your best work in short, focused sessions. Pick Focus, Short Break or Long Break, press Start, and a large progress ring counts down while you work. Name what you\'re working on, and when the session ends a soft chime lets you know it\'s time for a break. Every session counts toward your day. See today\'s sessions and focus time, a daily goal, your streak and a chart of the last 7 days at a glance. Set your own session lengths, choose when the long break comes, auto-start the next session if you like, and control it all from the keyboard. Your stats stay private on your device, and the app looks great in light and dark mode.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczMoe2IfLexkV882NNvWRmDkz-qCo2IZRzkDlwTj0kuVKW3fw0QqgYE7eLv4ZJJRhiGgHlGAe6BxUiLW6THJcXp_XB3O4rqeLGAdzu3HbjhscfcCF4JXH4nN3SRQbeu-2qo9ahNTjbKZyADbg5NFRtNY=w512-h512-c', color:'#F2602F', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'FocusTimer.html', branch:'main'}
+  },
+  {
+    id:'com.saturn64.cookie-tap-simulator', name:'Cookie Tap Simulator', developer:'Saturn 64', verified:false, category:'Games',
+    tagline:'Simple but addictive.',
+    description:'Welcome to your new favorite time-waster. Cookie Tap Simulator is a chill little clicker where you just smash a gloriously over-the-top, totally-not-copyrighted epic cookie to rack up as many sweet treats as humanly possible.\nwhats going on in the game:epic tapping: keep clicking that glowing cookie to watch your score shoot up. every single tap counts.\nthe upgrade shop: why do all the heavy lifting yourself?\n\n⚡ EXTRA FINGER: buffs your click power so every tap hits harder.\n\n👵 GRANDMA: hire some grandmas to bake cookies for you in the background automatically every second.\n\nwhether youre trying to kill five minutes or just zone out for a while, grab a snack and start clicking.',
+    icon:null, color:'#b55a0b', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'CookieTapSimulatorV1 - Глеб Гудыно.html', branch:'main'}
+  },
+  {
+    id:'com.benjaminoriginals.benexport', name:'BenExport', developer:'Benjamin Originals', verified:true, category:'Utilities',
+    tagline:'Easily export your data.',
+    description:'BenExport is a simple app that allows you to easily export your data from various sources. It supports multiple formats and provides a seamless export experience.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPoU981c8ej_WMcLCmSy_tMgZOcNPzT7b4Qc2Fr3T5EUw9bKY3s_KMjuEz19yoy3JXZcGYztDeggc6I97KXRIlIXlZ1BziSGbUWp8_qGGN6oLqGEXhEXJ4LhY04Jgi3s4PLL8eTPrUVF0qzkNxtuY16=w602-h546-c', color:'#82ff3d', price:'Free', age:'All', version:'1.2', featured:false,
+    permissions:['files'],   // reads a copy of your files (asked once, verified apps only; see launchHTMLApp)
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenExport.html', branch:'main'}
+  },
+  {
+    id:'com.benjaminoriginals.simple-present', name:'Simple Present', developer:'Benjamin Originals', verified:true, category:'Productivity',
+    tagline:'Sleek presentations. Built in minutes, mastered in seconds.',
+    description:'A free and easy to use presentation app that allows you to create and share presentations quickly. It supports text, images, and basic animations. Perfect for students, teachers, and professionals who need to make presentations on the fly.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczO-v6F9qXniz29hUG72EYeRhXEP_15NLZlkivUdRdLX0PKuPZv7ocONqNWp1FSqL0gkbcw0cde1VrYjYdL_7iX7nnxs5UIjXVpfuHm4YJ0cJFJnl9bS34X3NCgZqpBw3pTWucaAz8pXKONCMBg60Z-O=w602-h546-c', color:'#e7e7e7', price:'Free', age:'All', version:'1.0', featured:false,
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Simple Present.html', branch:'main'}
+  },
+]
