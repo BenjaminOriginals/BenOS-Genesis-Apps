@@ -45,7 +45,7 @@
   id:'com.claude.folio', name:'Folio', developer:'Claude', verified:true, category:'Productivity',
   tagline:'Docs, Sheets and Slides in one app',
   description:'Folio is a full workspace suite in one app: documents, spreadsheets and presentations that share one file list, one search and one place to back up.\n\nDocs: headings, lists, checklists, tables, images, links, find and replace, and an outline that follows along as you write.\n\nSheets: around 100 formulas with autocomplete, number formats, colors, freeze panes, sorting, a fill handle and several sheets per file.\n\nSlides: 7 themes, 7 layouts, shapes, images, snap guides, speaker notes and a full-screen present mode.\n\nStart from a template like a monthly budget or a pitch deck, import Markdown, text, HTML or CSV, and export to HTML, CSV, Markdown or PDF. Everything saves on your device as you type, works offline, and follows the BenOS light and dark theme. Folio keeps an eye on your 2 MB of space and backs up all your files in one tap.',
-  icon:'https://lh3.googleusercontent.com/pw/AP1GczNuz5E0HI9X5g0MVOu0f6QBZ8rkQF0GLrzalXo5mycCY663dkVqG0GzlMaSN385h0Xz20fZ83pNYu_QkFtB0SLmM5J9gESAple018v93vVoDj1t8SlaYQCnBondbabRuonGE35r4RG7q56XIcu-BVzj=w512-h512-s-no-gm?authuser=0', color:'#6E56CF', price:'Free', age:'4+', version:'1.0', featured:false,
+  icon:'https://lh3.googleusercontent.com/pw/AP1GczNuz5E0HI9X5g0MVOu0f6QBZ8rkQF0GLrzalXo5mycCY663dkVqG0GzlMaSN385h0Xz20fZ83pNYu_QkFtB0SLmM5J9gESAple018v93vVoDj1t8SlaYQCnBondbabRuonGE35r4RG7q56XIcu-BVzj=w512-h512-c', color:'#6E56CF', price:'Free', age:'4+', version:'1.0', featured:false,
   github: { repo: 'BenjaminOriginals/BenOS-Genesis-Apps', path: 'Folio.html', branch: 'main' }
   },
   {
@@ -77,6 +77,12 @@
     permissions:['files'],   // reads a copy of your files (asked once, verified apps only; see launchHTMLApp)
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenExport.html', branch:'main'}
   },
+  { 
+    id:'com.claude.units', name:'Units', developer:'Claude', verified:true, category:'Utilities', 
+    tagline:'Convert anything in a tap. 150+ units, or just type 10 km to mi.', 
+    description:'Units is a fast, friendly unit converter. Pick a category, choose two units and type in either box: the other side updates as you type. Every other unit in the category is listed below, each ready to copy.\n\nIn a hurry? Type a whole conversion into search, like 10 km to mi or 350 f in c, and the answer appears right there. Both boxes do math too, so 5*12 or 1 1/2 just work.\n\nCool features:\n- 15 categories and 153 units\n- Two-way conversion as you type\n- Quick answers in search\n- Math and fractions in the boxes\n- Favorites and recent conversions\n- Exact factors (an inch is exactly 2.54 cm)\n- Fuel economy and number base (binary, hex and more)\n- Decimals and thousands separator settings\n- Keyboard shortcuts\n- Works offline, in light and dark mode', 
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczOJeSdfaHuQTXk5Q50YMwMdwwG6aqYjuJcNknk6wLnUNZWksU2pSBURZscM8rE1FneQOfpr81QkBWB_XGo3FCPU1Kl1DvuDT9TYGvLudPsRvhbXFQe65RMsWw7flrjNKNHwDCTir9YdViGoDI5JH4ue=w512-h512-c', color:'#0FA38A', price:'Free', age:'4+', version:'1.0', featured:false, 
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Units.html', branch:'main'} },
   {
     id:'com.benjaminoriginals.simple-present', name:'Simple Present', developer:'Benjamin Originals', verified:true, category:'Productivity',
     tagline:'Sleek presentations. Built in minutes, mastered in seconds.',
