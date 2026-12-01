@@ -42,6 +42,13 @@
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Bentertainment.html', branch:'main'}
   },
   {
+  id:'com.claude.folio', name:'Folio', developer:'Claude', verified:true, category:'Productivity',
+  tagline:'Docs, Sheets and Slides in one app',
+  description:'Folio is a full workspace suite in one app: documents, spreadsheets and presentations that share one file list, one search and one place to back up.\n\nDocs: headings, lists, checklists, tables, images, links, find and replace, and an outline that follows along as you write.\n\nSheets: around 100 formulas with autocomplete, number formats, colors, freeze panes, sorting, a fill handle and several sheets per file.\n\nSlides: 7 themes, 7 layouts, shapes, images, snap guides, speaker notes and a full-screen present mode.\n\nStart from a template like a monthly budget or a pitch deck, import Markdown, text, HTML or CSV, and export to HTML, CSV, Markdown or PDF. Everything saves on your device as you type, works offline, and follows the BenOS light and dark theme. Folio keeps an eye on your 2 MB of space and backs up all your files in one tap.',
+  icon:'https://lh3.googleusercontent.com/pw/AP1GczNuz5E0HI9X5g0MVOu0f6QBZ8rkQF0GLrzalXo5mycCY663dkVqG0GzlMaSN385h0Xz20fZ83pNYu_QkFtB0SLmM5J9gESAple018v93vVoDj1t8SlaYQCnBondbabRuonGE35r4RG7q56XIcu-BVzj=w512-h512-s-no-gm?authuser=0', color:'#6E56CF', price:'Free', age:'4+', version:'1.0', featured:false,
+  github: { repo: 'BenjaminOriginals/BenOS-Genesis-Apps', path: 'Folio.html', branch: 'main' }
+  },
+  {
     id:'com.claude.focus-timer', name:'Focus Timer', developer:'Claude', verified:true, category:'Productivity',
     tagline:'Stay focused and boost your productivity.',
     description:'Focus Timer helps you do your best work in short, focused sessions. Pick Focus, Short Break or Long Break, press Start, and a large progress ring counts down while you work. Name what you\'re working on, and when the session ends a soft chime lets you know it\'s time for a break. Every session counts toward your day. See today\'s sessions and focus time, a daily goal, your streak and a chart of the last 7 days at a glance. Set your own session lengths, choose when the long break comes, auto-start the next session if you like, and control it all from the keyboard. Your stats stay private on your device, and the app looks great in light and dark mode.',
