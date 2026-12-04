@@ -82,7 +82,15 @@
     tagline:'Convert anything in a tap. 150+ units, or just type 10 km to mi.', 
     description:'Units is a fast, friendly unit converter. Pick a category, choose two units and type in either box: the other side updates as you type. Every other unit in the category is listed below, each ready to copy.\n\nIn a hurry? Type a whole conversion into search, like 10 km to mi or 350 f in c, and the answer appears right there. Both boxes do math too, so 5*12 or 1 1/2 just work.\n\nCool features:\n- 15 categories and 153 units\n- Two-way conversion as you type\n- Quick answers in search\n- Math and fractions in the boxes\n- Favorites and recent conversions\n- Exact factors (an inch is exactly 2.54 cm)\n- Fuel economy and number base (binary, hex and more)\n- Decimals and thousands separator settings\n- Keyboard shortcuts\n- Works offline, in light and dark mode', 
     icon:'https://lh3.googleusercontent.com/pw/AP1GczOJeSdfaHuQTXk5Q50YMwMdwwG6aqYjuJcNknk6wLnUNZWksU2pSBURZscM8rE1FneQOfpr81QkBWB_XGo3FCPU1Kl1DvuDT9TYGvLudPsRvhbXFQe65RMsWw7flrjNKNHwDCTir9YdViGoDI5JH4ue=w512-h512-c', color:'#0FA38A', price:'Free', age:'4+', version:'1.0', featured:false, 
-    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Units.html', branch:'main'} },
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Units.html', branch:'main'} 
+  },
+  {
+  id: 'com.claude.tally', name: 'Tally', developer: 'Claude', verified: true, category: 'Productivity',
+  tagline: 'Build habits one tap at a time',
+  description: 'Tally helps you build habits and keep your streaks going.\n\nAdd a habit with its own icon or emoji and color, then pick when it\'s due: every day, chosen weekdays, or a few times a week. Habits like drinking 8 glasses of water count up one tap at a time.\n\nCheck in from Today with one tap, fill in missed days from the week strip or the Week grid, and add a note to any day.\n\nStreaks are fair: a day that isn\'t over never breaks one, and days off don\'t count against you. Stats show your completion over 7 and 30 days, a 26 week heatmap, your strongest weekday and your best streaks.\n\nReorder habits, archive the ones you\'ve finished, back up to a file, and use keyboard shortcuts on desktop. Everything stays on your device, works offline, and follows the BenOS light and dark theme.',
+  icon: 'https://lh3.googleusercontent.com/pw/AP1GczOAE8IHzI76IjMPqhqHWkvaeYHhhrVTfbO6gC6LDdt5W_abZrn3wBm2FaLDvOU9QMucKoMNGfo0BJFrFTXNnvM23WKc7Za7fOpg5tcAE4MHuf_0aliKEjbX_Hj0PwKH_DevDPvaqTUx5AbJNUWiWAsl=w512-h512-c', color: '#E2456E', price: 'Free', age: '4+', version: '1.0', featured: false,
+  github: { repo: 'BenjaminOriginals/BenOS-Genesis-Apps', path: 'Tally.html', branch: 'main' }
+}
   {
     id:'com.benjaminoriginals.simple-present', name:'Simple Present', developer:'Benjamin Originals', verified:true, category:'Productivity',
     tagline:'Sleek presentations. Built in minutes, mastered in seconds.',
