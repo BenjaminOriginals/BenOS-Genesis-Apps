@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Flappy V6.0</title>
+<title>Flappy V6.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Handlee&family=Montserrat:wght@800&family=Playfair+Display:ital,wght@1,500&family=Lilita+One&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -641,6 +641,87 @@
     #app.narrow .sd-desc { margin: .4em 0; }
     #app.narrow .shop-side .play { margin-top: .3em; }
 
+    /* ---------- Shop: sections, filters, deal, eggs ---------- */
+    .ec canvas, .myth canvas, .deal canvas { position: static; inset: auto; display: block; }
+    .ghost.side.has-deal::after { content: 'SALE'; position: absolute; top: .25em; right: .25em; font: 800 .42em var(--ui); letter-spacing: .05em; color: #fff; background: #ff3b5c; padding: .15em .45em; border-radius: 1em; text-shadow: none; animation: salePulse 1.4s ease-in-out infinite; }
+    @keyframes salePulse { 50% { transform: scale(1.12); } }
+    #shop-tabs button small { font-size: .78em; opacity: .65; margin-left: .2em; font-weight: 700; }
+    #shop-tabs button small.hot { opacity: 1; color: #ff9be0; }
+    .shop-tools { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .6em; flex-wrap: wrap; }
+    .chips { display: flex; gap: .3em; flex-wrap: wrap; }
+    .chip { padding: .32em .85em; border-radius: 2em; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: var(--muted); font-weight: 700; font-size: .8em; outline: none; }
+    .chip:hover { color: var(--text); }
+    .chip.on { background: #fff; color: #141a3a; border-color: #fff; }
+    .collected { font-size: .8em; color: var(--muted); font-weight: 600; }
+    .sc-sec { grid-column: 1 / -1; display: flex; align-items: baseline; gap: .6em; margin-top: .45em; padding-bottom: .3em; border-bottom: 1px solid color-mix(in srgb, var(--rc) 40%, transparent); }
+    .sc-sec b { color: var(--rc); font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
+    .sc-sec small { margin-left: auto; color: var(--muted); font-size: .76em; font-weight: 700; }
+    .deal { --rc: #fff; grid-column: 1 / -1; position: relative; overflow: clip; min-height: 5.6em; display: flex; align-items: center; gap: 1em; padding: .45em 1em .45em .5em; border-radius: .9em; text-align: left; color: var(--text); outline: none;
+            background: linear-gradient(100deg, rgba(255,59,92,.3), color-mix(in srgb, var(--rc) 20%, rgba(255,255,255,.04))); border: 1px solid rgba(255,90,120,.65); transition: transform .14s; }
+    .deal:hover { transform: translateY(-2px); }
+    .deal:focus-visible { box-shadow: 0 0 0 2px #fff; }
+    .deal.done { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.15); }
+    .deal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.13) 50%, transparent 65%); transform: translateX(-100%); animation: dealShine 3.6s ease-in-out infinite; pointer-events: none; }
+    .deal.done::after { display: none; }
+    @keyframes dealShine { 55%, 100% { transform: translateX(100%); } }
+    .deal canvas { width: 4.8em; height: 4.8em; flex: none; }
+    .deal-txt small { display: block; color: #ffb3c2; font-weight: 800; font-size: .7em; letter-spacing: .1em; text-transform: uppercase; }
+    .deal.done .deal-txt small { color: var(--muted); }
+    .deal-txt b { display: block; font-size: 1.55em; line-height: 1.1; margin: .08em 0 .12em; }
+    .deal-p { display: flex; align-items: center; gap: .1em; font-weight: 800; color: #ffe08a; }
+    .deal-p s { color: var(--muted); font-weight: 600; margin-right: .4em; }
+    .deal-p em { font-style: normal; background: #ff3b5c; color: #fff; border-radius: 1em; padding: .05em .5em; font-size: .8em; }
+    .deal.done .deal-p { color: #7dffa0; font-weight: 600; }
+    .sc .sale { position: absolute; top: .35em; left: .35em; background: #ff3b5c; color: #fff; font-size: .62em; font-weight: 800; padding: .1em .45em; border-radius: 1em; }
+    .sc-tag.deal s { color: var(--muted); font-weight: 600; margin-left: .35em; font-size: .9em; }
+    .sc-tag.egg { color: #ff9be0; }
+    .sc.mythic { background: linear-gradient(160deg, rgba(255,94,196,.3), rgba(110,120,255,.16) 55%, rgba(70,242,196,.2)); border-color: transparent; }
+    .sc.mythic::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+            background: linear-gradient(135deg, #ff5ec4, #7a8cff, #46f2c4, #ffd23f, #ff5ec4);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    .sd-rarity.mythic { background: linear-gradient(90deg, #ff5ec4, #7a8cff, #46f2c4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sd-prog { width: 100%; margin-top: .55em; }
+    .sd-prog[hidden] { display: none; }
+    .sd-prog .bar { display: block; height: .45em; border-radius: 1em; background: rgba(255,255,255,.1); overflow: hidden; }
+    .sd-prog .bar i { display: block; height: 100%; border-radius: 1em; background: linear-gradient(90deg, #ffd23f, #ffb020); }
+    .sd-prog small { display: block; font-size: .74em; color: var(--muted); margin-top: .3em; }
+    .play.confirm { filter: hue-rotate(-40deg) saturate(1.2); animation: confirmPulse .55s ease-in-out infinite alternate; }
+    @keyframes confirmPulse { to { box-shadow: 0 0 0 .18em rgba(255,255,255,.55), 0 .25em 0 rgba(0,0,0,.25); } }
+    .shop-empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 2.5em 0; }
+    .egg-pane { max-width: 36em; }
+    .egg-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+    .ec { --ec: #ffc93c; display: flex; flex-direction: column; align-items: center; padding: .5em .5em .7em; border-radius: .9em; color: var(--text); text-align: center; outline: none;
+          background: linear-gradient(180deg, color-mix(in srgb, var(--ec) 22%, rgba(255,255,255,.04)), rgba(255,255,255,.03)); border: 1px solid color-mix(in srgb, var(--ec) 45%, transparent); transition: transform .14s, box-shadow .14s; }
+    .ec:hover { transform: translateY(-2px); }
+    .ec:focus-visible { box-shadow: 0 0 0 2px #fff; }
+    .ec.sel { box-shadow: 0 0 0 2px var(--ec), 0 0 1.4em color-mix(in srgb, var(--ec) 45%, transparent); }
+    .ec canvas { width: 5.4em; height: auto; aspect-ratio: 120 / 130; }
+    .ec b { font-size: 1.12em; line-height: 1.1; }
+    .ec-price { display: flex; align-items: center; color: #ffe08a; font-weight: 800; margin: .2em 0 .25em; }
+    .ec small { color: var(--muted); font-size: .74em; line-height: 1.3; }
+    .egg-pane h4 { margin: 1em 0 .45em; font-size: .78em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .eo { --rc: #fff; display: grid; grid-template-columns: 6.2em 1fr 3.6em 4.2em; align-items: center; gap: .6em; margin: .28em 0; font-size: .86em; }
+    .eo b { color: var(--rc); }
+    .eo.mythic b { background: linear-gradient(90deg, #ff5ec4, #7a8cff, #46f2c4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .eo-bar { display: block; height: .5em; border-radius: 1em; background: rgba(255,255,255,.08); overflow: hidden; }
+    .eo-bar i { display: block; height: 100%; border-radius: 1em; background: var(--rc); }
+    .eo em { font-style: normal; font-weight: 800; text-align: right; }
+    .eo small { color: var(--muted); font-size: .85em; }
+    .pity { margin-top: .8em; padding: .6em .8em; border-radius: .7em; background: rgba(255,94,196,.12); border: 1px solid rgba(255,94,196,.4); font-size: .85em; }
+    .pity .eo-bar { margin-top: .45em; }
+    .pity .eo-bar i { background: linear-gradient(90deg, #ff5ec4, #7a8cff, #46f2c4); }
+    .pity.ready { background: rgba(255,94,196,.24); border-color: #ff5ec4; font-weight: 700; animation: giftPulse 1.6s ease-in-out infinite; }
+    .myth-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.8em, 1fr)); gap: .5em; }
+    .myth { display: flex; flex-direction: column; align-items: center; padding: .35em .3em .45em; border-radius: .7em; background: linear-gradient(160deg, rgba(255,94,196,.22), rgba(110,120,255,.12), rgba(70,242,196,.16)); border: 1px solid rgba(255,94,196,.45); }
+    .myth canvas { width: 100%; height: auto; aspect-ratio: 1; }
+    .myth b { font-size: .82em; }
+    .myth small { font-size: .7em; color: var(--muted); }
+    .myth.got small { color: #7dffa0; }
+    #shop-preview { cursor: default; }
+    #app.narrow .eo { grid-template-columns: 5.4em 1fr 3.2em; }
+    #app.narrow .eo small { display: none; }
+    #app.narrow .deal canvas { width: 3.8em; height: 3.8em; }
+
     /* ---------- Party ---------- */
     .party-panel { width: min(94%, 46em); }
     .party-body { overflow-y: auto; padding: .2em 1.3em 1.3em; touch-action: pan-y; }
@@ -719,6 +800,10 @@
     .ph-row.out { opacity: .45; }
     .ph-row.out span { text-decoration: line-through; }
     .ph-row.me { background: rgba(60,70,120,.75); }
+    .ph-row.lbs { box-shadow: 0 0 0 2px #ffd23f; }
+    #ph-out { top: 38%; }
+    #ph-out:not(.hidden) { animation: outFade 3.4s ease forwards; }
+    @keyframes outFade { 0% { opacity: 0; transform: scale(1.2); } 8% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
     .ph-feed { position: absolute; right: .9em; top: 3.8em; display: flex; flex-direction: column; align-items: flex-end; gap: .3em; }
     .ph-feed span { padding: .3em .7em; border-radius: .5em; background: rgba(15,23,42,.72); font-size: .82em; font-weight: 600; border-left: .28em solid #fff; animation: feedIn .3s ease both, feedOut .5s ease 3.6s forwards; }
     @keyframes feedIn { from { opacity: 0; transform: translateX(1.5em); } to { opacity: 1; transform: none; } }
@@ -954,6 +1039,7 @@
                     <div class="sd-rarity" id="sd-rarity"></div>
                     <p class="sd-desc" id="sd-desc"></p>
                     <button class="play display" id="sd-action"><span>Buy</span></button>
+                    <div class="sd-prog" id="sd-prog" hidden><span class="bar"><i></i></span><small></small></div>
                     <div class="sd-note" id="sd-note"></div>
                 </aside>
             </div>
@@ -1004,7 +1090,7 @@
                         <button class="play display" id="pt-start"><span>Start match</span></button>
                         <button class="small-btn" id="pt-leave">Leave party</button>
                     </div>
-                    <p class="pt-note">How to win: outlast the others. You score 2 points for every bird you outlast, 3 more for winning the round, and 1 for each knockout. The final round counts double, and a tie at the top is settled by a tiebreaker. Fly through a sabotage box to fire it at everyone who missed it.</p>
+                    <p class="pt-note">How to win: every pipe you pass is a point, added up over the match. When only one bird is left, it keeps flying at top speed until it crashes. Each box can be taken once, by whoever gets there first: Shield and Boost help you, the rest hit everyone else. A tie at the top is settled by a tiebreaker.</p>
                 </section>
                 <section class="pt-stage" id="pt-results">
                     <div class="pt-res-head display" id="pt-res-head">Round over</div>
@@ -1079,7 +1165,8 @@
 (() => {
 'use strict';
 
-const VERSION = 'V6.0';
+const VERSION = 'V6.5';
+document.title = 'Flappy ' + VERSION;          // the tab title always matches the version
 
 /* ================================================================== *
  *  Constants (world units: the world is always 800 tall; width follows the window)
@@ -1929,7 +2016,7 @@ function onScore(p) {
 const PROFILE_KEY = 'flappyV6Profile';
 const FLAME_SVG = '<svg class="flame" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>';
 const freshProfile = () => ({ xp: 0, level: 1, runs: 0, pipes: 0, flaps: 0, days: 0, playTime: 0, streak: { count: 0, best: 0, last: null, history: [] }, missions: null, bonusDay: null,
-    coins: 0, coinsFound: 0, perfects: 0, bestCombo: 0, eggs: 0, skins: ['classic'], trails: ['classic'], gift: { last: null, day: 0 }, ach: {}, secrets: {}, disasters: 0, name: '', party: { played: 0, wins: 0 }, welcomed: false });
+    coins: 0, coinsFound: 0, perfects: 0, bestCombo: 0, eggs: 0, skins: ['classic'], trails: ['classic'], gift: { last: null, day: 0 }, ach: {}, secrets: {}, disasters: 0, name: '', party: { played: 0, wins: 0 }, welcomed: false, eggPity: 0, deal: null, dealSeen: null });
 let profile = freshProfile();
 try {
     const p = JSON.parse(store.get(PROFILE_KEY) || '{}');
@@ -1943,6 +2030,7 @@ try {
     if (!profile.secrets || typeof profile.secrets !== 'object') profile.secrets = {};
     profile.disasters = +profile.disasters || 0;
     profile.coins = Math.max(0, Math.floor(+profile.coins || 0));
+    profile.eggPity = Math.max(0, Math.floor(+profile.eggPity || 0));
 } catch (e) {}
 if (!profile.skins.includes(settings.skin)) settings.skin = 'classic';
 if (!profile.trails.includes(settings.trailStyle)) settings.trailStyle = 'classic';
@@ -2326,7 +2414,8 @@ const RARITY = {
     epic:      { label: 'Epic',      color: '#c264ff', skin: 1400, trail: 1100 },
     legendary: { label: 'Legendary', color: '#ffb020', skin: 3200, trail: 2600 },
     special:   { label: 'Special',   color: '#ff5d8f' },
-    secret:    { label: 'Secret',    color: '#ff4dd2' }
+    secret:    { label: 'Secret',    color: '#ff4dd2' },
+    mythic:    { label: 'Mythic',    color: '#ff5ec4' }
 };
 
 const SKINS = {
@@ -2940,7 +3029,7 @@ Object.assign(SKINS, {
         front(g) { g.fillStyle = 'rgba(255,140,170,.55)'; g.beginPath(); g.ellipse(39, 180, 3.4, 2.2, 0, 0, TAU); g.fill(); }
     },
     ufo: {
-        name: 'Abducted', rarity: 'secret', tint: '#7dff6b', how: 'What happens if you stay as high as you can go?', desc: 'It came in peace. It stayed for the pipes.',
+        name: 'Abducted', rarity: 'secret', tint: '#7dff6b', how: 'Spend a while at the very top of the sky in a single run', desc: 'It came in peace. It stayed for the pipes.',
         body: g => radGrad(g, 20, 170, 2, 28, ['#c8ffb8', '#7dff6b', '#2fae3a']), beak: '#2fae3a', wing: '#c8ffb8',
         eye(g, t, o) {
             g.fillStyle = '#0b0b12';
@@ -2957,6 +3046,121 @@ Object.assign(SKINS, {
             g.beginPath(); g.ellipse(0, 0, 31, 7, 0, 0, TAU); g.fill(); g.stroke();
             for (let i = 0; i < 5; i++) { g.fillStyle = Math.floor(t * 5 + i) % 5 === 0 ? '#fff36b' : '#35e0ff'; g.beginPath(); g.arc(-20 + i * 10, 1.5, 1.7, 0, TAU); g.fill(); }
             g.restore();
+        }
+    }
+});
+/* ---------- Mythic skins: never sold, they only hatch from eggs ---------- */
+Object.assign(SKINS, {
+    aurora: {
+        name: 'Aurora', rarity: 'mythic', tint: '#46f2c4', desc: 'The northern lights, folded into a bird.',
+        body: g => linGrad(g, 0, 157, 0, 200, ['#050c26', '#0b1a45', '#132a66']), beak: '#ffd6f0', eyeFill: '#f0fffb', pupil: '#061430', wing: '#bff8e8',
+        pattern(g, t) {
+            const ga = g.globalAlpha;
+            g.fillStyle = '#ffffff';
+            for (let i = 0; i < 9; i++) { g.globalAlpha = ga * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 3 + i * 2.1))); g.beginPath(); g.arc(4 + hrand(i, 3) * 42, 186 + hrand(i, 5) * 14, 0.45, 0, TAU); g.fill(); }
+            g.globalAlpha = ga;
+            g.globalCompositeOperation = 'lighter';
+            [[70, 242, 196], [110, 140, 255], [225, 90, 255]].forEach(([r, gg, b], k) => {
+                for (let x = 0; x <= 50; x += 2) {                 // curtains of light, hanging from a slow wave
+                    const y = 163 + k * 7 + Math.sin(x * 0.16 + t * 1.7 + k * 1.4) * 4 + Math.sin(x * 0.05 - t * 0.8 + k) * 3;
+                    const a = 0.43 + 0.16 * Math.sin(x * 0.3 + t * 2.4 + k * 2);
+                    const lg = g.createLinearGradient(0, y - 2, 0, y + 12);
+                    lg.addColorStop(0, `rgba(${r},${gg},${b},${a.toFixed(3)})`); lg.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+                    g.fillStyle = lg; g.fillRect(x, y - 2, 2.2, 14);
+                }
+            });
+            g.globalCompositeOperation = 'source-over';
+        },
+        rim(g, t, o) { glowOn(g, o, '#46f2c4', 5); g.strokeStyle = 'rgba(140,255,225,.85)'; g.lineWidth = 1; g.stroke(BIRD_SVG.body); glowOff(g); }
+    },
+    crystal: {
+        name: 'Crystal', rarity: 'mythic', tint: '#8ff0ff', desc: 'Cut from a single gem. Catches every light.', flat: true,
+        body: g => linGrad(g, 6, 158, 44, 200, ['#f2feff', '#9af2ff', '#4f9dff', '#7454ff']), beak: '#f2feff', eyeFill: '#ffffff', pupil: '#1b2a6b',
+        pattern(g, t) {
+            const cx = 21, cy = 174, n = 11;
+            const P = i => { i %= n; const a = i / n * TAU + 0.3, rr = 34 * (0.85 + 0.15 * hrand(i, 4)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; };
+            for (let i = 0; i < n; i++) {                          // facets fanned out from one point, each catching the light in turn
+                const [x1, y1] = P(i), [x2, y2] = P(i + 1), sh = 0.5 + 0.5 * Math.sin(i * 2.3 + t * 1.4);
+                g.fillStyle = i % 2 ? `rgba(255,255,255,${(0.06 + sh * 0.3).toFixed(3)})` : `rgba(40,30,140,${(0.04 + (1 - sh) * 0.16).toFixed(3)})`;
+                g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill();
+            }
+            g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .5;
+            for (let i = 0; i < n; i++) { const [x, y] = P(i); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
+            g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath();
+            for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.2; g.lineTo(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7); }
+            g.closePath(); g.fill(); g.stroke();
+            g.save(); g.translate(BX, BY); g.rotate(-0.6);
+            g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(((t * 28) % 110) - 50, -40, 5, 80);
+            g.restore();
+            for (let i = 0; i < 3; i++) { const p = (t * 1.1 + i / 3) % 1; sparkle(g, [12, 34, 26][i], [165, 190, 197][i], 3.5 * Math.sin(p * Math.PI), '#ffffff'); }
+        },
+        rim(g) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.1; g.stroke(BIRD_SVG.body); },
+        wingDraw(g) { wingOutlined(g, '#eafcff', '#7fd4ff', .9); }
+    },
+    koi: {
+        name: 'Koi', rarity: 'mythic', tint: '#ff6a3d', desc: 'Lucky, graceful and a little bit wet.',
+        body: g => linGrad(g, 0, 157, 0, 200, ['#ffffff', '#fff6ee', '#ffe6d6']), beak: '#ff9a76', eyeFill: '#ffffff', pupil: '#1a1a1a',
+        back(g, t) {
+            const w1 = Math.sin(t * 4) * 3, w2 = Math.sin(t * 4 + 1) * 3;
+            g.fillStyle = linGrad(g, 6, 178, -17, 178, ['rgba(255,110,60,.95)', 'rgba(255,150,100,.6)', 'rgba(255,190,150,.2)']);
+            g.beginPath(); g.moveTo(7, 171); g.quadraticCurveTo(-4, 159 + w1, -16, 162 + w1); g.quadraticCurveTo(-8, 177 + (w1 + w2) / 4, -17, 191 + w2);
+            g.quadraticCurveTo(-4, 193 + w2, 7, 185); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(200,60,20,.3)'; g.lineWidth = .5;
+            for (const k of [0.2, 0.5, 0.8]) { g.beginPath(); g.moveTo(6, 178); g.lineTo(-15, 163 + w1 + k * (28 + w2 - w1)); g.stroke(); }
+            g.fillStyle = 'rgba(255,120,70,.9)'; g.beginPath(); g.moveTo(13, 161); g.quadraticCurveTo(19, 148 + w1 * 0.5, 30, 158); g.closePath(); g.fill();
+        },
+        pattern(g, t) {
+            g.fillStyle = '#ff5a2a';
+            for (const [x, y, rx, ry, rot] of [[15, 164, 11, 7.5, -0.4], [31, 192, 12, 7, 0.3], [6, 190, 6, 5, 0.6], [37, 172, 4, 3, 0.2]]) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); }
+            g.fillStyle = '#20161a';
+            for (const [x, y, r] of [[22, 182, 2.4], [11, 177, 1.6], [28, 166, 1.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+            g.strokeStyle = 'rgba(180,80,40,.14)'; g.lineWidth = .7;
+            for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(i * 6 + (j % 2 ? 3 : 0), 160 + j * 6, 3.2, 0.2, Math.PI - 0.2); g.stroke(); }
+            g.fillStyle = `rgba(255,255,255,${(0.2 + 0.15 * Math.sin(t * 2)).toFixed(3)})`; g.beginPath(); g.ellipse(18, 165, 9, 3.5, -0.5, 0, TAU); g.fill();
+        },
+        wingDraw(g) {
+            g.fillStyle = '#ff8c5a'; g.fill(BIRD_SVG.wingA); g.fill(BIRD_SVG.wingB);
+            g.strokeStyle = 'rgba(190,60,20,.45)'; g.lineWidth = .5;
+            for (const k of [-0.3, 0, 0.3]) { g.beginPath(); g.moveTo(18, 176); g.lineTo(5, 174 + k * 10); g.stroke(); }
+        },
+        front(g, t) {
+            const ga = g.globalAlpha;
+            for (let i = 0; i < 3; i++) {
+                const p = (t * 0.7 + i / 3) % 1;
+                g.globalAlpha = ga * (1 - p); g.strokeStyle = 'rgba(190,235,255,.95)'; g.lineWidth = .7;
+                g.beginPath(); g.arc(50 + i * 3 + p * 4, 165 - p * 20, 1.2 + p * 1.5, 0, TAU); g.stroke();
+            }
+            g.globalAlpha = ga;
+        }
+    },
+    storm: {
+        name: 'Storm', rarity: 'mythic', tint: '#8792b3', desc: 'Brings its own weather. Mostly lightning.',
+        body: g => radGrad(g, 18, 167, 3, 27, ['#a6b1cc', '#64708f', '#353d58']), beak: '#ffd84a', eyeFill: '#fff7c2', pupil: '#2a2200', wing: '#d3daea',
+        back(g, t) {
+            for (const [x, y, r] of [[6, 168, 8], [14, 160, 8.5], [26, 157.5, 8], [37, 161, 7], [2, 181, 7.5], [7, 194, 8], [20, 200, 8], [34, 198, 7.5]]) {
+                g.fillStyle = linGrad(g, 0, y - r, 0, y + r, ['#7d88a6', '#4a5370']);
+                g.beginPath(); g.arc(x, y + Math.sin(t * 1.6 + x) * 0.7, r, 0, TAU); g.fill();
+            }
+        },
+        pattern(g, t, o) {
+            const k = Math.floor(t * 2.6), p = (t * 2.6) % 1;
+            if (hrand(k, 1) < 0.55 && p < 0.3) {                   // every so often the cloud lights up from inside
+                g.fillStyle = `rgba(255,250,210,${(0.35 * (1 - p / 0.3)).toFixed(3)})`; g.fillRect(-5, 150, 60, 60);
+                let x = 10 + hrand(k, 2) * 26, y = 156;
+                g.strokeStyle = '#fff6b0'; g.lineWidth = 1.5; g.lineJoin = 'round'; glowOn(g, o, '#ffe14d', 6);
+                g.beginPath(); g.moveTo(x, y);
+                for (let i = 1; i <= 6; i++) { x += (hrand(k, i + 3) - 0.5) * 9; y += 7; g.lineTo(x, y); }
+                g.stroke(); glowOff(g);
+            }
+        },
+        front(g, t) {
+            const ga = g.globalAlpha;
+            g.strokeStyle = 'rgba(160,200,255,.8)'; g.lineWidth = .9; g.lineCap = 'round';
+            for (let i = 0; i < 5; i++) {
+                const p = (t * 1.4 + hrand(i, 8)) % 1, x = 6 + i * 8 - p * 4, y = 202 + p * 16;
+                g.globalAlpha = ga * (1 - p); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1.2, y + 4); g.stroke();
+            }
+            g.globalAlpha = ga;
         }
     }
 });
@@ -3015,15 +3219,17 @@ const TRAILS = {
     fire:      { name: 'Afterburner', rarity: 'epic',   desc: 'Leave the sky scorched behind you.' },
     rainbow:   { name: 'Rainbow',     rarity: 'epic',   desc: 'A ribbon of every color.' },
     lightning: { name: 'Lightning',   rarity: 'legendary', desc: 'Crackling bolts of pure speed.' },
-    gold:      { name: 'Gold rush',   rarity: 'legendary', desc: 'A shower of spinning coins.' }
+    gold:      { name: 'Gold rush',   rarity: 'legendary', desc: 'A shower of spinning coins.' },
+    comet:     { name: 'Comet',       rarity: 'mythic', desc: 'A blazing tail, straight out of the night sky.' },
+    petals:    { name: 'Sakura',      rarity: 'mythic', desc: 'A drift of cherry blossoms behind every flap.' }
 };
-const TRAIL_RATE = { sparkle: 26, bubbles: 13, hearts: 9, pixels: 34, fire: 60, gold: 13, lightning: 9 };
+const TRAIL_RATE = { sparkle: 26, bubbles: 13, hearts: 9, pixels: 34, fire: 60, gold: 13, lightning: 9, comet: 30, petals: 12 };
 const PIXEL_COLS = ['#00f0ff', '#ff3bd8', '#ffe14d', '#ffffff', '#7dff6b'];
 const RAINBOW_COLS = ['#ff3b3b', '#ff9f1c', '#ffe14d', '#3bff6b', '#3bb8ff', '#a45bff'];
 function newTrail() { return { pts: [], parts: [], emit: 0, jag: [], jagT: 0 }; }
 /* Advances and draws one trail. x, y is the bird; speed is how fast the world scrolls past it. */
 function drawTrail(g, tr, style, x, y, speed, dt, color, r, t) {
-    const pts = tr.pts, long = style === 'rainbow' || style === 'lightning';
+    const pts = tr.pts, long = style === 'rainbow' || style === 'lightning' || style === 'comet';
     for (const p of pts) { p.x -= speed * dt; p.age += dt; }
     pts.push({ x, y, age: 0 });
     const maxAge = long ? 0.42 : 0.17;
@@ -3072,6 +3278,18 @@ function drawTrail(g, tr, style, x, y, speed, dt, color, r, t) {
         }
         g.globalAlpha = ga;
     }
+    if (style === 'comet') {                     // a thick glowing tail that cools from white to violet
+        g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+        for (let i = pts.length - 1; i > 0; i--) {
+            const a = pts[i], b = pts[i - 1], k = 1 - a.age / maxAge;
+            if (k <= 0) continue;
+            g.globalAlpha = ga * k * 0.75;
+            g.strokeStyle = `hsl(${Math.round(190 + (1 - k) * 90)},100%,${Math.round(62 + k * 30)}%)`;
+            g.lineWidth = r * (0.12 + 1.25 * k);
+            g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        }
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = ga;
+    }
     /* particle trails */
     const parts = tr.parts;
     tr.emit += dt * (TRAIL_RATE[style] || 0);
@@ -3086,6 +3304,8 @@ function drawTrail(g, tr, style, x, y, speed, dt, color, r, t) {
         else if (style === 'fire') { q.size = r * (0.3 + Math.random() * 0.3); q.vy = -10 - Math.random() * 50; q.max = 0.28 + Math.random() * 0.3; q.y = y + (Math.random() - 0.5) * r * 0.6; }
         else if (style === 'gold') { q.size = r * (0.26 + Math.random() * 0.12); q.vy = -60 - Math.random() * 70; q.max = 0.8 + Math.random() * 0.3; }
         else if (style === 'lightning') { q.size = r * 0.09; q.vy = (Math.random() - 0.5) * 220; q.max = 0.2 + Math.random() * 0.2; }
+        else if (style === 'comet') { q.size = r * (0.06 + Math.random() * 0.08); q.vy = (Math.random() - 0.5) * 130; q.max = 0.3 + Math.random() * 0.35; }
+        else if (style === 'petals') { q.size = r * (0.24 + Math.random() * 0.14); q.vx = -speed * (0.45 + Math.random() * 0.25); q.vy = 25 + Math.random() * 45; q.max = 0.9 + Math.random() * 0.5; q.vr *= 0.7; }
         parts.push(q);
     }
     if (tr.emit > 3) tr.emit = 0;
@@ -3127,6 +3347,17 @@ function drawTrail(g, tr, style, x, y, speed, dt, color, r, t) {
         } else if (style === 'lightning') {
             g.globalAlpha = ga * (1 - k); g.fillStyle = '#e8f7ff';
             g.beginPath(); g.arc(q.x, q.y, q.size, 0, TAU); g.fill();
+        } else if (style === 'comet') {
+            g.globalAlpha = ga * (1 - k); g.fillStyle = q.h % 2 ? '#ffffff' : '#9ff4ff';
+            g.beginPath(); g.arc(q.x, q.y, q.size, 0, TAU); g.fill();
+        } else if (style === 'petals') {
+            g.globalAlpha = ga * Math.min(1, (1 - k) * 2.5);
+            g.save(); g.translate(q.x + Math.sin(q.life * 4 + q.h) * 6, q.y); g.rotate(q.rot);
+            g.scale(Math.max(0.25, Math.abs(Math.cos(q.life * 5 + q.h))), 1);       // petals flutter as they fall
+            g.fillStyle = q.h % 2 ? '#ffc2d9' : '#ff9ec4';
+            g.beginPath(); g.ellipse(0, 0, q.size, q.size * 0.6, 0, 0, TAU); g.fill();
+            g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-q.size * 0.25, 0, q.size * 0.35, q.size * 0.18, 0, 0, TAU); g.fill();
+            g.restore();
         }
     }
     g.globalCompositeOperation = 'source-over';
@@ -3185,7 +3416,16 @@ const MODE_MULT = { chill: 1, normal: 1.2, skilled: 1.5, hard: 2, extreme: 3, in
 const COIN_MULT = { chill: 1, normal: 1, skilled: 1.25, hard: 1.5, extreme: 2, insane: 2.5 };        // coins picked up in a run
 const LEVEL_COINS = 50;
 const GIFT = [30, 40, 50, 60, 80, 100, 250];
-const EGG_PRICE = 500, EGG_ODDS = { common: 55, rare: 30, epic: 12, legendary: 3 };
+/* Three eggs. Every egg hatches something you don't own yet, and only eggs hold Mythic items. */
+const EGGS = {
+    basic:  { name: 'Mystery Egg', price: 400,  accent: '#ffc93c', odds: { common: 52, rare: 30, epic: 12, legendary: 4, mythic: 2 }, desc: 'Anything can be inside.',
+              shell: ['#fffdf2', '#ffe9a8', '#e0a23a'], spots: ['#ff8fab', '#7bdff2', '#b388ff'], line: '#a66f00' },
+    golden: { name: 'Golden Egg',  price: 1200, accent: '#ffb020', odds: { rare: 45, epic: 33, legendary: 15, mythic: 7 }, desc: 'Never anything Common.',
+              shell: ['#fffbe0', '#ffd23f', '#b87900'], spots: ['#fff3a0', '#ffe066', '#fffbe0'], line: '#8a5a00', shine: true },
+    cosmic: { name: 'Cosmic Egg',  price: 3500, accent: '#a06bff', odds: { epic: 40, legendary: 38, mythic: 22 }, desc: 'Epic or better, and the best Mythic odds.',
+              shell: ['#c9a6ff', '#4a1a8c', '#150f4f'], spots: [], line: '#2a0f5c' }
+};
+const EGG_KEYS = Object.keys(EGGS), PITY = 10;      // a Mythic is guaranteed at least once every 10 eggs
 const fmtN = n => Number(n).toLocaleString('en-US');
 const topBest = () => Math.max(...DIFF_KEYS.map(getBest));
 const bestTier = () => Math.max(...DIFF_KEYS.map(k => { const m = medalFor(getBest(k), k); return m ? m[3] + 1 : 0; }));
@@ -3209,6 +3449,7 @@ const ACH = [
     { id: 'look',    name: 'Fresh look',           text: 'Get a new skin',                     coins: 25,   ok: p => p.skins.length >= 2 },
     { id: 'look10',  name: 'Wardrobe',             text: 'Own 10 skins',                       coins: 300,  ok: p => p.skins.length >= 10 },
     { id: 'egg',     name: 'Egg hunter',           text: 'Hatch a mystery egg',                coins: 40,   ok: p => p.eggs >= 1 },
+    { id: 'mythic',  name: 'Mythical',             text: 'Hatch a Mythic from an egg',         coins: 200,  ok: p => p.skins.some(id => SKINS[id] && SKINS[id].rarity === 'mythic') || p.trails.some(id => TRAILS[id] && TRAILS[id].rarity === 'mythic') },
     { id: 'party',   name: 'Party animal',         text: 'Play a Party match',                 coins: 50,   ok: p => p.party.played >= 1 },
     { id: 'champ',   name: 'Last bird flying',     text: 'Win a Party match',                  coins: 150,  ok: p => p.party.wins >= 1 },
     { id: 'r100',    name: 'Frequent flyer',       text: 'Play 100 runs',                      coins: 150,  ok: p => p.runs >= 100 },
@@ -3221,6 +3462,7 @@ const ACH = [
 /* Grants every achievement and special skin that has just been earned. Returns what was granted. */
 function grantEarned() {
     const out = [];
+    for (const sc of SECRETS) if (sc.skin && profile.secrets[sc.id] && !profile.skins.includes(sc.skin)) { profile.skins.push(sc.skin); out.push({ text: `New skin unlocked: ${SKINS[sc.skin].name}`, skin: sc.skin }); }
     for (const [id, ok] of [['golden', bestTier() >= 3], ['originals', profile.streak.best >= 7], ['champion', profile.party.wins >= 1]]) {
         if (ok && !profile.skins.includes(id)) { profile.skins.push(id); out.push({ text: `New skin unlocked: ${SKINS[id].name}`, skin: id }); }
     }
@@ -3276,17 +3518,55 @@ function launchCoins(n) {
  *  Shop: skins, trails and mystery eggs
  * ================================================================== */
 let shopOpen = false, shopTab = 'skins', shopT = 0, shopRR = 0, shopCards = [], egg = null;
+let shopFilter = 'all', eggSel = 'basic', shopOrder = [], shopConfirm = null, shopBurst = null, dealCard = null, eggCards = [], mythCards = [];
 const shopSel = { skins: null, trails: null }, sideTrail = newTrail();
 const DEFS = { skins: SKINS, trails: TRAILS };
+const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'special', 'secret'];
 const keysOf = kind => kind === 'skins' ? SKIN_KEYS : Object.keys(TRAILS);
-function priceOf(kind, id) {
-    const it = DEFS[kind][id];
-    if (it.free || earnedOnly(it)) return 0;
-    return RARITY[it.rarity][kind === 'skins' ? 'skin' : 'trail'];
-}
+const eggOnly = it => it.rarity === 'mythic';
 const owns = (kind, id) => profile[kind].includes(id);
 const equipped = kind => kind === 'skins' ? settings.skin : settings.trailStyle;
 const equip = (kind, id) => set(kind === 'skins' ? 'skin' : 'trailStyle', id);
+const CONFIRM_AT = 1000, SHAKE_S = 2.2;
+function basePrice(kind, id) {
+    const it = DEFS[kind][id];
+    if (it.free || earnedOnly(it) || eggOnly(it)) return 0;
+    return RARITY[it.rarity][kind === 'skins' ? 'skin' : 'trail'];
+}
+/* Deals are a surprise, not a routine: about two days a week, never two days in a row, and the discount varies.
+   The item is picked once per deal day from what you don't own yet, so buying it doesn't roll a new one. */
+const DEAL_CHANCE = 0.3;
+function isDealDay(d) {
+    const roll = day => seeded('dealday-' + dayKey(day))();
+    const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+    return roll(d) < DEAL_CHANCE && roll(prev) >= DEAL_CHANCE;
+}
+function todaysDeal() {
+    const today = dayKey();
+    if (!profile.deal || profile.deal.day !== today || profile.deal.v !== 2) {
+        let pick = null, off = 0;
+        if (isDealDay(new Date())) {
+            const pool = [], r = seeded('deal-' + today);
+            for (const kind of ['skins', 'trails']) for (const id of keysOf(kind)) if (basePrice(kind, id) > 0 && !owns(kind, id)) pool.push({ kind, id });
+            pick = pool.length ? pool[Math.floor(r() * pool.length)] : null;
+            const o = r(); off = o < 0.15 ? 0.5 : o < 0.55 ? 0.35 : 0.25;          // half price is the rare one
+        }
+        profile.deal = { v: 2, day: today, kind: pick ? pick.kind : null, id: pick ? pick.id : null, off };
+        saveProfile();
+    }
+    return profile.deal.id ? profile.deal : null;
+}
+const dealOff = () => { const d = todaysDeal(); return d ? d.off : 0; };
+const isDeal = (kind, id) => { const d = todaysDeal(); return !!d && d.kind === kind && d.id === id; };
+function priceOf(kind, id) {
+    const p = basePrice(kind, id);
+    return isDeal(kind, id) ? Math.round(p * (1 - dealOff()) / 10) * 10 : p;
+}
+/* A small SALE tag on the title screen's Shop button until you've looked at today's deal */
+function syncShopBadge() {
+    const d = todaysDeal();
+    $('shop-btn').classList.toggle('has-deal', !!d && !owns(d.kind, d.id) && profile.dealSeen !== dayKey());
+}
 function previewLook(id, t) {
     const f = Math.max(0, Math.sin(t * 7));
     return { skin: id, color: birdFill(), t, wing: f * f, blink: (t % 3.4) < 0.12, look: Math.sin(t * 1.3) * 0.8, lite: settings.perf };
@@ -3295,47 +3575,130 @@ function openShop(tab) {
     if (shopOpen || settingsOpen || progressOpen || state === STATE.PLAYING || state === STATE.PARTY || transitioning) return;
     shopOpen = true;
     if (tab) shopTab = tab;
+    announceEarned();                     // anything earned but not yet handed over shows up before the Shop draws
     shopSel.skins = settings.skin; shopSel.trails = settings.trailStyle;
-    egg = null;
+    egg = null; shopFilter = 'all'; shopBurst = null;
+    profile.dealSeen = dayKey(); saveProfile(); syncShopBadge();
     renderShop();
     show($('shop'));
     sfx.select();
 }
 function closeShop() {
     if (!shopOpen) return;
+    if (egg && egg.phase !== 'done') finishHatch(true);          // closed mid-hatch: the item is already yours, so hand it over
     shopOpen = false; hide($('shop')); sfx.back();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     renderMenu();
 }
+function renderTabCounts() {
+    for (const b of document.querySelectorAll('#shop-tabs button')) {
+        const k = b.dataset.tab;
+        if (k === 'eggs') {
+            const ready = profile.eggPity >= PITY - 1 && eggPool().some(p => p.rarity === 'mythic');
+            b.innerHTML = 'Mystery eggs' + (ready ? ' <small class="hot">Mythic ready</small>' : '');
+            continue;
+        }
+        const keys = keysOf(k);
+        b.innerHTML = `${k === 'skins' ? 'Skins' : 'Trails'} <small>${keys.filter(id => owns(k, id)).length}/${keys.length}</small>`;
+    }
+}
 function renderShop() {
     const grid = $('shop-grid');
-    grid.innerHTML = ''; shopCards = [];
+    grid.innerHTML = ''; shopCards = []; shopOrder = []; dealCard = null; eggCards = []; mythCards = [];
+    shopConfirm = null;
+    renderTabCounts();
     document.querySelectorAll('#shop-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === shopTab));
     grid.classList.toggle('eggs', shopTab === 'eggs');
-    if (shopTab !== 'eggs') {
-        const kind = shopTab;
-        keysOf(kind).forEach((id, i) => {
-            const it = DEFS[kind][id], b = mk('button', 'sc');
+    if (shopTab === 'eggs') { renderEggs(); syncShop(); return; }
+    const kind = shopTab, keys = keysOf(kind);
+
+    const tools = mk('div', 'shop-tools'), chips = mk('div', 'chips');
+    for (const [v, txt] of [['all', 'All'], ['new', 'Not owned'], ['owned', 'Owned']]) {
+        const c = mk('button', 'chip' + (shopFilter === v ? ' on' : '')); c.textContent = txt;
+        c.addEventListener('click', () => { if (shopFilter === v) return; shopFilter = v; sfx.select(); renderShop(); });
+        chips.appendChild(c);
+    }
+    const cnt = mk('span', 'collected'); cnt.textContent = `${keys.filter(id => owns(kind, id)).length} of ${keys.length} collected`;
+    tools.append(chips, cnt); grid.appendChild(tools);
+
+    const d = todaysDeal();
+    if (d) {
+        const it = DEFS[d.kind][d.id], have = owns(d.kind, d.id);
+        const b = mk('button', 'deal' + (have ? ' done' : '')); b.style.setProperty('--rc', RARITY[it.rarity].color);
+        const cv = mk('canvas'); cv.width = cv.height = 120;
+        const tx = mk('div', 'deal-txt'), sm = mk('small'), nm = mk('b', 'display'), pp = mk('span', 'deal-p');
+        sm.textContent = have ? "Today's deal" : `Today only · ends in ${untilMidnight()}`;
+        nm.textContent = it.name + (d.kind === 'trails' ? ' trail' : '');
+        if (have) pp.textContent = 'Yours! Keep an eye out: deals show up now and then.';
+        else {
+            const s = mk('s'), em = mk('em');
+            s.textContent = fmtN(basePrice(d.kind, d.id)); em.textContent = `-${Math.round(d.off * 100)}%`;
+            pp.append(mk('i', 'coin'), document.createTextNode(fmtN(priceOf(d.kind, d.id)) + ' '), s, em);
+        }
+        tx.append(sm, nm, pp); b.append(cv, tx);
+        b.addEventListener('click', () => {
+            shopSel[d.kind] = d.id; shopFilter = 'all'; sfx.select();
+            if (shopTab !== d.kind) shopTab = d.kind;
+            renderShop(); scrollToSel();
+        });
+        grid.appendChild(b);
+        dealCard = { cv, kind: d.kind, id: d.id, i: 2, tr: d.kind === 'trails' ? newTrail() : null };
+    }
+
+    const NOTE = { mythic: ' · only from eggs', special: ' · earned by playing', secret: ' · find them in the game' };
+    for (const r of RARITY_ORDER) {
+        const all = keys.filter(id => DEFS[kind][id].rarity === r);
+        const ids = all.filter(id => shopFilter === 'all' || (shopFilter === 'owned') === owns(kind, id));
+        if (!ids.length) continue;
+        const h = mk('div', 'sc-sec'), hb = mk('b'), hs = mk('small');
+        h.style.setProperty('--rc', RARITY[r].color);
+        hb.textContent = RARITY[r].label + (NOTE[r] || '');
+        hs.textContent = `${all.filter(id => owns(kind, id)).length} / ${all.length}`;
+        h.append(hb, hs); grid.appendChild(h);
+        for (const id of ids) {
+            const it = DEFS[kind][id], b = mk('button', 'sc' + (r === 'mythic' ? ' mythic' : ''));
             b.style.setProperty('--rc', RARITY[it.rarity].color);
             const cv = mk('canvas'); cv.width = cv.height = 150;
             const name = mk('span', 'sc-name'); name.textContent = it.name;
             const tag = mk('span', 'sc-tag');
             b.append(cv, name, tag);
+            if (isDeal(kind, id) && !owns(kind, id)) { const sl = mk('span', 'sale'); sl.textContent = `-${Math.round(dealOff() * 100)}%`; b.appendChild(sl); }
             b.addEventListener('click', () => {
                 if (shopSel[kind] === id) shopAction();
-                else { shopSel[kind] = id; sfx.select(); syncShop(); }
+                else { shopSel[kind] = id; shopConfirm = null; sfx.select(); syncShop(); }
             });
             grid.appendChild(b);
-            const card = { id, b, cv, tag, kind, i, tr: kind === 'trails' ? newTrail() : null };
-            shopCards.push(card);
+            const card = { id, b, cv, tag, kind, i: shopCards.length, tr: kind === 'trails' ? newTrail() : null };
+            shopCards.push(card); shopOrder.push(id);
             drawCard(card, 0.016);
-        });
+        }
+    }
+    if (!shopOrder.length) {
+        const e = mk('p', 'shop-empty');
+        e.textContent = shopFilter === 'owned' ? 'Nothing here yet. Your first one is a few runs away.' : 'You own every one of these. Impressive.';
+        grid.appendChild(e);
     }
     syncShop();
+}
+/* Scrolls only the item list (scrollIntoView would also move the Shop window itself) */
+function scrollToSel() {
+    const c = shopCards.find(x => x.id === shopSel[shopTab]), grid = $('shop-grid');
+    if (!c) return;
+    const gr = grid.getBoundingClientRect(), br = c.b.getBoundingClientRect(), pad = 12;
+    if (br.top < gr.top + pad) grid.scrollTop -= gr.top + pad - br.top;
+    else if (br.bottom > gr.bottom - pad) grid.scrollTop += br.bottom - (gr.bottom - pad);
+}
+function showProgress(price) {
+    const pr = $('sd-prog');
+    pr.hidden = false;
+    pr.querySelector('i').style.width = Math.min(100, profile.coins / price * 100).toFixed(1) + '%';
+    pr.querySelector('small').textContent = `${fmtN(profile.coins)} of ${fmtN(price)} coins`;
 }
 function syncShop() {
     renderCoins();
     const side = $('shop-side'), act = $('sd-action'), note = $('sd-note');
+    $('sd-prog').hidden = true;
+    act.classList.remove('confirm');
     if (shopTab === 'eggs') { syncEgg(); return; }
     const kind = shopTab, id = shopSel[kind], it = DEFS[kind][id], price = priceOf(kind, id);
     for (const c of shopCards) {
@@ -3344,26 +3707,35 @@ function syncShop() {
         c.b.classList.toggle('locked', !o && def.rarity === 'special');
         c.b.classList.toggle('mystery', !o && def.rarity === 'secret');
         c.b.querySelector('.sc-name').textContent = (!o && def.rarity === 'secret') ? '???' : def.name;
-        c.tag.className = 'sc-tag ' + (eq ? 'eq' : o ? 'owned' : earnedOnly(def) ? 'lock' : profile.coins >= pr ? '' : 'cant');
+        c.tag.className = 'sc-tag ' + (eq ? 'eq' : o ? 'owned' : eggOnly(def) ? 'egg' : earnedOnly(def) ? 'lock' : profile.coins >= pr ? '' : 'cant');
         if (eq) c.tag.textContent = '✓ Equipped';
         else if (o) c.tag.textContent = 'Owned';
+        else if (eggOnly(def)) c.tag.textContent = 'Egg only';
         else if (earnedOnly(def)) c.tag.textContent = def.rarity === 'secret' ? 'Secret' : 'Locked';
-        else { c.tag.textContent = ''; c.tag.append(mk('i', 'coin'), document.createTextNode(fmtN(pr))); }
+        else {
+            c.tag.textContent = ''; c.tag.append(mk('i', 'coin'), document.createTextNode(fmtN(pr)));
+            if (isDeal(kind, c.id)) { const st = mk('s'); st.textContent = fmtN(basePrice(kind, c.id)); c.tag.append(st); c.tag.classList.add('deal'); }
+        }
     }
     side.style.setProperty('--rc', RARITY[it.rarity].color);
     const have = owns(kind, id), eq = equipped(kind) === id, hid = !have && it.rarity === 'secret';
     $('sd-name').textContent = hid ? '???' : it.name;
     $('sd-rarity').textContent = RARITY[it.rarity].label + (kind === 'skins' ? ' skin' : ' trail');
+    $('sd-rarity').classList.toggle('mythic', eggOnly(it));
     $('shop-preview').classList.toggle('mystery', hid);
-    $('sd-desc').textContent = hid ? `A hint: ${it.how}.` : (!have && it.how) ? `${it.desc} How to get it: ${it.how}.` : it.desc;
+    $('sd-desc').textContent = hid ? `A hint: ${it.how}.` : (!have && eggOnly(it)) ? `${it.desc} Never sold: it only hatches from eggs.` : (!have && it.how) ? `${it.desc} How to get it: ${it.how}.` : it.desc;
     act.disabled = false; note.textContent = '';
     const label = act.querySelector('span');
     if (eq) { label.textContent = 'Equipped'; act.disabled = true; }
     else if (have) label.textContent = 'Equip';
+    else if (eggOnly(it)) { label.textContent = 'Try the eggs'; note.textContent = `Mythic odds: up to ${EGGS.cosmic.odds.mythic}% in the Cosmic Egg.`; }
     else if (earnedOnly(it)) { label.textContent = it.rarity === 'secret' ? 'Hidden' : 'Locked'; act.disabled = true; note.textContent = it.rarity === 'secret' ? 'A secret. Find it in the game.' : 'This one is earned, not bought.'; }
     else {
-        label.textContent = `Buy · ${fmtN(price)}`;
-        if (profile.coins < price) { act.disabled = true; note.textContent = `You need ${fmtN(price - profile.coins)} more coins.`; }
+        const confirming = shopConfirm && shopConfirm.id === kind + id && performance.now() < shopConfirm.until;
+        label.textContent = confirming ? 'Tap again to buy' : `Buy · ${fmtN(price)}`;
+        act.classList.toggle('confirm', !!confirming);
+        if (profile.coins < price) { act.disabled = true; showProgress(price); note.textContent = `${fmtN(price - profile.coins)} more coins to go.`; }
+        else if (isDeal(kind, id)) note.textContent = `Today's deal: ${Math.round(dealOff() * 100)}% off, was ${fmtN(basePrice(kind, id))}.`;
     }
     if (kind === 'trails' && settings.perf) note.textContent = 'Trails are hidden while Performance mode is on.';
     else if (kind === 'trails' && !settings.trail) note.textContent = 'Trails are turned off in Settings, under Visuals.';
@@ -3375,23 +3747,37 @@ function shopAction() {
         if (equipped(kind) !== id) { equip(kind, id); sfx.confirm(); syncShop(); }
         return;
     }
+    if (eggOnly(it)) { shopTab = 'eggs'; sfx.select(); renderShop(); return; }
     const price = priceOf(kind, id);
     if (earnedOnly(it)) { toast(it.rarity === 'secret' ? `A hint: ${it.how}.` : `${it.name}: ${it.how}.`, 4200); sfx.back(); return; }
     if (profile.coins < price) { toast(`You need ${fmtN(price - profile.coins)} more coins for ${it.name}.`); sfx.back(); return; }
+    // big purchases take a second tap, so a stray click never spends a fortune
+    if (price >= CONFIRM_AT && !(shopConfirm && shopConfirm.id === kind + id && performance.now() < shopConfirm.until)) {
+        shopConfirm = { id: kind + id, until: performance.now() + 3000 };
+        sfx.select(); syncShop();
+        setTimeout(() => { if (shopOpen) syncShop(); }, 3050);
+        return;
+    }
+    shopConfirm = null;
     profile.coins -= price; profile[kind].push(id); saveProfile();
     equip(kind, id);
     sfx.buy();
+    shopBurst = { t: 0, col: RARITY[it.rarity].color };
     toast(`${it.name} is yours!`);
-    syncShop(); renderCoins(true);
+    renderShop(); renderCoins(true);
     announceEarned();
 }
 function shopMove(d) {
-    if (shopTab === 'eggs') return;
-    const keys = keysOf(shopTab), i = keys.indexOf(shopSel[shopTab]);
-    shopSel[shopTab] = keys[(i + d + keys.length) % keys.length];
-    sfx.select(); syncShop();
-    const c = shopCards.find(x => x.id === shopSel[shopTab]);
-    if (c && c.b.scrollIntoView) c.b.scrollIntoView({ block: 'nearest' });
+    if (shopTab === 'eggs') {
+        if (egg && egg.phase !== 'done') return;
+        eggSel = EGG_KEYS[(EGG_KEYS.indexOf(eggSel) + d + EGG_KEYS.length) % EGG_KEYS.length];
+        egg = null; sfx.select(); renderShop();
+        return;
+    }
+    if (!shopOrder.length) return;
+    const i = shopOrder.indexOf(shopSel[shopTab]);
+    shopSel[shopTab] = shopOrder[i < 0 ? 0 : (i + d + shopOrder.length) % shopOrder.length];
+    shopConfirm = null; sfx.select(); syncShop(); scrollToSel();
 }
 function drawTrailPreview(cv, tr, style, dt, t) {
     const g = cv.getContext('2d'), w = cv.width, h = cv.height;
@@ -3407,13 +3793,41 @@ function drawCard(c, dt) {
     if (c.kind === 'skins') drawPreview(c.cv, previewLook(c.id, shopT + c.i * 0.37));
     else drawTrailPreview(c.cv, c.tr, c.id, dt, shopT + c.i * 0.5);
 }
+/* The celebration behind (or over) the big preview right after a purchase */
+function drawBurst(cv, over) {
+    const b = shopBurst;
+    if (!b) return false;
+    if (b.t > 1.6) { shopBurst = null; return false; }
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height, p = b.t / 1.6;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (!over) g.clearRect(0, 0, w, h);
+    g.save(); g.translate(w * 0.48, h * 0.56); g.rotate(shopT * 0.6);
+    g.globalAlpha = 0.35 * (1 - p); g.fillStyle = b.col;
+    for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-h * 0.07, -h); g.lineTo(h * 0.07, -h); g.closePath(); g.fill(); }
+    g.restore();
+    g.globalAlpha = 1 - p; g.strokeStyle = b.col; g.lineWidth = 7 * (1 - p);
+    g.beginPath(); g.arc(w * 0.48, h * 0.56, h * (0.12 + 0.55 * easeOut(p)), 0, TAU); g.stroke();
+    for (let i = 0; i < 10; i++) {
+        const a = i / 10 * TAU + 0.3, d = h * (0.1 + 0.42 * easeOut(p));
+        sparkle(g, w * 0.48 + Math.cos(a) * d, h * 0.56 + Math.sin(a) * d, h * 0.035 * (1 - p), i % 2 ? '#ffffff' : b.col);
+    }
+    g.globalAlpha = 1;
+    return true;
+}
 /* Called every frame while the shop is open: the big preview animates fully, the cards take turns */
 function shopFrame(dt) {
     shopT += dt;
     const pv = $('shop-preview');
-    if (shopTab === 'eggs') { drawEgg(pv, dt); return; }
-    if (shopTab === 'skins') drawPreview(pv, previewLook(shopSel.skins, shopT), { zoom: 0.9, cx: 0.48, cy: 0.56 });
-    else drawTrailPreview(pv, sideTrail, shopSel.trails, dt, shopT);
+    if (shopBurst) shopBurst.t += dt;
+    if (shopTab === 'eggs') {
+        drawEgg(pv, dt);
+        for (const c of eggCards) drawEggIcon(c);
+        if (mythCards.length) drawCard(mythCards[shopRR++ % mythCards.length], dt * mythCards.length);
+        return;
+    }
+    if (shopTab === 'skins') { const kept = drawBurst(pv); drawPreview(pv, previewLook(shopSel.skins, shopT), { zoom: 0.9, cx: 0.48, cy: 0.56, keep: kept }); }
+    else { drawTrailPreview(pv, sideTrail, shopSel.trails, dt, shopT); drawBurst(pv, true); }
+    if (dealCard) drawCard(dealCard, dt);
     const n = shopCards.length, per = shopTab === 'trails' ? 5 : 4;
     for (let i = 0; i < per && n; i++) drawCard(shopCards[shopRR++ % n], dt * n / per);
 }
@@ -3427,23 +3841,85 @@ function eggPool() {
     }
     return pool;
 }
+/* The chance of each rarity in an egg, out of what is still left to find. Rarities you've collected entirely drop out. */
+function eggOdds(key, pool) {
+    const O = EGGS[key].odds, present = Object.keys(O).filter(r => pool.some(p => p.rarity === r)), out = {};
+    if (!present.length) return out;
+    if (present.includes('mythic') && profile.eggPity >= PITY - 1) { out.mythic = 100; return out; }
+    const tot = present.reduce((a, r) => a + O[r], 0);
+    for (const r of present) out[r] = O[r] / tot * 100;
+    return out;
+}
+function renderEggs() {
+    const grid = $('shop-grid'), pool = eggPool(), pane = mk('div', 'egg-pane'), cards = mk('div', 'egg-cards');
+    EGG_KEYS.forEach((key, i) => {
+        const E = EGGS[key], b = mk('button', 'ec' + (eggSel === key ? ' sel' : ''));
+        b.style.setProperty('--ec', E.accent);
+        const cv = mk('canvas'); cv.width = 120; cv.height = 130;
+        const nm = mk('b', 'display'); nm.textContent = E.name;
+        const pr = mk('span', 'ec-price'); pr.append(mk('i', 'coin'), document.createTextNode(fmtN(E.price)));
+        const ds = mk('small'); ds.textContent = E.desc;
+        b.append(cv, nm, pr, ds);
+        b.addEventListener('click', () => {
+            if (egg && egg.phase !== 'done') return;
+            if (eggSel === key) { hatchEgg(); return; }
+            eggSel = key; egg = null; sfx.select(); renderShop();
+        });
+        cards.appendChild(b); eggCards.push({ cv, key, i });
+    });
+    pane.appendChild(cards);
+
+    const od = eggOdds(eggSel, pool), box = mk('div', 'egg-odds'), h = mk('h4');
+    h.textContent = `Inside the ${EGGS[eggSel].name}`; box.appendChild(h);
+    for (const r of Object.keys(EGGS[eggSel].odds)) {
+        const n = pool.filter(p => p.rarity === r).length, pc = od[r] || 0, row = mk('div', 'eo' + (r === 'mythic' ? ' mythic' : ''));
+        row.style.setProperty('--rc', RARITY[r].color);
+        const lb = mk('b'), bar = mk('span', 'eo-bar'), fill = mk('i'), em = mk('em'), sm = mk('small');
+        lb.textContent = RARITY[r].label; fill.style.width = pc.toFixed(1) + '%'; bar.appendChild(fill);
+        em.textContent = n ? (pc > 0 && pc < 1 ? '<1%' : Math.round(pc) + '%') : 'All found';
+        sm.textContent = `${n} left`;
+        row.append(lb, bar, em, sm); box.appendChild(row);
+    }
+    pane.appendChild(box);
+
+    const mythLeft = pool.filter(p => p.rarity === 'mythic').length, pity = mk('div', 'pity');
+    if (mythLeft) {
+        const left = Math.max(1, PITY - profile.eggPity), txt = mk('span'), bar = mk('span', 'eo-bar'), fill = mk('i');
+        txt.textContent = left === 1 ? 'Your next egg is a guaranteed Mythic!' : `A Mythic is guaranteed within ${left} eggs, from any egg.`;
+        fill.style.width = Math.min(100, profile.eggPity / (PITY - 1) * 100).toFixed(1) + '%'; bar.appendChild(fill);
+        pity.append(txt, bar);
+        if (left === 1) pity.classList.add('ready');
+    } else pity.textContent = "You've hatched every Mythic. Eggs still hold everything else you don't own.";
+    pane.appendChild(pity);
+
+    const h2 = mk('h4'); h2.textContent = 'Only from eggs'; pane.appendChild(h2);
+    const row = mk('div', 'myth-row');
+    for (const kind of ['skins', 'trails']) for (const id of keysOf(kind)) {
+        const it = DEFS[kind][id];
+        if (!eggOnly(it)) continue;
+        const got = owns(kind, id), c = mk('div', 'myth' + (got ? ' got' : ''));
+        const cv = mk('canvas'); cv.width = cv.height = 110;
+        const nm = mk('b'); nm.textContent = it.name;
+        const tg = mk('small'); tg.textContent = got ? '✓ Hatched' : (kind === 'skins' ? 'Mythic skin' : 'Mythic trail');
+        c.append(cv, nm, tg); row.appendChild(c);
+        const card = { id, cv, kind, i: mythCards.length, tr: kind === 'trails' ? newTrail() : null };
+        mythCards.push(card); drawCard(card, 0.016);
+    }
+    pane.appendChild(row);
+    const foot = mk('p', 'egg-foot');
+    foot.textContent = pool.length ? `${pool.length} item${pool.length === 1 ? '' : 's'} still waiting inside the eggs. Every egg is something new: never a duplicate. You've hatched ${profile.eggs} so far.` : 'You own everything an egg can hatch. Impressive.';
+    pane.appendChild(foot);
+    grid.appendChild(pane);
+}
 function syncEgg() {
-    const pool = eggPool(), act = $('sd-action'), note = $('sd-note'), side = $('shop-side');
-    $('shop-preview').classList.remove('mystery');
-    const grid = $('shop-grid');
-    const left = r => pool.filter(p => p.rarity === r).length;
-    const present = Object.keys(EGG_ODDS).filter(r => left(r)), total = present.reduce((s, r) => s + EGG_ODDS[r], 0);
-    grid.innerHTML = `<div class="egg-pane">
-        <h3 class="display">Mystery egg</h3>
-        <p>Every egg hatches a skin or a trail you don't own yet. It costs a lot less than a Legendary, and you might get one anyway.</p>
-        <div class="odds">${Object.keys(EGG_ODDS).map(r => `<div class="odd" style="--rc:${RARITY[r].color}"><b>${RARITY[r].label}</b><span>${left(r) ? Math.round(EGG_ODDS[r] / total * 100) + '%' : 'All found'}</span><small>${left(r)} left</small></div>`).join('')}</div>
-        <p class="egg-foot">${pool.length ? `${pool.length} item${pool.length === 1 ? '' : 's'} still waiting inside. You've hatched ${profile.eggs} egg${profile.eggs === 1 ? '' : 's'}.` : 'You own everything an egg can hatch. Impressive.'}</p>
-    </div>`;
+    const act = $('sd-action'), note = $('sd-note'), side = $('shop-side'), E = EGGS[eggSel], pool = eggPool(), od = eggOdds(eggSel, pool);
+    $('shop-preview').classList.remove('mystery'); $('sd-rarity').classList.remove('mythic');
     const label = act.querySelector('span');
     act.disabled = false; note.textContent = '';
     if (egg && egg.phase !== 'done') {
-        side.style.setProperty('--rc', '#ffc93c');
-        $('sd-name').textContent = '...'; $('sd-rarity').textContent = 'Hatching'; $('sd-desc').textContent = 'Something is moving in there.';
+        side.style.setProperty('--rc', RARITY[RARITY_ORDER[egg.tier]].color);
+        $('sd-name').textContent = '...'; $('sd-rarity').textContent = 'Hatching';
+        $('sd-desc').textContent = 'Something is moving in there. Watch the light: it gets brighter the rarer it is. Click the egg to crack it now.';
         label.textContent = 'Hatching'; act.disabled = true;
         return;
     }
@@ -3452,90 +3928,191 @@ function syncEgg() {
         side.style.setProperty('--rc', RARITY[it.rarity].color);
         $('sd-name').textContent = it.name;
         $('sd-rarity').textContent = RARITY[it.rarity].label + (egg.item.kind === 'skins' ? ' skin' : ' trail');
+        $('sd-rarity').classList.toggle('mythic', eggOnly(it));
         $('sd-desc').textContent = it.desc + ' Equipped and ready to fly.';
-        label.textContent = `Hatch again · ${fmtN(EGG_PRICE)}`;
+        label.textContent = `Hatch again · ${fmtN(E.price)}`;
     } else {
-        side.style.setProperty('--rc', '#ffc93c');
-        $('sd-name').textContent = 'Mystery egg'; $('sd-rarity').textContent = 'What is inside?';
-        $('sd-desc').textContent = 'Crack it open and find out.';
-        label.textContent = `Hatch · ${fmtN(EGG_PRICE)}`;
+        side.style.setProperty('--rc', E.accent);
+        $('sd-name').textContent = E.name; $('sd-rarity').textContent = 'Mystery egg';
+        $('sd-desc').textContent = `${E.desc} Always something you don't own yet.`;
+        label.textContent = `Hatch · ${fmtN(E.price)}`;
     }
-    if (!pool.length) { act.disabled = true; note.textContent = 'Nothing left to hatch.'; }
-    else if (profile.coins < EGG_PRICE) { act.disabled = true; note.textContent = `You need ${fmtN(EGG_PRICE - profile.coins)} more coins.`; }
+    if (!Object.keys(od).length) { act.disabled = true; note.textContent = pool.length ? 'Nothing left in this egg. Try another one.' : 'Nothing left to hatch.'; }
+    else if (profile.coins < E.price) { act.disabled = true; showProgress(E.price); note.textContent = `${fmtN(E.price - profile.coins)} more coins to go.`; }
 }
 function hatchEgg() {
     if (egg && egg.phase !== 'done') return;
-    const pool = eggPool();
-    if (!pool.length) { toast('You own everything an egg can hatch.'); return; }
-    if (profile.coins < EGG_PRICE) { toast(`You need ${fmtN(EGG_PRICE - profile.coins)} more coins for an egg.`); sfx.back(); return; }
-    const present = Object.keys(EGG_ODDS).filter(r => pool.some(p => p.rarity === r));
-    let roll = Math.random() * present.reduce((s, r) => s + EGG_ODDS[r], 0), rarity = present[0];
-    for (const r of present) { if (roll < EGG_ODDS[r]) { rarity = r; break; } roll -= EGG_ODDS[r]; }
+    const E = EGGS[eggSel], pool = eggPool(), od = eggOdds(eggSel, pool), rs = Object.keys(od);
+    if (!rs.length) { toast(pool.length ? `Nothing left in the ${E.name}. Try another egg.` : 'You own everything an egg can hatch.'); sfx.back(); return; }
+    if (profile.coins < E.price) { toast(`You need ${fmtN(E.price - profile.coins)} more coins for the ${E.name}.`); sfx.back(); return; }
+    let roll = Math.random() * 100, rarity = rs[rs.length - 1];
+    for (const r of rs) { if (roll < od[r]) { rarity = r; break; } roll -= od[r]; }
     const opts = pool.filter(p => p.rarity === rarity), item = opts[Math.floor(Math.random() * opts.length)];
-    profile.coins -= EGG_PRICE; profile.eggs++; saveProfile();
-    egg = { phase: 'shake', t: 0, item, tr: newTrail() };
-    sfx.buy();
-    syncShop();
+    // the item is yours the moment you pay; the animation only reveals it
+    profile.coins -= E.price; profile.eggs++; profile[item.kind].push(item.id);
+    profile.eggPity = rarity === 'mythic' ? 0 : profile.eggPity + 1;
+    saveProfile();
+    egg = { phase: 'shake', t: 0, item, tr: newTrail(), type: eggSel, tier: 0, top: RARITY_ORDER.indexOf(rarity), parts: [] };
+    sfx.buy(); renderCoins(true);
+    renderShop();
 }
-function drawEgg(cv, dt) {
-    const g = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h * 0.54, R = h * 0.3;
+/* Clicking the egg while it shakes skips straight to the crack */
+function skipHatch() {
+    if (shopTab === 'eggs' && egg && egg.phase === 'shake') { egg.tier = egg.top; egg.phase = 'crack'; egg.t = 0; sfx.crack(); }
+}
+function finishHatch(quiet) {
+    const it = DEFS[egg.item.kind][egg.item.id];
+    egg.phase = 'done'; egg.t = 0;
+    equip(egg.item.kind, egg.item.id);
+    if (quiet) { toast(`Your egg hatched: ${it.name}, ${RARITY[it.rarity].label}!`, 3500); announceEarned(); return; }
+    sfx.reveal(egg.top);
+    if (egg.top >= 4) { noise(0.9, 0.12, 'bandpass', 800, 7000, 0.8, 0.1); [1568, 2093, 2637].forEach((f, i) => tone('sine', f, null, 0.4, 0.09, 0.25 + i * 0.08)); }
+    const cv = $('shop-preview'), w = cv.width, h = cv.height, col = RARITY[it.rarity].color;
+    for (let i = 0; i < (egg.top >= 3 ? 80 : 40); i++) {
+        egg.parts.push({ x: w * 0.48, y: h * 0.55, vx: rand(-1, 1) * w * 0.9, vy: rand(-1.3, 0.1) * h, s: rand(4, 9), life: rand(0.8, 1.7), rot: rand(0, 6),
+                         c: egg.top >= 4 ? `hsl(${Math.floor(rand(0, 360))},100%,65%)` : i % 3 ? col : '#ffffff' });
+    }
+    renderShop(); announceEarned();
+}
+function eggPath(g, R) {
+    g.beginPath(); g.moveTo(0, -R * 1.25);
+    g.bezierCurveTo(R * 0.75, -R * 1.25, R, -R * 0.1, R, R * 0.35); g.bezierCurveTo(R, R * 0.95, R * 0.55, R * 1.25, 0, R * 1.25);
+    g.bezierCurveTo(-R * 0.55, R * 1.25, -R, R * 0.95, -R, R * 0.35); g.bezierCurveTo(-R, -R * 0.1, -R * 0.75, -R * 1.25, 0, -R * 1.25);
+    g.closePath();
+}
+function paintEgg(g, key, R, t) {
+    const E = EGGS[key];
+    const eg = g.createRadialGradient(-R * 0.35, -R * 0.5, R * 0.1, 0, 0, R * 1.5);
+    E.shell.forEach((c, i) => eg.addColorStop(i / (E.shell.length - 1), c));
+    eggPath(g, R); g.fillStyle = eg; g.fill();
+    g.save(); eggPath(g, R); g.clip();
+    if (key === 'cosmic') {
+        for (const [x, y, r, c] of [[-0.4, 0.35, 0.9, 'rgba(255,80,200,.38)'], [0.45, -0.35, 0.8, 'rgba(60,200,255,.32)']]) {
+            g.fillStyle = radGrad(g, x * R, y * R, 0, r * R, [c, 'rgba(0,0,0,0)']); g.fillRect(-R * 1.2, -R * 1.4, R * 2.4, R * 2.8);
+        }
+        g.fillStyle = '#ffffff';
+        for (let i = 0; i < 18; i++) {
+            g.globalAlpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 3 + i * 1.7));
+            const sz = R * (0.015 + hrand(i, 3) * 0.03);
+            g.fillRect((hrand(i, 1) - 0.5) * R * 1.8, (hrand(i, 2) - 0.5) * R * 2.4, sz, sz);
+        }
+        g.globalAlpha = 1;
+    } else {
+        for (let i = 0; i < 9; i++) {
+            g.fillStyle = E.spots[i % 3];
+            g.beginPath(); g.arc((hrand(i, 1) - 0.5) * R * 1.7, (hrand(i, 2) - 0.5) * R * 2.2, R * (0.09 + hrand(i, 3) * 0.1), 0, TAU); g.fill();
+        }
+    }
+    if (E.shine || key === 'cosmic') {
+        g.save(); g.rotate(-0.5); g.fillStyle = 'rgba(255,255,255,.35)';
+        g.fillRect(((t * 1.2) % 3 - 1.5) * R * 1.6, -R * 2, R * 0.16, R * 4); g.restore();
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (key === 'cosmic') sparkle(g, 0, R * 0.1, R * 0.38, '#fff6ff');
+    else {
+        g.font = `900 ${Math.round(R * 0.9)}px ${UI_FONT}`; g.strokeStyle = E.line; g.lineWidth = R * 0.07;
+        g.fillStyle = key === 'golden' ? '#ffffff' : '#ffd23f';
+        g.strokeText('?', 0, R * 0.1); g.fillText('?', 0, R * 0.1);
+    }
+    g.restore();
+    g.lineWidth = R * 0.05; g.strokeStyle = E.line; eggPath(g, R); g.stroke();
+}
+function drawEggIcon(c) {
+    const g = c.cv.getContext('2d'), w = c.cv.width, h = c.cv.height, R = h * 0.28, sel = eggSel === c.key;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-    const e = egg || { phase: 'idle', t: shopT };
+    const hop = Math.abs(Math.sin(shopT * (sel ? 3 : 1.6) + c.i)) * R * (sel ? 0.12 : 0.04);
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(w / 2, h * 0.5 + R * 1.32, R * 0.75, R * 0.13, 0, 0, TAU); g.fill();
+    g.save(); g.translate(w / 2, h * 0.5 - hop); g.rotate(Math.sin(shopT * 2 + c.i) * 0.05);
+    paintEgg(g, c.key, R, shopT + c.i);
+    g.restore();
+}
+const CRACK = [[-1, 0.1], [-0.62, -0.12], [-0.36, 0.16], [-0.08, -0.14], [0.2, 0.14], [0.5, -0.1], [0.74, 0.12], [1, 0]];
+const CRACK2 = [[-0.08, -0.14], [-0.02, -0.5], [0.16, -0.72], [0.08, -1.05]];
+function drawEgg(cv, dt) {
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h * 0.5, R = h * 0.26;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
     if (egg) {
         egg.t += dt;
-        if (egg.phase === 'shake' && egg.t > 1.5) { egg.phase = 'crack'; egg.t = 0; sfx.crack(); }
-        else if (egg.phase === 'crack' && egg.t > 0.55) {
-            egg.phase = 'done'; egg.t = 0;
-            profile[egg.item.kind].push(egg.item.id); saveProfile();
-            equip(egg.item.kind, egg.item.id);
-            sfx.reveal(Object.keys(EGG_ODDS).indexOf(egg.item.rarity));
-            syncShop(); announceEarned();
-        }
+        if (egg.phase === 'shake') {
+            // the light inside climbs through the rarities as it shakes, and stops at what you got
+            const tier = Math.min(egg.top, Math.floor(egg.t / SHAKE_S * (egg.top + 1.6)));
+            if (tier > egg.tier) { egg.tier = tier; tone('sine', 520 + tier * 150, null, 0.14, 0.1); syncShop(); }
+            if (egg.t > SHAKE_S) { egg.phase = 'crack'; egg.t = 0; sfx.crack(); }
+        } else if (egg.phase === 'crack' && egg.t > 0.5) finishHatch(false);
     }
-    if (e.phase === 'done') {
-        const it = DEFS[e.item.kind][e.item.id], col = RARITY[it.rarity].color, p = Math.min(1, e.t / 0.5);
-        g.save(); g.translate(cx, cy); g.rotate(shopT * 0.5);
-        g.fillStyle = col; g.globalAlpha = 0.28 * p;
-        for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * 0.3, -R * 3); g.lineTo(R * 0.3, -R * 3); g.closePath(); g.fill(); }
-        g.restore();
-        if (e.t < 0.35) { g.fillStyle = `rgba(255,255,255,${1 - e.t / 0.35})`; g.fillRect(0, 0, w, h); }
-        const z = 0.4 + 0.6 * easeOut(p);
-        if (e.item.kind === 'skins') drawPreview(cv, previewLook(e.item.id, shopT), { keep: true, zoom: 0.9 * z, cx: 0.48, cy: 0.56 });
-        else {
-            const k = w / 250, bx = 182, by = h / k * 0.5 + Math.sin(shopT * 3) * 13;
-            g.setTransform(k, 0, 0, k, 0, 0);
-            drawTrail(g, e.tr, e.item.id, bx, by, 240, Math.min(dt, 0.05), birdFill(), BIRD_R, shopT);
-            g.translate(bx, by); g.scale(BIRD_R / 21, BIRD_R / 21); g.translate(-BX, -BY);
-            paintBird(g, Object.assign(previewLook(settings.skin, shopT), { px: k }));
-            g.setTransform(1, 0, 0, 1, 0, 0);
-        }
-        return;
+    const e = egg || { phase: 'idle', t: shopT, type: eggSel, tier: 0 };
+    if (e.phase === 'done') { drawReveal(g, cv, dt); return; }
+    const glow = e.phase !== 'idle' ? RARITY[RARITY_ORDER[e.tier]].color : null;
+    const prog = e.phase === 'shake' ? e.t / SHAKE_S : e.phase === 'crack' ? 1 : 0;
+    if (glow) {
+        g.save(); g.translate(cx, cy); g.rotate(shopT * 0.8);
+        g.globalAlpha = 0.1 + 0.32 * prog; g.fillStyle = glow;
+        for (let i = 0; i < 10; i++) { g.rotate(TAU / 10); g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * 0.22, -R * 2.8); g.lineTo(R * 0.22, -R * 2.8); g.closePath(); g.fill(); }
+        g.restore(); g.globalAlpha = 1;
     }
-    const shake = e.phase === 'shake' ? Math.sin(e.t * 34) * 0.12 * Math.min(1, e.t / 0.5) * (0.5 + 0.5 * Math.sin(e.t * 5)) : e.phase === 'crack' ? Math.sin(e.t * 60) * 0.2 : Math.sin(shopT * 2) * 0.03;
-    const hop = e.phase === 'idle' ? Math.abs(Math.sin(shopT * 2)) * R * 0.06 : 0;
+    const amp = e.phase === 'shake' ? 0.04 + 0.16 * prog : e.phase === 'crack' ? 0.22 : 0.03;
+    const shake = e.phase === 'idle' ? Math.sin(shopT * 2) * 0.03 : Math.sin(e.t * (30 + prog * 20)) * amp * (0.6 + 0.4 * Math.sin(e.t * 7));
+    const hop = e.phase === 'idle' ? Math.abs(Math.sin(shopT * 2)) * R * 0.06 : (e.phase === 'shake' && Math.sin(e.t * 9) > 0.85 ? R * 0.08 : 0);
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(cx, cy + R * 1.32, R * 0.8, R * 0.14, 0, 0, TAU); g.fill();
     g.save(); g.translate(cx, cy + R * 1.2 - hop); g.rotate(shake); g.translate(0, -R * 1.2);
-    const path = () => { g.beginPath(); g.moveTo(0, -R * 1.25); g.bezierCurveTo(R * 0.75, -R * 1.25, R, -R * 0.1, R, R * 0.35); g.bezierCurveTo(R, R * 0.95, R * 0.55, R * 1.25, 0, R * 1.25); g.bezierCurveTo(-R * 0.55, R * 1.25, -R, R * 0.95, -R, R * 0.35); g.bezierCurveTo(-R, -R * 0.1, -R * 0.75, -R * 1.25, 0, -R * 1.25); g.closePath(); };
-    const eg = g.createRadialGradient(-R * 0.35, -R * 0.5, R * 0.1, 0, 0, R * 1.5);
-    eg.addColorStop(0, '#fffdf2'); eg.addColorStop(0.55, '#ffe9a8'); eg.addColorStop(1, '#e0a23a');
-    path(); g.fillStyle = eg; g.fill();
-    g.save(); path(); g.clip();
-    for (let i = 0; i < 9; i++) {
-        g.fillStyle = ['#ff8fab', '#7bdff2', '#b388ff'][i % 3];
-        g.beginPath(); g.arc((hrand(i, 1) - 0.5) * R * 1.7, (hrand(i, 2) - 0.5) * R * 2.2, R * (0.09 + hrand(i, 3) * 0.1), 0, TAU); g.fill();
-    }
-    g.fillStyle = '#ffd23f'; g.font = `900 ${Math.round(R * 0.9)}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.strokeStyle = '#b87900'; g.lineWidth = R * 0.07; g.strokeText('?', 0, R * 0.1); g.fillText('?', 0, R * 0.1);
-    g.restore();
-    g.lineWidth = R * 0.05; g.strokeStyle = '#a66f00'; path(); g.stroke();
-    if (e.phase === 'crack' || (e.phase === 'shake' && e.t > 0.9)) {
-        const k = e.phase === 'crack' ? 1 : (e.t - 0.9) / 0.6;
-        g.strokeStyle = '#3b2500'; g.lineWidth = R * 0.045; g.lineJoin = 'round';
-        const pts = [[-1, 0.1], [-0.62, -0.12], [-0.36, 0.16], [-0.08, -0.14], [0.2, 0.14], [0.5, -0.1], [0.74, 0.12], [1, 0]];
-        g.beginPath(); pts.slice(0, Math.max(2, Math.ceil(pts.length * k))).forEach(([x, y], i) => i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)); g.stroke();
+    paintEgg(g, e.type, R, shopT);
+    if (glow && prog > 0.3) {                                    // cracks, with the light shining through them
+        const k = Math.min(1, (prog - 0.3) / 0.55), line = (pts, n) => { g.beginPath(); pts.slice(0, n).forEach(([x, y], i) => i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)); g.stroke(); };
+        const n1 = Math.max(2, Math.ceil(CRACK.length * k)), n2 = prog > 0.75 ? Math.max(2, Math.ceil(CRACK2.length * Math.min(1, (prog - 0.75) / 0.2))) : 0;
+        g.save(); eggPath(g, R); g.clip();
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        g.shadowColor = glow; g.shadowBlur = R * 0.5; g.strokeStyle = glow; g.lineWidth = R * 0.1;
+        line(CRACK, n1); if (n2) line(CRACK2, n2);
+        g.shadowBlur = 0; g.strokeStyle = '#ffffff'; g.lineWidth = R * 0.03;
+        line(CRACK, n1); if (n2) line(CRACK2, n2);
+        g.restore();
     }
     g.restore();
-    if (e.phase === 'crack') { g.fillStyle = `rgba(255,255,255,${Math.min(1, e.t / 0.55)})`; g.fillRect(0, 0, w, h); }
+    if (e.phase === 'crack') { g.fillStyle = `rgba(255,255,255,${Math.min(1, e.t / 0.5).toFixed(3)})`; g.fillRect(0, 0, w, h); }
+}
+function drawReveal(g, cv, dt) {
+    const e = egg, w = cv.width, h = cv.height, r = RARITY_ORDER[e.top], col = RARITY[r].color, myth = r === 'mythic', p = Math.min(1, e.t / 0.5);
+    g.save(); g.translate(w * 0.48, h * 0.58); g.rotate(shopT * 0.5);
+    g.globalAlpha = (myth ? 0.42 : 0.28) * p;
+    for (let i = 0; i < 14; i++) {
+        g.rotate(TAU / 14); g.fillStyle = myth ? `hsl(${Math.round(i * 26 + shopT * 80) % 360},100%,65%)` : col;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(-h * 0.09, -h); g.lineTo(h * 0.09, -h); g.closePath(); g.fill();
+    }
+    g.restore(); g.globalAlpha = 1;
+    if (e.t < 0.35) { g.fillStyle = `rgba(255,255,255,${(1 - e.t / 0.35).toFixed(3)})`; g.fillRect(0, 0, w, h); }
+    const z = 0.4 + 0.6 * easeOut(p);
+    if (e.item.kind === 'skins') drawPreview(cv, previewLook(e.item.id, shopT), { keep: true, zoom: 0.82 * z, cx: 0.48, cy: 0.6 });
+    else {
+        const k = w / 250, bx = 182, by = h / k * 0.58 + Math.sin(shopT * 3) * 13;
+        g.setTransform(k, 0, 0, k, 0, 0);
+        drawTrail(g, e.tr, e.item.id, bx, by, 240, Math.min(dt, 0.05), birdFill(), BIRD_R, shopT);
+        g.translate(bx, by); g.scale(BIRD_R / 21, BIRD_R / 21); g.translate(-BX, -BY);
+        paintBird(g, Object.assign(previewLook(settings.skin, shopT), { px: k }));
+        g.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    for (let i = e.parts.length - 1; i >= 0; i--) {
+        const q = e.parts[i];
+        q.life -= dt;
+        if (q.life <= 0) { e.parts.splice(i, 1); continue; }
+        q.vy += h * 1.6 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += dt * 8;
+        g.save(); g.translate(q.x, q.y); g.rotate(q.rot); g.globalAlpha = Math.min(1, q.life * 2);
+        g.fillStyle = q.c; g.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2);
+        g.restore();
+    }
+    g.globalAlpha = 1;
+    // the rarity, in big letters
+    const pop = e.t < 0.45 ? 0.3 + 0.95 * easeOut(e.t / 0.45) : 1.06 - 0.06 * Math.min(1, (e.t - 0.45) / 0.2) + 0.03 * Math.sin(shopT * 5);
+    const txt = RARITY[r].label.toUpperCase() + '!';
+    g.save(); g.translate(w / 2, h * 0.13); g.scale(pop, pop);
+    g.font = dfont(Math.round(h * 0.12)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = h * 0.028; g.strokeStyle = '#120a26'; g.strokeText(txt, 0, 0);
+    if (myth) {
+        const tw = g.measureText(txt).width, lg = g.createLinearGradient(-tw / 2, 0, tw / 2, 0);
+        for (let i = 0; i <= 5; i++) lg.addColorStop(i / 5, `hsl(${Math.round(i * 60 + shopT * 120) % 360},100%,68%)`);
+        g.fillStyle = lg;
+    } else g.fillStyle = col;
+    g.fillText(txt, 0, 0);
+    g.restore();
 }
 
 /* ================================================================== *
@@ -3545,7 +4122,7 @@ const SECRETS = [
     { id: 'retro',    name: 'Old school',  hint: 'A famous cheat code still works on the title screen. So does poking the logo.', found: 'You entered the code. Old School skin unlocked.', skin: 'mono' },
     { id: 'honk',     name: 'Honk',        hint: 'Some words are worth typing on the title screen. Geese know this one.', found: 'You typed the magic word.', coins: 50 },
     { id: 'thirteen', name: 'Unlucky',     hint: 'End a run on the unluckiest score.', found: 'You crashed on 13. Unlucky skin unlocked.', skin: 'shadow' },
-    { id: 'ceiling',  name: 'Abducted',    hint: 'What happens if you stay as high as you can go?', found: 'You hugged the top of the sky. Abducted skin unlocked.', skin: 'ufo' },
+    { id: 'ceiling',  name: 'Abducted',    hint: 'Spend a while at the very top of the sky in a single run. It doesn\'t have to be all at once.', found: 'You hugged the top of the sky. Abducted skin unlocked.', skin: 'ufo' },
     { id: 'heaven',   name: 'Coin Heaven', hint: 'Golden rings sometimes appear between the pipes.', found: 'You found the hidden level. Cloud Nine skin unlocked.', skin: 'cloud' },
     { id: 'moon',     name: 'Moonwalk',    hint: 'Purple rings are rarer than golden ones, and never show up in the easy modes.', found: 'You found the second hidden level.', coins: 100 },
     { id: 'flip',     name: 'Upside Down', hint: 'A green ring turns everything around. It only appears in the tougher modes.', found: 'You found the third hidden level.', coins: 150 },
@@ -3605,10 +4182,14 @@ function resetExtras() {
 }
 /* Plans this level's disaster: announced once the level banner has gone, centred in the level, and finished before the next level begins */
 function planDisaster() {
-    const D = dis, T = diff.every * diff.spacing / Math.max(60, pipeSpeed);      // seconds this level lasts at the current speed
+    const inParty = state === STATE.PARTY, C = inParty ? party.cfg : diff;
+    const D = dis, T = C.every * C.spacing / Math.max(60, pipeSpeed);      // seconds this level lasts at the current speed
     D.lt = 0; D.done = false;
     D.dur = clamp(T - (BANNER_S + 0.1) - DIS_WARN - 0.3, 1.6, 4.2);
     D.at = Math.max(BANNER_S + 0.1, (T - DIS_WARN - D.dur) / 2);
+    // in Party everyone gets the same disaster at the same level
+    const r = inParty ? mulberry32(((party.seed | 0) ^ Math.imul(level, 2654435761)) >>> 0) : Math.random;
+    D.kind = DIS_KEYS[Math.floor(r() * DIS_KEYS.length)]; D.kdir = r() < 0.5 ? -1 : 1;
 }
 function maybePortal(p) {
     if (portalCool > 0) { portalCool--; return; }
@@ -3662,7 +4243,7 @@ const DIS_KEYS = Object.keys(DISASTERS);
 /* Runs every physics step of a real run. Returns true if the bird crashed. */
 function stepExtras(dt) {
     // staying pinned to the top of the sky is one of the secrets
-    if (!bonus && bird.y - bird.r <= 0.5) { ceilT += dt; if (ceilT > 3) { ceilT = -999; foundSecret('ceiling'); } } else if (ceilT > 0) ceilT = 0;
+    if (!bonus && !profile.secrets.ceiling && bird.y - bird.r <= 70) { ceilT += dt; if (ceilT >= 3) foundSecret('ceiling'); }
     for (let i = portals.length - 1; i >= 0; i--) {
         const q = portals[i];
         q.prevX = q.x; q.x -= pipeSpeed * dt;
@@ -3683,13 +4264,17 @@ function stepExtras(dt) {
         return false;
     }
     if (!diff.disasters) return false;
+    return stepDisaster(dt);
+}
+/* One step of the current level's disaster. Returns true if it knocked the bird out. */
+function stepDisaster(dt) {
     const D = dis;
     if (D.at == null) planDisaster();
     D.lt += dt;
     if (!D.cur) {
         if (!D.done && D.lt >= D.at) {
             D.done = true;
-            D.cur = DIS_KEYS[Math.floor(Math.random() * DIS_KEYS.length)]; D.t = -DIS_WARN; D.spawn = 0; D.dir = Math.random() < 0.5 ? -1 : 1;
+            D.cur = D.kind; D.t = -DIS_WARN; D.spawn = 0; D.dir = D.kdir;
             showBanner('Disaster!', D.cur === 'wind' ? (D.dir < 0 ? 'Updraft' : 'Downdraft') : DISASTERS[D.cur].name);
             sfx.hit();
         }
@@ -3716,7 +4301,7 @@ function stepExtras(dt) {
         const m = D.meteors[i];
         m.x += m.vx * dt; m.y += m.vy * dt; m.rot += dt * 5;
         const dx = bird.x - m.x, dy = bird.y - m.y;
-        if (dx * dx + dy * dy < (HIT_R + m.r * 0.85) * (HIT_R + m.r * 0.85)) { crash(); return true; }
+        if (dx * dx + dy * dy < (HIT_R + m.r * 0.85) * (HIT_R + m.r * 0.85)) { if (state === STATE.PARTY) partyDie(); else crash(); return true; }
         if (m.y > groundY() + 10) {
             if (settings.particles) for (let n = 0; n < 8; n++) spawnParticle(m.x, groundY(), '#ff9f1c', true);
             D.meteors.splice(i, 1);
@@ -3793,23 +4378,27 @@ function drawExtrasOver() {            // over the lava, under the HUD
  *  Flappy Party: up to 8 players fly the same pipes at the same time.
  *  Last bird flying wins the round. Computers connect with a 4-letter code.
  * ================================================================== */
-const PARTY_MAX = 8, PROTO = 1, ROOM_PREFIX = 'bo-flappy-party-v1-';
+const PARTY_MAX = 8, PROTO = 2, ROOM_PREFIX = 'bo-flappy-party-v1-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const P_COLORS = ['#ff5d5d', '#4da3ff', '#ffd23f', '#4ade6b', '#c264ff', '#ff9f1c', '#2dd4bf', '#ff7ac8'];
-const P_VMAX = 720, P_START_MS = 3600, P_NEXT_S = 8;
-const P_SPEEDS = {
-    normal: { label: 'Normal', speed: 250, gap: 215, minGap: 150, spacing: 500, dv: 22, movers: 0,    amp: 0,  music: 'normal' },
-    fast:   { label: 'Fast',   speed: 300, gap: 200, minGap: 145, spacing: 470, dv: 26, movers: 0.2,  amp: 24, music: 'hard' },
-    insane: { label: 'Insane', speed: 350, gap: 186, minGap: 138, spacing: 440, dv: 30, movers: 0.45, amp: 36, music: 'extreme' }
-};
+const P_START_MS = 3600, P_NEXT_S = 8;
+/* A Party round uses the same rules as the chosen mode: start speed, top speed, gaps, moving pipes, and disasters on Insane */
+function partyCfg(mode) {
+    const key = DIFFICULTY[mode] ? mode : 'normal', d = DIFFICULTY[key];
+    return { mode: key, label: d.label, speed: d.speed * 60, max: d.maxSpeed * 60, gap: d.gap, minGap: d.minGap, spacing: d.spacing,
+             every: d.every, movers: d.movers, amp: d.amp, disasters: !!d.disasters };
+}
 const ITEMS = {
-    shield: { name: 'Shield', color: '#22b8cf', dur: 0 },
-    ink:    { name: 'Ink',    color: '#4c4c7a', dur: 3.2 },
-    quake:  { name: 'Quake',  color: '#f08c00', dur: 3.2 },
-    anvil:  { name: 'Anvil',  color: '#6c7a8d', dur: 3.5 },
-    fog:    { name: 'Fog',    color: '#8fa3bd', dur: 3.5 },
-    flip:   { name: 'Flip',   color: '#ae3ec9', dur: 2.6 }
+    shield: { name: 'Shield',   color: '#22b8cf', dur: 0,   self: true },
+    boost:  { name: 'Boost',    color: '#ff5a36', dur: 3.2, self: true },
+    slow:   { name: 'Slowdown', color: '#3b6ff6', dur: 3.5 },
+    ink:    { name: 'Ink',      color: '#4c4c7a', dur: 3.2 },
+    quake:  { name: 'Quake',    color: '#f08c00', dur: 3.2 },
+    anvil:  { name: 'Anvil',    color: '#6c7a8d', dur: 3.5 },
+    fog:    { name: 'Fog',      color: '#8fa3bd', dur: 3.5 },
+    flip:   { name: 'Flip',     color: '#ae3ec9', dur: 2.6 }
 };
+const BOOST_X = 1.35, SLOW_X = 0.62;
 const ITEM_KEYS = Object.keys(ITEMS);
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
 const randId = n => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('');
@@ -3886,13 +4475,13 @@ const Net = {
 /* ---------- State ---------- */
 const party = {
     panel: false, stage: 'home', role: null, net: null, link: null, links: new Map(), tick: 0,
-    code: '', id: null, players: [], opts: { rounds: 5, speed: 'normal', items: true }, cards: [],
+    code: '', id: null, players: [], opts: { rounds: 5, mode: 'normal', items: true }, cards: [],
     phase: 'idle', inRound: false, round: 0, rounds: 0, course: null, cfg: null,
     t: 0, dist: 0, passed: 0, goAt: 0, cd: 0, nextAt: 0, nextShown: -1, ghosts: new Map(),
-    fx: {}, ink: [], shield: false, invuln: 0, got: {}, missed: {}, pending: {}, hitBy: null, hitItem: null, hitUntil: 0, sendT: 0,
+    fx: {}, ink: [], shield: false, invuln: 0, claimed: {}, req: {}, hitBy: null, hitItem: null, hitUntil: 0, sendT: 0, lbs: null, watch: null, hudT: 0, seed: 0,
     left: 0, leaveArmed: 0, rewarded: false, podium: []
 };
-const H = { inMatch: false, live: false, round: 0, alive: new Set(), deaths: [], scores: {}, endTimer: 0, nextTimer: 0, nextId: 1 };
+const H = { inMatch: false, live: false, round: 0, alive: new Set(), started: new Set(), deaths: [], scores: {}, final: {}, claimed: {}, lbs: null, endTimer: 0, nextTimer: 0, nextId: 1 };
 const pById = id => party.players.find(p => p.id === id);
 const roundLabel = () => party.round > party.rounds ? 'Tiebreaker' : `Round ${party.round} of ${party.rounds}`;
 const EMOTES = ['Nice!', 'Ha ha!', 'Oops!', 'GG'];
@@ -3905,10 +4494,14 @@ const myInfo = () => ({ name: cleanName(profile.name), skin: settings.skin, colo
 function mkPlayer(id, info, slot, host) {
     const sk = SKINS[info.skin] && !SKINS[info.skin].hidden ? info.skin : 'classic';
     const color = info.color === 'rainbow' || /^#[0-9a-f]{6}$/i.test(info.color) ? info.color : '#00ff33';
-    return { id, name: cleanName(info.name), skin: sk, color, slot, host, pts: 0, wins: 0, kos: 0, alive: false };
+    return { id, name: cleanName(info.name), skin: sk, color, slot, host, pts: 0, wins: 0, kos: 0, alive: false, rp: 0 };
 }
 const ghostColor = c => c === 'rainbow' ? `hsl(${(tNow * 90) % 360},100%,52%)` : c;
 const tintOf = p => (SKINS[p.skin] && SKINS[p.skin].tint) || ghostColor(p.color);
+/* Pipes passed after flying a distance d. Everyone flies the same course, so this works for any player. */
+const passedAt = d => party.course ? Math.max(0, Math.floor((d - party.course.D0 - PIPE_W / 2) / party.cfg.spacing) + 1) : 0;
+/* Where another player's bird is on this screen: birds ahead of you are to the right, birds behind you to the left */
+const ghostX = gh => birdX() + (gh.rd || 0) - party.dist;
 function partySend(m) {
     if (party.role === 'host') hostHandle(null, m);
     else if (party.link) party.link.send(m);
@@ -3943,10 +4536,14 @@ function hostHandle(link, m) {
     if (!id) return;
     if (m.t === 's') {
         if (!H.live || !H.alive.has(id)) return;
-        H.scores[id] = m.n | 0;
-        hostCast({ t: 's', id, y: +m.y || 0, vy: +m.vy || 0, s: +m.s || 0, g: m.g ? 1 : 0, f: m.f ? 1 : 0, sh: m.sh ? 1 : 0 }, id);
+        H.scores[id] = Math.max(H.scores[id] || 0, m.n | 0);
+        hostCast({ t: 's', id, y: +m.y || 0, vy: +m.vy || 0, s: +m.s || 0, g: m.g ? 1 : 0, f: m.f ? 1 : 0, sh: m.sh ? 1 : 0, d: +m.d || 0, v: +m.v || 0 }, id);
     } else if (m.t === 'dead') hostDeath(id, m);
-    else if (m.t === 'item') { if (H.live && H.alive.has(id)) hostCast({ t: 'item', id, k: m.k | 0 }, id); }
+    else if (m.t === 'grab') {
+        // a box belongs to whoever reaches it first: the host decides, and everyone else sees it vanish
+        const k = m.k | 0;
+        if (H.live && H.alive.has(id) && k >= 0 && !(k in H.claimed)) { H.claimed[k] = id; hostCast({ t: 'claim', id, k }); }
+    }
     else if (m.t === 'emo') { if (H.inMatch) hostCast({ t: 'emo', id, e: clamp(m.e | 0, 0, EMOTES.length - 1) }); }
 }
 function hostDrop(link) {
@@ -3975,32 +4572,37 @@ function hostStart() {
 function hostNextRound() {
     H.nextTimer = 0;
     if (party.role !== 'host' || !H.inMatch) return;
-    H.round++; H.live = true; H.deaths = []; H.scores = {}; H.endTimer = 0;
+    H.round++; H.live = true; H.deaths = []; H.scores = {}; H.final = {}; H.claimed = {}; H.lbs = null; H.endTimer = 0;
     const ids = party.players.map(p => p.id);
-    H.alive = new Set(ids);
+    H.alive = new Set(ids); H.started = new Set(ids);
     hostCast({ t: 'start', round: H.round, rounds: party.opts.rounds, seed: Math.floor(Math.random() * 2147483647), opts: party.opts, ids, in: P_START_MS,
-               dbl: H.round === party.opts.rounds && party.opts.rounds > 1, tie: H.round > party.opts.rounds });
+               tie: H.round > party.opts.rounds });
 }
 function hostDeath(id, m) {
     if (!H.live || !H.alive.has(id)) return;
     H.alive.delete(id);
     const by = (m.by && m.by !== id && pById(m.by)) ? m.by : null;
-    H.deaths.push({ id, d: +m.d || 0, n: m.n | 0, by, seq: H.deaths.length });
-    hostCast({ t: 'dead', id, by, item: by && ITEMS[m.item] ? m.item : null, left: H.alive.size });
-    if (H.alive.size <= 1 && !H.endTimer) H.endTimer = setTimeout(hostEndRound, H.alive.size ? 1700 : 1000);
+    H.final[id] = Math.max(0, m.n | 0, m.d === -1 ? (H.scores[id] || 0) : 0);
+    H.deaths.push({ id, n: H.final[id], by, seq: H.deaths.length });
+    hostCast({ t: 'dead', id, by, item: by && ITEMS[m.item] ? m.item : null, left: H.alive.size, n: H.final[id] });
+    // one bird left: it keeps flying, flat out, until it crashes too
+    if (H.alive.size === 1 && H.started.size > 1 && !H.lbs) { H.lbs = [...H.alive][0]; hostCast({ t: 'lbs', id: H.lbs }); }
+    if (H.alive.size === 0 && !H.endTimer) H.endTimer = setTimeout(hostEndRound, 1400);
 }
+/* Points are pipes: everyone scores the pipes they passed this round */
 function hostEndRound() {
     H.endTimer = 0;
     if (!H.live) return;
     H.live = false;
-    const order = [...H.alive].map(id => ({ id, n: H.scores[id] || 0 })).concat(H.deaths.slice().sort((a, b) => b.d - a.d || b.seq - a.seq));
-    const present = order.filter(o => pById(o.id)), N = present.length, kos = {};
-    for (const d of H.deaths) if (d.by) kos[d.by] = (kos[d.by] || 0) + 1;
-    const rows = present.map((o, i) => {
-        const mult = (H.round === party.opts.rounds && party.opts.rounds > 1) ? 2 : 1;        // the last round counts double
-        const p = pById(o.id), k = kos[o.id] || 0, gain = ((N - 1 - i) * 2 + (i === 0 ? 3 : 0) + k) * mult;
-        p.pts += gain; p.kos += k; if (i === 0) p.wins++;
-        return { id: o.id, place: i + 1, gain, kos: k, n: o.n };
+    const kos = {}, seq = {};
+    for (const d of H.deaths) { seq[d.id] = d.seq; if (d.by) kos[d.by] = (kos[d.by] || 0) + 1; }
+    const res = [...H.started].filter(id => pById(id))
+        .map(id => ({ id, n: H.final[id] != null ? H.final[id] : (H.scores[id] || 0), lbs: id === H.lbs }))
+        .sort((a, b) => b.n - a.n || (seq[b.id] == null ? 99 : seq[b.id]) - (seq[a.id] == null ? 99 : seq[a.id]));
+    const rows = res.map((o, i) => {
+        const p = pById(o.id), k = kos[o.id] || 0;
+        p.pts += o.n; p.kos += k; if (i === 0 && o.n > 0) p.wins++;
+        return { id: o.id, place: i + 1, gain: o.n, kos: k, n: o.n, lbs: o.lbs };
     });
     const byPts = party.players.slice().sort((a, b) => b.pts - a.pts);
     const tied = byPts.length > 1 && byPts[0].pts === byPts[1].pts;
@@ -4033,9 +4635,10 @@ function clientHandle(m) {
             break;
         case 'start': if (party.id) { party.mid = false; partyBeginRound(m); } break;
         case 'emo': partyOnEmote(m); break;
-        case 's': { const gh = party.ghosts.get(m.id); if (gh) { gh.y = m.y; gh.vy = m.vy; gh.s = m.s; gh.g = m.g; gh.sh = m.sh; if (m.f) gh.wing = 1; } break; }
+        case 's': { const gh = party.ghosts.get(m.id); if (gh) { gh.y = m.y; gh.vy = m.vy; gh.s = m.s; gh.g = m.g; gh.sh = m.sh; gh.d = m.d; gh.v = m.v; if (m.f) gh.wing = 1; } break; }
         case 'dead': partyOnDead(m); break;
-        case 'item': partyOnItem(m); break;
+        case 'claim': partyOnClaim(m); break;
+        case 'lbs': partyOnLbs(m); break;
         case 'roundEnd': partyRoundEnd(m); break;
         case 'toLobby': partyToLobby(m.why); break;
         case 'left': if (state === STATE.PARTY) feed(`${m.name} left the party`); break;
@@ -4053,8 +4656,9 @@ function makeCourse(seed, cfg, items) {
         D0,
         pipe(i) {
             while (list.length <= i) {
-                const k = list.length, L = Math.floor(k / 5);
-                const gap = Math.max(cfg.minGap, cfg.gap - 4 * L), speed = Math.min(cfg.speed + cfg.dv * L, P_VMAX);
+                const k = list.length, L = Math.floor(k / cfg.every);
+                const gap = Math.max(cfg.minGap, cfg.gap - 5 * L), base = Math.min(cfg.speed + 30 * L, cfg.max);
+                const speed = cfg.max;          // climbs are planned for top speed, so every stretch can still be flown by a boosted or last-standing bird
                 const amp = rnd() < cfg.movers ? cfg.amp : 0;
                 const loB = MIN_TOP + amp, hiB = GROUND_Y - gap - MIN_TOP - amp;
                 let lo = loB, hi = hiB;
@@ -4066,7 +4670,7 @@ function makeCourse(seed, cfg, items) {
                 const top = Math.round(lo + rnd() * (hi - lo));
                 last = top;
                 const phase = rnd() * TAU, freq = 1.5 + rnd() * 0.9, r1 = rnd(), r2 = rnd();
-                const s = { i: k, d: D0 + k * cfg.spacing, baseTop: top, gap, amp, phase, freq, speed, box: null };
+                const s = { i: k, d: D0 + k * cfg.spacing, baseTop: top, gap, amp, phase, freq, speed: base, box: null };
                 if (items && k >= 2 && (k - 2) % 4 === 0) s.box = { type: ITEM_KEYS[Math.floor(r1 * ITEM_KEYS.length)], side: r2 < 0.5 ? -1 : 1, y: null };
                 const prev = list[k - 1];
                 if (prev && prev.box) {                     // a box floats between two pipes, off the easy line
@@ -4081,11 +4685,21 @@ function makeCourse(seed, cfg, items) {
         }
     };
 }
-const partySpeed = passed => Math.min(party.cfg.speed + party.cfg.dv * Math.floor(passed / 5), P_VMAX);
+/* Each player flies at their own speed: it rises every level like single player, Boost and Slowdown change it for a moment,
+   and the last bird standing flies at the mode's top speed */
+function partyTargetSpeed() {
+    const P = party, C = P.cfg;
+    if (P.lbs === P.id) return C.max;
+    let v = Math.min(C.speed + 30 * Math.floor(P.passed / C.every), C.max);
+    if (P.fx.boost > P.t) v = Math.min(v * BOOST_X, C.max);
+    if (P.fx.slow > P.t) v *= SLOW_X;
+    return v;
+}
 function partyPipes() {
     const P = party, c = P.course, sp = P.cfg.spacing, bx = birdX();
     const lo = Math.max(0, Math.ceil((P.dist - bx - sp * 0.5 - 260 - c.D0) / sp)), hi = Math.floor((P.dist - bx + WORLD_W + 80 - c.D0) / sp);
     while (pipes.length && pipes[0].i < lo) pipes.shift();
+    if (pipes.length && pipes[0].i > lo) pipes = [];          // the camera moved back (watching a bird further behind): rebuild
     for (let n = pipes.length ? pipes[pipes.length - 1].i + 1 : lo; n <= hi; n++) {
         const s = c.pipe(n); c.pipe(n + 1);
         pipes.push({ i: n, d: s.d, x: 0, prevX: null, baseTop: s.baseTop, top: s.baseTop, gap: s.gap, bottom: s.baseTop + s.gap, amp: s.amp, phase: s.phase, freq: s.freq, passed: false, box: s.box });
@@ -4098,31 +4712,32 @@ function partyPipes() {
 }
 function partyBeginRound(m) {
     const P = party;
-    P.cfg = P_SPEEDS[m.opts.speed] || P_SPEEDS.normal;
-    P.opts = m.opts;
+    P.cfg = partyCfg(m.opts.mode);
+    P.opts = m.opts; P.seed = m.seed | 0;
     P.course = makeCourse(m.seed, P.cfg, !!m.opts.items);
-    P.round = m.round; P.rounds = m.rounds; P.dbl = !!m.dbl; P.tie = !!m.tie;
+    P.round = m.round; P.rounds = m.rounds; P.tie = !!m.tie;
     if (m.round === 1) P.played = false;
     P.phase = 'countdown'; P.goAt = performance.now() + (m.in || P_START_MS); P.cd = 0;
     P.t = 0; P.dist = 0; P.passed = 0; P.sendT = 0;
-    P.fx = {}; P.ink = []; P.shield = false; P.invuln = 0; P.got = {}; P.missed = {}; P.pending = {}; P.hitBy = null; P.hitItem = null; P.hitUntil = 0;
+    P.fx = {}; P.ink = []; P.shield = false; P.invuln = 0; P.claimed = {}; P.req = {}; P.hitBy = null; P.hitItem = null; P.hitUntil = 0; P.lbs = null; P.watch = null; P.hudT = 0;
     P.inRound = m.ids.includes(P.id); if (P.inRound) P.played = true; P.left = m.ids.length; P.rewarded = false; P.leaveArmed = 0;
     P.ghosts = new Map();
     for (const p of P.players) {
-        p.alive = m.ids.includes(p.id);
-        if (p.alive && p.id !== P.id) P.ghosts.set(p.id, { y: WORLD_H * 0.5, vy: FLAP_VELOCITY, s: 0, g: 0, sh: 0, ry: WORLD_H * 0.5, rot: 0, wing: 0 });
+        p.alive = m.ids.includes(p.id); p.rp = 0;
+        if (p.alive && p.id !== P.id) P.ghosts.set(p.id, { y: WORLD_H * 0.5, vy: FLAP_VELOCITY, s: 0, g: 0, sh: 0, d: 0, v: P.cfg.speed, rd: 0, ry: WORLD_H * 0.5, rot: 0, wing: 0 });
     }
     pipeSpeed = P.cfg.speed; pipeGap = P.cfg.gap;
     bird = newBird();
     pipes = []; particles = []; rings = []; floaters = []; lines = []; confetti = []; coins = []; gameTrail = newTrail();
     score = 0; level = 1; flaps = 0; scorePop = 0; flashAlpha = 0; acc = 0; simT = 0; freeze = 0; timeScale = 1; trauma = 0; zoomPulse = 0; speedBurst = 0; countUp = null;
+    resetExtras();
     partyPipes();
     hide(uiStart); hide(uiOver); hide(uiReady); hide($('party')); party.panel = false;
     $('ph-out').classList.add('hidden'); $('ph-feed').innerHTML = ''; $('ph-strip').className = 'ph-strip display';
-    $('ph-sub').textContent = P.tie ? 'Tiebreaker!' : P.dbl ? 'Final round: double points!' : `Round ${m.round} of ${m.rounds}`; $('ph-sub').classList.remove('hidden');
+    $('ph-sub').textContent = (P.tie ? 'Tiebreaker!' : `Round ${m.round} of ${m.rounds}`) + ` · ${P.cfg.label}`; $('ph-sub').classList.remove('hidden');
     $('ph-count').textContent = ''; $('ph-count').classList.remove('hidden');
     setState(STATE.PARTY);
-    Music.setMode(P.cfg.music); Music.muffle(false);
+    Music.setMode(P.cfg.mode); Music.muffle(false);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     renderHud();
 }
@@ -4140,34 +4755,38 @@ function partyGo() {
 }
 function sendSample(flap) {
     const P = party;
-    partySend({ t: 's', y: Math.round(bird.y * 10) / 10, vy: Math.round(bird.vy), s: Math.round(P.t * 1000) / 1000, n: score, f: flap ? 1 : 0, g: P.fx.anvil > P.t ? 1 : 0, sh: P.shield ? 1 : 0 });
+    partySend({ t: 's', y: Math.round(bird.y * 10) / 10, vy: Math.round(bird.vy), s: Math.round(P.t * 1000) / 1000, n: score, f: flap ? 1 : 0, g: P.fx.anvil > P.t ? 1 : 0, sh: P.shield ? 1 : 0,
+                d: Math.round(P.dist * 10) / 10, v: Math.round(pipeSpeed) });
 }
 function partyStep(dt) {
     const P = party;
     if (P.phase !== 'live' && P.phase !== 'out') return;
     P.t += dt; simT = P.t;
-    P.dist += pipeSpeed * dt;
-    partyPipes();
-    const passed = Math.max(0, Math.floor((P.dist - P.course.D0 - PIPE_W / 2) / P.cfg.spacing) + 1);
-    if (passed !== P.passed) {
-        P.passed = passed;
-        pipeSpeed = partySpeed(passed);
-        level = 1 + Math.floor(passed / 5);
-        if (P.phase === 'live') {
-            score = passed; scorePop = 1;
-            if (settings.flash) flashAlpha = 0.14;
-            if (passed % 5 === 0) {
-                zoomPulse = 1; speedBurst = 1; sfx.level();
-                if (settings.levelToast) showBanner('Speed up!', 'Level ' + level);
-            } else sfx.score();
-        }
-    }
     if (P.phase === 'out') {
+        // the camera follows the bird being watched
+        const w = P.watch && P.ghosts.get(P.watch);
+        if (w) { pipeSpeed = Math.max(60, w.v || pipeSpeed); P.dist += pipeSpeed * dt; P.dist += ((w.rd || 0) - P.dist) * (1 - Math.exp(-6 * dt)); }
+        partyPipes();
         if (bird.dead && bird.y < WORLD_H + 200) {            // the crashed bird is swept away with the world
             bird.prevY = bird.y; bird.vy += GRAVITY * dt; bird.y += bird.vy * dt; bird.rot += 12 * dt; bird.x -= pipeSpeed * dt * 0.7;
         }
         return;
     }
+    pipeSpeed += (partyTargetSpeed() - pipeSpeed) * (1 - Math.exp(-5 * dt));
+    P.dist += pipeSpeed * dt;
+    partyPipes();
+    const passed = passedAt(P.dist);
+    if (passed !== P.passed) {
+        P.passed = passed; score = passed; scorePop = 1;
+        level = 1 + Math.floor(passed / P.cfg.every);
+        if (settings.flash) flashAlpha = 0.14;
+        if (passed % P.cfg.every === 0 && P.lbs !== P.id) {
+            zoomPulse = 1; speedBurst = 1; sfx.level();
+            if (settings.levelToast) showBanner('Speed up!', 'Level ' + level);
+            if (P.cfg.disasters) planDisaster();
+        } else sfx.score();
+    }
+    if (P.cfg.disasters && stepDisaster(dt)) return;
     const heavy = P.fx.anvil > P.t, G = GRAVITY * (heavy ? 1.4 : 1);
     if (P.fx.quake > P.t) trauma = Math.max(trauma, 0.82);
     bird.prevY = bird.y;
@@ -4176,7 +4795,7 @@ function partyStep(dt) {
     const target = bird.vy < 0 ? -Math.PI / 6 : Math.min(Math.PI / 2.5, (bird.vy / 60) * 0.08);
     bird.rot += (target - bird.rot) * (1 - Math.exp(-7.7 * dt));
     if (bird.y - bird.r <= 0) { bird.y = bird.r; if (bird.vy < 0) bird.vy = 0; }
-    if (bird.y + bird.r * 0.9 >= GROUND_Y) { bird.y = GROUND_Y - bird.r * 0.9; partyDie(); return; }
+    if (bird.y + bird.r * 0.9 >= groundY()) { bird.y = groundY() - bird.r * 0.9; partyDie(); return; }
     const sp = P.cfg.spacing;
     for (const p of pipes) {
         if (P.t >= P.invuln && pipeHits(p, bird)) {
@@ -4188,35 +4807,51 @@ function partyStep(dt) {
             } else { partyDie(); return; }
         }
         const b = p.box;
-        if (!b || b.y == null || P.got[p.i] || P.missed[p.i]) continue;
+        if (!b || b.y == null || p.i in P.claimed || P.req[p.i] || (P.lbs && !ITEMS[b.type].self)) continue;
         const bxs = p.x + PIPE_W / 2 + sp / 2, dx = bird.x - bxs, dy = bird.y - b.y;
-        if (dx * dx + dy * dy < (HIT_R + 26) * (HIT_R + 26)) partyGrab(p.i, b, bxs);
-        else if (bxs < bird.x - 70) {
-            P.missed[p.i] = true;
-            if (P.pending[p.i]) applyEffect(b.type, P.pending[p.i]);
+        if (dx * dx + dy * dy < (HIT_R + 26) * (HIT_R + 26)) {
+            P.req[p.i] = true;                                // hidden here at once; the host says who got it first
+            partySend({ t: 'grab', k: p.i });
         }
     }
 }
-function partyGrab(k, b, x) {
+/* A box was taken. It disappears for everyone; the player who took it gets its effect. */
+function partyOnClaim(m) {
     const P = party;
-    P.got[k] = true;
-    rings.push({ x, y: b.y, t: 0 });
-    if (settings.particles) for (let i = 0; i < 12; i++) spawnParticle(x, b.y, ITEMS[b.type].color, true);
-    sfx.item();
-    if (b.type === 'shield') { P.shield = true; strip('Shield up!', ITEMS.shield.color); sendSample(false); }
-    else strip(`You fired ${ITEMS[b.type].name}!`, ITEMS[b.type].color);
-    partySend({ t: 'item', k });
+    if (state !== STATE.PARTY || !P.course) return;
+    P.claimed[m.k] = m.id;
+    const s = P.course.pipe(m.k), b = s && s.box, from = pById(m.id);
+    if (!b || !from) return;
+    const it = ITEMS[b.type], p = pipes.find(q => q.i === m.k);
+    if (p) {
+        const x = p.x + PIPE_W / 2 + P.cfg.spacing / 2;
+        if (x > -60 && x < WORLD_W + 60) {
+            rings.push({ x, y: b.y, t: 0 });
+            if (settings.particles) for (let i = 0; i < 12; i++) spawnParticle(x, b.y, it.color, true);
+        }
+    }
+    if (m.id === P.id) {
+        if (P.phase !== 'live') return;
+        sfx.item();
+        if (b.type === 'shield') { P.shield = true; strip('Shield up!', it.color); sendSample(false); }
+        else if (b.type === 'boost') { P.fx.boost = P.t + it.dur; speedBurst = 1; zoomPulse = 1; strip('Speed boost!', it.color); }
+        else strip(`You fired ${it.name}!`, it.color);
+        return;
+    }
+    if (it.self) {
+        feed(`${from.name} grabbed ${it.name}`, P_COLORS[from.slot]);
+        if (b.type === 'shield') { const gh = P.ghosts.get(m.id); if (gh) gh.sh = 1; }
+        return;
+    }
+    feed(`${from.name} fired ${it.name}`, P_COLORS[from.slot]);
+    if (P.phase === 'live') applyEffect(b.type, m.id);
 }
-function partyOnItem(m) {
-    const P = party;
-    if (!partyFlying() || !P.course) return;
-    const s = P.course.pipe(m.k), from = pById(m.id);
-    if (!s || !s.box || !from || m.id === P.id) return;
-    if (s.box.type === 'shield') { const gh = P.ghosts.get(m.id); if (gh) gh.sh = 1; return; }
-    feed(`${from.name} fired ${ITEMS[s.box.type].name}`, P_COLORS[from.slot]);
-    if (P.phase !== 'live' || P.got[m.k]) return;            // grabbing the same box makes you immune
-    if (P.missed[m.k]) applyEffect(s.box.type, m.id);
-    else if (!P.pending[m.k]) P.pending[m.k] = m.id;
+function partyOnLbs(m) {
+    const P = party, pl = pById(m.id);
+    if (state !== STATE.PARTY || !pl) return;
+    P.lbs = m.id;
+    if (m.id === P.id) { strip('Last bird standing! Top speed!', '#ffd23f'); sfx.best(); speedBurst = 1; zoomPulse = 1; }
+    else feed(`${pl.name} is the last bird standing`, P_COLORS[pl.slot]);
 }
 function applyEffect(type, fromId) {
     const P = party, it = ITEMS[type], from = pById(fromId);
@@ -4235,6 +4870,8 @@ function partyDie() {
     P.phase = 'out';
     bird.dead = true; bird.prevY = bird.y; bird.vy = -260;
     trauma = Math.min(1, trauma + 0.8); P.fx = {};
+    dis.cur = null; dis.meteors = []; lavaRise = 0;
+    if (score === 13) foundSecret('thirteen');
     sfx.crash();
     if (settings.particles) {
         for (let i = 0; i < 26; i++) spawnParticle(bird.x, bird.y, skinColor(), true);
@@ -4246,21 +4883,25 @@ function partyDie() {
 function partyOnDead(m) {
     const P = party, pl = pById(m.id);
     if (!pl || state !== STATE.PARTY) return;
-    pl.alive = false; P.left = m.left;
+    pl.alive = false; P.left = m.left; pl.rp = m.n | 0;
     const killer = m.by ? pById(m.by) : null;
     if (m.id === P.id) {
-        $('ph-out-t').textContent = `You're out! ${ordinal(m.left + 1)} place`;
-        $('ph-out-s').textContent = m.left > 1 ? 'Watching the rest of the round' : '';
+        $('ph-out-t').textContent = `You're out! ${pl.rp} pipe${pl.rp === 1 ? '' : 's'}`;
+        $('ph-out-s').textContent = m.left > 0 ? 'Watching the rest of the round' : '';
         $('ph-out').classList.remove('hidden');
     } else {
         const gh = P.ghosts.get(m.id);
-        if (gh && settings.particles) for (let i = 0; i < 16; i++) spawnParticle(birdX(), gh.ry, tintOf(pl), true);
-        if (gh) floaters.push({ x: birdX() + 20, y: gh.ry - 30, t: 0, text: pl.name + ' is out', small: true });
+        if (gh) {
+            const x = ghostX(gh);
+            if (x > -40 && x < WORLD_W + 40) {
+                if (settings.particles) for (let i = 0; i < 16; i++) spawnParticle(x, gh.ry, tintOf(pl), true);
+                floaters.push({ x: x + 20, y: gh.ry - 30, t: 0, text: pl.name + ' is out', small: true });
+            }
+        }
         sfx.thud();
     }
     feed(killer ? `${killer.name} knocked out ${pl.name}${m.item ? ' with ' + ITEMS[m.item].name : ''}` : `${pl.name} is out`, P_COLORS[(killer || pl).slot]);
     if (m.by === P.id && m.id !== P.id) { strip(`Knockout! ${pl.name} is down`, '#ffd23f'); sfx.best(); }
-    if (m.left === 1 && P.phase === 'live') strip('Last bird flying!', '#ffd23f');
     renderHud();
 }
 function partyRoundEnd(m) {
@@ -4268,8 +4909,8 @@ function partyRoundEnd(m) {
     if (!P.role) return;
     const wasLive = P.phase === 'live';
     P.phase = 'results';
-    for (const t of m.totals) { const p = pById(t.id); if (p) { p.pts = t.pts; p.wins = t.wins; p.kos = t.kos; } }
-    P.fx = {}; trauma = 0;
+    for (const t of m.totals) { const p = pById(t.id); if (p) { p.pts = t.pts; p.wins = t.wins; p.kos = t.kos; p.rp = 0; } }
+    P.fx = {}; trauma = 0; P.lbs = null; dis.cur = null; dis.meteors = []; lavaRise = 0;
     $('ph-out').classList.add('hidden'); $('ph-count').classList.add('hidden'); $('ph-sub').classList.add('hidden');
     const mine = m.rows.find(r => r.id === P.id);
     if (mine && mine.place === 1 && wasLive) { sfx.best(); launchConfetti(); }
@@ -4277,7 +4918,7 @@ function partyRoundEnd(m) {
     if (m.final) { renderPodium(m); partyStage('podium'); partyRewards(m); }
     else {
         P.nextAt = performance.now() + m.next * 1000; P.nextShown = -1;
-        P.nextLabel = m.tieNext ? 'It is a tie at the top! Tiebreaker' : m.round + 1 === m.rounds && m.rounds > 1 ? 'Final round, double points,' : 'Next round';
+        P.nextLabel = m.tieNext ? 'It is a tie at the top! Tiebreaker' : m.round + 1 === m.rounds ? 'Final round' : 'Next round';
         partyStage('results');
     }
     party.panel = true; show($('party'));
@@ -4470,6 +5111,7 @@ function renderLobby() {
         lb.textContent = label;
         for (const [v, text] of choices) {
             const b = mk('button'); b.textContent = text; b.disabled = !host;
+            if (key === 'mode') b.style.setProperty('--mc', DIFFICULTY[v].color);
             b.classList.toggle('on', party.opts[key] === v);
             b.addEventListener('click', () => { if (!host || party.opts[key] === v) return; party.opts[key] = v; sfx.select(); hostLobby(); });
             sg.appendChild(b);
@@ -4477,7 +5119,8 @@ function renderLobby() {
         row.append(lb, sg); opts.appendChild(row);
     };
     seg('Rounds', 'rounds', [[3, '3'], [5, '5'], [7, '7']]);
-    seg('Speed', 'speed', Object.keys(P_SPEEDS).map(k => [k, P_SPEEDS[k].label]));
+    if (!DIFFICULTY[party.opts.mode]) party.opts.mode = 'normal';
+    seg('Mode', 'mode', DIFF_KEYS.map(k => [k, DIFFICULTY[k].label]));
     seg('Sabotage boxes', 'items', [[true, 'On'], [false, 'Off']]);
     const start = $('pt-start'), hostP = party.players.find(p => p.host);
     start.disabled = !host || n < 2;
@@ -4495,15 +5138,15 @@ function renderRoundResults(m) {
         row.style.setProperty('--pc', P_COLORS[p.slot]); row.style.animationDelay = (i * 0.08) + 's';
         const pl = mk('span', 'pr-place display'); pl.textContent = ordinal(r.place);
         const nm = mk('span', 'pr-name'); nm.textContent = p.name;
-        const info = mk('small'); info.textContent = `${r.n} pipe${r.n === 1 ? '' : 's'}` + (r.kos ? `, ${r.kos} knockout${r.kos === 1 ? '' : 's'}` : '');
+        const info = mk('small'); info.textContent = (r.lbs ? 'Last bird standing' : '') + (r.kos ? `${r.lbs ? ', ' : ''}${r.kos} knockout${r.kos === 1 ? '' : 's'}` : '');
         nm.appendChild(info);
         const gain = mk('span', 'pr-gain'); gain.textContent = '+' + r.gain;
         const tot = mk('span', 'pr-total display'); tot.textContent = p.pts;
         row.append(pl, nm, gain, tot);
         list.appendChild(row);
     });
-    const w = pById(m.rows[0] && m.rows[0].id);
-    $('pt-res-head').textContent = w ? `${w.name} wins the round` : 'Round over';
+    const w = pById(m.rows[0] && m.rows[0].id), wn = m.rows[0] ? m.rows[0].n : 0;
+    $('pt-res-head').textContent = w && wn > 0 ? `${w.name} wins the round with ${wn} pipe${wn === 1 ? '' : 's'}` : 'Round over';
 }
 function renderPodium(m) {
     const P = party, ranked = m.rank.map(pById).filter(Boolean), box = $('pt-podium-row');
@@ -4516,14 +5159,14 @@ function renderPodium(m) {
         const cv = mk('canvas'); cv.width = cv.height = 180;
         const nm = mk('b'); nm.textContent = p.name;
         const step = mk('div', 'pod-step display'); step.textContent = ordinal(place);
-        const pts = mk('small'); pts.textContent = `${p.pts} pts, ${p.wins} round${p.wins === 1 ? '' : 's'} won`;
+        const pts = mk('small'); pts.textContent = `${p.pts} pipe${p.pts === 1 ? '' : 's'}, ${p.wins} round${p.wins === 1 ? '' : 's'} won`;
         col.append(cv, nm, pts, step);
         box.appendChild(col);
         P.podium.push({ cv, p });
     });
     const rest = $('pt-rest');
     rest.innerHTML = '';
-    ranked.slice(3).forEach((p, i) => { const s = mk('span'); s.textContent = `${ordinal(i + 4)} ${p.name}, ${p.pts} pts`; rest.appendChild(s); });
+    ranked.slice(3).forEach((p, i) => { const s = mk('span'); s.textContent = `${ordinal(i + 4)} ${p.name}, ${p.pts} pipes`; rest.appendChild(s); });
     $('pt-champ').textContent = ranked[0] ? `${ranked[0].name} wins the party!` : 'Match over';
     $('pt-again').classList.toggle('hidden-btn', P.role !== 'host'); $('pt-rematch').classList.toggle('hidden-btn', P.role !== 'host');
     $('pt-again-note').textContent = P.role === 'host' ? '' : 'The host can start a rematch or take everyone back to the lobby.';
@@ -4536,11 +5179,12 @@ function renderHud() {
     $('ph-left').textContent = P.phase === 'results' ? 'Round over' : `${flying} flying`;
     const list = $('ph-list');
     list.innerHTML = '';
-    P.players.slice().sort((a, b) => b.pts - a.pts || a.slot - b.slot).forEach(p => {
-        const row = mk('div', 'ph-row' + (p.alive ? '' : ' out') + (p.id === P.id ? ' me' : ''));
+    const live = P.phase === 'live' || P.phase === 'out', tot = p => p.pts + (live ? (p.rp || 0) : 0);     // standings update as pipes are passed
+    P.players.slice().sort((a, b) => tot(b) - tot(a) || a.slot - b.slot).forEach(p => {
+        const row = mk('div', 'ph-row' + (p.alive ? '' : ' out') + (p.id === P.id ? ' me' : '') + (p.id === P.lbs ? ' lbs' : ''));
         row.style.setProperty('--pc', P_COLORS[p.slot]);
         const nm = mk('span'); nm.textContent = p.name;
-        const pt = mk('b'); pt.textContent = p.pts;
+        const pt = mk('b'); pt.textContent = tot(p);
         row.append(nm, pt); list.appendChild(row);
     });
 }
@@ -4607,7 +5251,7 @@ function partyFrame(dt) {
         bird.y = bird.prevY = WORLD_H * 0.5 + Math.sin(tNow * 4.8) * 8;
         bird.rot += (0 - bird.rot) * (1 - Math.exp(-7.7 * dt));
         bird.wing = 0.5 + 0.5 * Math.sin(tNow * 12);
-        for (const [id, gh] of P.ghosts) { const pl = pById(id); gh.ry = WORLD_H * 0.5 + Math.sin(tNow * 4.8 + (pl ? pl.slot : 0) * 0.9) * 8; gh.wing = 0.5 + 0.5 * Math.sin(tNow * 12 + (pl ? pl.slot : 0)); }
+        for (const [id, gh] of P.ghosts) { const pl = pById(id); gh.rd = 0; gh.ry = WORLD_H * 0.5 + Math.sin(tNow * 4.8 + (pl ? pl.slot : 0) * 0.9) * 8; gh.wing = 0.5 + 0.5 * Math.sin(tNow * 12 + (pl ? pl.slot : 0)); }
         if (now >= P.goAt) partyGo();
         return;
     }
@@ -4626,7 +5270,22 @@ function partyFrame(dt) {
         const target = vy < 0 ? -Math.PI / 6 : Math.min(Math.PI / 2.5, (vy / 60) * 0.08);
         gh.rot += (target - gh.rot) * (1 - Math.exp(-7.7 * dt));
         gh.wing = Math.max(0, gh.wing - dt * 4);
+        // how far along the course they are: carried forward at their speed, then eased onto their latest report
+        const dEst = (gh.d || 0) + (gh.v || 0) * e;
+        gh.rd = (gh.rd || 0) + (gh.v || 0) * dt;
+        gh.rd += (dEst - gh.rd) * (1 - Math.exp(-8 * dt));
+        pl.rp = passedAt(gh.rd);
     }
+    const me = pById(P.id);
+    if (me && P.phase === 'live') me.rp = score;
+    // when you are out, watch the last bird standing, or else whoever is furthest along
+    if (P.phase === 'out') {
+        let best = null;
+        for (const [id, gh] of P.ghosts) { const pl = pById(id); if (pl && pl.alive && (!best || id === P.lbs || (best !== P.lbs && gh.rd > P.ghosts.get(best).rd))) best = id; }
+        P.watch = best;
+    } else P.watch = null;
+    P.hudT -= dt;
+    if (P.hudT <= 0) { P.hudT = 0.3; renderHud(); }
 }
 
 /* ---------- Drawing ---------- */
@@ -4638,13 +5297,15 @@ function itemGlyph(g, type, s) {
     else if (type === 'quake') { g.moveTo(-s, -s * 0.1); g.lineTo(-s * 0.5, -s * 0.7); g.lineTo(-s * 0.1, s * 0.5); g.lineTo(s * 0.35, -s * 0.6); g.lineTo(s * 0.65, s * 0.25); g.lineTo(s, -s * 0.2); g.stroke(); }
     else if (type === 'anvil') { g.moveTo(-s, -s * 0.6); g.lineTo(s * 0.8, -s * 0.6); g.lineTo(s * 0.8, -s * 0.1); g.lineTo(s * 0.3, s * 0.05); g.lineTo(s * 0.3, s * 0.45); g.lineTo(s * 0.7, s * 0.8); g.lineTo(-s * 0.6, s * 0.8); g.lineTo(-s * 0.2, s * 0.45); g.lineTo(-s * 0.2, s * 0.05); g.lineTo(-s, -s * 0.25); g.closePath(); g.fill(); }
     else if (type === 'fog') { for (const [y, a, b] of [[-s * 0.55, -0.6, 0.9], [0, -0.95, 0.6], [s * 0.55, -0.5, 0.95]]) { g.moveTo(a * s, y); g.lineTo(b * s, y); } g.stroke(); }
+    else if (type === 'boost') { g.lineWidth = s * 0.24; for (const o of [-0.45, 0.25]) { g.moveTo((o - 0.3) * s, -s * 0.7); g.lineTo((o + 0.3) * s, 0); g.lineTo((o - 0.3) * s, s * 0.7); } g.stroke(); }
+    else if (type === 'slow') { g.moveTo(-s * 0.6, -s * 0.85); g.lineTo(s * 0.6, -s * 0.85); g.lineTo(0, 0); g.closePath(); g.moveTo(-s * 0.6, s * 0.85); g.lineTo(s * 0.6, s * 0.85); g.lineTo(0, 0); g.closePath(); g.fill(); }
     else { g.moveTo(-s * 0.45, -s * 0.2); g.lineTo(0, -s * 0.9); g.lineTo(s * 0.45, -s * 0.2); g.moveTo(-s * 0.45, s * 0.2); g.lineTo(0, s * 0.9); g.lineTo(s * 0.45, s * 0.2); g.moveTo(0, -s * 0.8); g.lineTo(0, s * 0.8); g.stroke(); }
 }
 function drawPartyBoxes(alpha) {
     const P = party, sp = P.cfg.spacing;
     for (const p of pipes) {
         const b = p.box;
-        if (!b || b.y == null || P.got[p.i]) continue;
+        if (!b || b.y == null || p.i in P.claimed || P.req[p.i] || (P.lbs && !ITEMS[b.type].self)) continue;
         const x = lerp(p.prevX, p.x, alpha) + PIPE_W / 2 + sp / 2, y = b.y + Math.sin(tNow * 3 + p.i) * 6, it = ITEMS[b.type];
         if (x < -60 || x > WORLD_W + 60) continue;
         ctx.save();
@@ -4658,20 +5319,36 @@ function drawPartyBoxes(alpha) {
     }
 }
 function drawGhosts() {
-    const P = party, x = birdX(), spectating = P.phase !== 'live' && P.phase !== 'countdown', lead = partyLeader();
+    const P = party, spectating = P.phase !== 'live' && P.phase !== 'countdown', lead = partyLeader();
     ctx.font = `700 14px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const [id, gh] of P.ghosts) {
         const pl = pById(id);
         if (!pl || !pl.alive) continue;
+        const x = ghostX(gh), col = P_COLORS[pl.slot];
+        if (x < -24 || x > WORLD_W + 24) {                    // off screen: a marker at the edge, pointing to where they are
+            const left = x < 0, ex = left ? 22 : WORLD_W - 22, ey = clamp(gh.ry, 70, GROUND_Y - 40);
+            ctx.save(); ctx.globalAlpha = 0.9;
+            ctx.fillStyle = col; ctx.strokeStyle = 'rgba(10,12,30,.85)'; ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (left) { ctx.moveTo(ex - 12, ey); ctx.lineTo(ex + 6, ey - 11); ctx.lineTo(ex + 6, ey + 11); }
+            else { ctx.moveTo(ex + 12, ey); ctx.lineTo(ex - 6, ey - 11); ctx.lineTo(ex - 6, ey + 11); }
+            ctx.closePath(); ctx.stroke(); ctx.fill();
+            ctx.textAlign = left ? 'left' : 'right';
+            ctx.lineWidth = 4; ctx.strokeText(pl.name, left ? ex + 12 : ex - 12, ey);
+            ctx.fillStyle = col; ctx.fillText(pl.name, left ? ex + 12 : ex - 12, ey);
+            ctx.restore();
+            ctx.font = `700 14px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            continue;
+        }
         const a = spectating ? 1 : 0.55;
         drawBirdAt(x, gh.ry, gh.rot, 0, { skin: pl.skin, color: ghostColor(pl.color), t: tNow + pl.slot, wing: gh.wing, blink: false, look: 0, lite: true }, a);
         if (gh.sh) drawShield(x, gh.ry, a);
         ctx.globalAlpha = spectating ? 1 : 0.8;
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,12,30,.85)'; ctx.strokeText(pl.name, x, gh.ry - 36);
-        ctx.fillStyle = P_COLORS[pl.slot]; ctx.fillText(pl.name, x, gh.ry - 36);
+        ctx.fillStyle = col; ctx.fillText(pl.name, x, gh.ry - 36);
         if (id === lead) drawCrown(x, gh.ry - 54);
         ctx.globalAlpha = 1;
-        if (gh.emo && gh.emo.until > tNow) { drawBubble(x + 46, gh.ry - 62, gh.emo.text, P_COLORS[pl.slot]); ctx.font = `700 14px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
+        if (gh.emo && gh.emo.until > tNow) { drawBubble(x + 46, gh.ry - 62, gh.emo.text, col); ctx.font = `700 14px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
     }
 }
 function drawShield(x, y, a) {
@@ -4693,12 +5370,14 @@ function drawPartyMe(by) {
         ctx.lineWidth = 5; ctx.strokeStyle = '#1d0b26'; ctx.strokeText('You', bird.x, y);
         ctx.fillStyle = '#ffffff'; ctx.fillText('You', bird.x, y);
     }
-    if (P.fx.anvil > P.t) {
-        ctx.save(); ctx.translate(bird.x, by - 44 + Math.sin(tNow * 14) * 2);
-        ctx.fillStyle = 'rgba(20,24,40,.85)'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fill();
-        itemGlyph(ctx, 'anvil', 8.5);
+    // a small badge above the bird for each effect on it
+    const on = ['anvil', 'slow', 'boost'].filter(k => P.fx[k] > P.t);
+    on.forEach((k, i) => {
+        ctx.save(); ctx.translate(bird.x + (i - (on.length - 1) / 2) * 34, by - 44 + Math.sin(tNow * 14 + i) * 2);
+        ctx.fillStyle = k === 'anvil' ? 'rgba(20,24,40,.85)' : ITEMS[k].color; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fill();
+        itemGlyph(ctx, k, 8.5);
         ctx.restore();
-    }
+    });
 }
 /* Screen effects from sabotage: drawn over the world, under the HUD */
 function drawPartyOverlays() {
@@ -5040,12 +5719,30 @@ function drawHud() {
     if (state !== STATE.PLAYING && state !== STATE.READY && !inParty) return;
     const cx = WORLD_W / 2, cy = 112;
     const s = 1 + 0.35 * scorePop * scorePop;
-    const spr = scoreSprite(inParty ? party.passed : score);
+    const watched = inParty && party.phase === 'out' && party.watch ? pById(party.watch) : null;
+    const spr = scoreSprite(watched ? (watched.rp || 0) : inParty ? party.passed : score);
     ctx.save();
     ctx.translate(cx, cy); ctx.scale(s, s);
     ctx.drawImage(spr.c, -spr.w / 2, -spr.h / 2, spr.w, spr.h);
     ctx.restore();
-    if (inParty) return;
+    if (inParty) {
+        const lbsP = party.lbs ? pById(party.lbs) : null;
+        let y = cy + 70;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        if (lbsP && lbsP.alive) {
+            const k = 1 + 0.06 * Math.sin(tNow * 9);
+            ctx.save(); ctx.translate(cx, y); ctx.scale(k, k);
+            ctx.font = dfont(30); ctx.lineWidth = 7; ctx.strokeStyle = '#1d0b26'; ctx.strokeText('LAST BIRD STANDING!', 0, 0);
+            ctx.fillStyle = `hsl(${45 + 10 * Math.sin(tNow * 6)},100%,${60 + 8 * Math.sin(tNow * 9)}%)`; ctx.fillText('LAST BIRD STANDING!', 0, 0);
+            ctx.restore();
+            y += 38;
+        }
+        if (watched) {
+            ctx.font = dfont(20); ctx.lineWidth = 5; ctx.strokeStyle = '#1d0b26'; ctx.strokeText(`Watching ${watched.name}`, cx, y);
+            ctx.fillStyle = P_COLORS[watched.slot]; ctx.fillText(`Watching ${watched.name}`, cx, y);
+        }
+        return;
+    }
 
     // coins picked up this run, top left (the settings button is hidden mid-run)
     drawCoin(ctx, 34, 36, 13, tNow * 3, false);
@@ -5113,7 +5810,7 @@ function render(alpha, dt) {
     const moving = state === STATE.PLAYING || (state === STATE.MENU && !bird.dead) || partyFlying();
     for (const p of pipes) drawPipe(p, moving ? lerp(p.prevX, p.x, alpha) : p.x);
     if (coins.length) drawCoins(moving ? alpha : 1);
-    if (state === STATE.PLAYING || state === STATE.GAMEOVER) drawExtrasWorld(moving ? alpha : 1);
+    if (state === STATE.PLAYING || state === STATE.GAMEOVER || inParty) drawExtrasWorld(moving ? alpha : 1);
     if (inParty && party.cfg) drawPartyBoxes(moving ? alpha : 1);
 
     for (const g of rings) {
@@ -5175,6 +5872,7 @@ function render(alpha, dt) {
     drawLava(th);
     if (inParty) drawPartyOverlays();
     else if (state === STATE.PLAYING) drawExtrasOver();
+    if (inParty && party.phase === 'live') drawExtrasOver();
 
     // the HUD sits outside the camera so it never shakes
     ctx.setTransform(pxScale, 0, 0, pxScale, 0, 0);
@@ -5546,6 +6244,7 @@ $('pl-gift').addEventListener('click', e => { e.stopPropagation(); claimGift(); 
 $('shop-close').addEventListener('click', closeShop);
 $('shop').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === $('shop')) closeShop(); });
 $('sd-action').addEventListener('click', shopAction);
+$('shop-preview').addEventListener('click', skipHatch);
 document.querySelectorAll('#shop-tabs button').forEach(b => b.addEventListener('click', () => { if (shopTab === b.dataset.tab) return; shopTab = b.dataset.tab; sfx.select(); renderShop(); }));
 $('party-btn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openParty(); });
 $('party').addEventListener('pointerdown', e => e.stopPropagation());
@@ -5704,6 +6403,7 @@ function formatTime(ts) {
     return `${days[d.getDay()]} ${h}:${m} ${ap}`;
 }
 function renderMenu() {
+    syncShopBadge();
     const cur = settings.difficulty;
     document.querySelectorAll('#mode-row .mode').forEach(b => {
         b.classList.toggle('on', b.dataset.d === cur);
@@ -5886,9 +6586,21 @@ function buildSettings() {
                 <p>Desktop edition. No pausing and no breaks: once you're flying, you're flying.</p>
                 <h4>What's new in ${VERSION}</h4>
                 <ul>
+                    <li>Flappy Party points: every pipe you pass is a point, added up over the whole match</li>
+                    <li>Last bird standing: when everyone else has crashed, the last bird keeps flying at top speed until it crashes too, and every pipe still counts</li>
+                    <li>Party boxes: each box can only be taken once, by whoever reaches it first. New boxes: Boost speeds you up, Slowdown slows everyone else down</li>
+                    <li>Party modes: the host can pick any mode, from Chill to Insane. Insane brings its disasters to Party too</li>
+                    <li>Live standings during a Party round, and markers at the edge of the screen for birds ahead of you or behind you</li>
+                    <li>Mythic skins and trails: Aurora, Crystal, Koi, Storm, Comet and Sakura. They are never sold: the only way to get them is to hatch them from an egg</li>
+                    <li>Three eggs: the Mystery Egg, the Golden Egg (never anything Common) and the Cosmic Egg (Epic or better, best Mythic odds). A Mythic is guaranteed at least once every 10 eggs, and the light inside the egg climbs through the rarities as it shakes</li>
+                    <li>A better Shop: surprise deals of 25 to 50% off on a few days each week, items grouped by rarity, All / Not owned / Owned filters, collection counts, a progress bar towards what you can't afford yet, and a second tap to confirm anything over 1,000 coins</li>
+                    <li>Fixed: the Abducted skin could not be earned, and earned skins are now checked again every time the game starts and every time you open the Shop</li>
+                </ul>
+                <h4>New in V6.0</h4>
+                <ul>
                     <li>Insane mode: everything Extreme throws at you, plus disasters. Every level brings one disaster, right in the middle of it: a meteor shower, wind storm, blackout, earthquake or lava surge, announced a moment before it hits</li>
                     <li>Secrets: hidden skins, four hidden levels and a few things nobody will tell you about. The Progress screen keeps count and drops hints</li>
-                    <li>Flappy Party: up to 8 players, each on their own computer, race the same pipes at the same time. Host a party, share the 4-letter code, and the last bird flying wins the round. Sabotage boxes let you ink, shake, flip and weigh down everyone else. The final round counts double, ties go to a tiebreaker, the leader wears a crown, friends can join mid-match, and quick reactions (keys 1 to 4) let you talk back</li>
+                    <li>Flappy Party: up to 8 players, each on their own computer, race the same pipes at the same time. Host a party, share the 4-letter code and fly. Boxes between the pipes help you or hit everyone else</li>
                     <li>Coins: collect them between the pipes, and earn more from medals, missions, streaks, level-ups, achievements and a daily gift</li>
                     <li>The Shop: 24 skins and 8 trails, from Common to Legendary, plus mystery eggs that hatch something you don't own yet</li>
                     <li>Perfect gaps: fly through the middle of a gap to start a chain. Chains pay coins</li>
