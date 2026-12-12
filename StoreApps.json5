@@ -71,9 +71,9 @@
   },
   {
     id:'com.benjaminoriginals.benexport', name:'BenExport', developer:'Benjamin Originals', verified:true, category:'Utilities',
-    tagline:'Easily export your data.',
-    description:'BenExport is a simple app that allows you to easily export your data from various sources. It supports multiple formats and provides a seamless export experience.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczPoU981c8ej_WMcLCmSy_tMgZOcNPzT7b4Qc2Fr3T5EUw9bKY3s_KMjuEz19yoy3JXZcGYztDeggc6I97KXRIlIXlZ1BziSGbUWp8_qGGN6oLqGEXhEXJ4LhY04Jgi3s4PLL8eTPrUVF0qzkNxtuY16=w602-h546-c', color:'#82ff3d', price:'Free', age:'All', version:'1.2', featured:false,
+    tagline:'Easily export what you love.',
+    description:'BenExport is a simple app that allows you to easily export your data from BenOS to your main harddrive or other important locations. It supports multiple formats and provides a seamless export experience. You can export your files as individual files or one ZIP file.',
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPoU981c8ej_WMcLCmSy_tMgZOcNPzT7b4Qc2Fr3T5EUw9bKY3s_KMjuEz19yoy3JXZcGYztDeggc6I97KXRIlIXlZ1BziSGbUWp8_qGGN6oLqGEXhEXJ4LhY04Jgi3s4PLL8eTPrUVF0qzkNxtuY16=w602-h546-c', color:'#82ff3d', price:'Free', age:'All', version:'2.0', featured:false,
     permissions:['files'],   // reads a copy of your files (asked once, verified apps only; see launchHTMLApp)
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenExport.html', branch:'main'}
   },
