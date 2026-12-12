@@ -2,111 +2,779 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BenExport</title>
 <style>
 :root{
-  --bg:#f5f6f8; --panel:#ffffff; --panel2:#f0f1f4; --line:rgba(0,0,0,.09); --text:#1c1c1e; --dim:#6e6e76;
-  --accent:#0a84ff; --accent2:#5e6bff; --accent-fg:#fff; --hover:rgba(0,0,0,.045); --ok:#24b25b; --warn:#e8892b; --err:#e5383b;
-  --shadow:0 6px 20px rgba(0,0,0,.12);
+  --bg:var(--benos-bg,#f5f5f7);
+  --panel:var(--benos-card,#ffffff);
+  --panel2:#ebedf2;
+  --line:var(--benos-line,rgba(0,0,0,.1));
+  --text:var(--benos-fg,#1d1d1f);
+  --dim:var(--benos-fg2,#6e6e73);
+  --accent:var(--benos-accent,#2f7cf6);
+  --accent2:#5e6bff;
+  --on-accent:var(--benos-on-accent,#ffffff);
+  --ok:var(--benos-good,#1fa855);
+  --warn:#e68619;
+  --err:var(--benos-bad,#e5484d);
+  --hover:rgba(0,0,0,.045);
+  --sel:rgba(47,124,246,.1);
+  --radius:var(--benos-radius,12px);
+  --font:var(--benos-font,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif);
+  --shadow:0 10px 28px rgba(0,0,0,.12);
 }
 :root[data-benos-theme="dark"]{
-  --bg:#17181c; --panel:#1f2025; --panel2:#272830; --line:rgba(255,255,255,.1); --text:#f2f2f5; --dim:#9a9aa5;
-  --hover:rgba(255,255,255,.06); --shadow:0 6px 20px rgba(0,0,0,.5);
+  --bg:var(--benos-bg,#16171b);
+  --panel:var(--benos-card,#222329);
+  --panel2:#2b2d36;
+  --line:var(--benos-line,rgba(255,255,255,.12));
+  --text:var(--benos-fg,#f2f2f5);
+  --dim:var(--benos-fg2,#9b9ba5);
+  --accent:var(--benos-accent,#4b8dff);
+  --ok:var(--benos-good,#34c46a);
+  --warn:#f5a524;
+  --err:var(--benos-bad,#ff6369);
+  --hover:rgba(255,255,255,.06);
+  --sel:rgba(75,141,255,.16);
+  --shadow:0 12px 32px rgba(0,0,0,.5);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-benos-theme="light"]):not([data-benos-theme="dark"]){
-    --bg:#17181c; --panel:#1f2025; --panel2:#272830; --line:rgba(255,255,255,.1); --text:#f2f2f5; --dim:#9a9aa5;
-    --hover:rgba(255,255,255,.06); --shadow:0 6px 20px rgba(0,0,0,.5);
+    --bg:#16171b;
+    --panel:#222329;
+    --panel2:#2b2d36;
+    --line:rgba(255,255,255,.12);
+    --text:#f2f2f5;
+    --dim:#9b9ba5;
+    --accent:#4b8dff;
+    --ok:#34c46a;
+    --warn:#f5a524;
+    --err:#ff6369;
+    --hover:rgba(255,255,255,.06);
+    --sel:rgba(75,141,255,.16);
+    --shadow:0 12px 32px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box}
+.hidden{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:13.5px/1.42 var(--font);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 
-/* header */
-header{display:flex;align-items:center;gap:12px;padding:14px 18px 10px}
-.logo{width:40px;height:40px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(150deg,var(--accent),var(--accent2));box-shadow:0 4px 12px rgba(10,132,255,.35)}
-.logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
-header p{margin:0;color:var(--dim);font-size:12.5px}
-.spacer{flex:1}
-.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--dim)}
-.ghost:hover{background:var(--hover);color:var(--text)}
+.banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:6px 16px;
+  background:rgba(230,134,25,.14);
+  border-bottom:1px solid rgba(230,134,25,.28);
+  font-size:12px;
+  flex-shrink:0;
+}
+.banner b{color:var(--warn)}
+.banner button{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:3px 9px;
+  font-size:11.5px;
+  font-weight:600;
+}
+.banner button:hover{background:var(--hover)}
 
-/* toolbar */
-.toolbar{display:flex;gap:8px;align-items:center;padding:0 18px 10px;flex-wrap:wrap}
-.search{flex:1 1 180px;min-width:140px;position:relative}
-.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--dim);fill:none;stroke-width:2;stroke-linecap:round}
-.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px 8px 32px;outline:none}
-.search input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
-select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px}
+header{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px 16px 8px;
+  flex-shrink:0;
+}
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(150deg,var(--accent),var(--accent2));
+  box-shadow:0 4px 12px rgba(47,124,246,.32);
+}
+.logo svg{
+  width:21px;
+  height:21px;
+  stroke:#fff;
+  fill:none;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.head-text{min-width:0;flex:1}
+header h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.seg{
+  display:inline-flex;
+  background:var(--panel2);
+  border-radius:9px;
+  padding:2.5px;
+  gap:2px;
+  flex-shrink:0;
+}
+.seg button{
+  background:none;
+  border:0;
+  border-radius:7px;
+  padding:4.5px 10px;
+  font-size:12px;
+  color:var(--dim);
+  transition:background .12s,color .12s;
+}
+.seg button:hover{color:var(--text)}
+.seg button.on{
+  background:var(--panel);
+  color:var(--text);
+  box-shadow:0 1px 3px rgba(0,0,0,.16);
+  font-weight:600;
+}
+.ghost{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:5.5px 10px;
+  font-size:12px;
+  color:var(--dim);
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex-shrink:0;
+}
+.ghost:hover{background:var(--hover);color:var(--text)}
+.ghost svg{width:13.5px;height:13.5px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ghost.spin svg{animation:spin .45s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toolbar{
+  display:flex;
+  gap:7px;
+  align-items:center;
+  padding:0 16px 7px;
+  flex-wrap:wrap;
+  flex-shrink:0;
+}
+.search{
+  flex:1 1 175px;
+  min-width:135px;
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.search svg{
+  position:absolute;
+  left:9.5px;
+  width:14.5px;
+  height:14.5px;
+  stroke:var(--dim);
+  fill:none;
+  stroke-width:2;
+  stroke-linecap:round;
+  pointer-events:none;
+}
+.search input{
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:6.5px 26px 6.5px 30px;
+  outline:none;
+  font-size:13px;
+}
+.search input:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(47,124,246,.18);
+}
+.q-clear{
+  position:absolute;
+  right:5px;
+  width:20px;
+  height:20px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:var(--dim);
+  display:grid;
+  place-items:center;
+  padding:0;
+  font-size:14px;
+}
+.q-clear:hover{background:var(--hover);color:var(--text)}
+select{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:6.5px 9px;
+  outline:none;
+  font-size:12.5px;
+  max-width:180px;
+}
+.chip{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:6.5px 10px;
+  font-size:12.5px;
+  white-space:nowrap;
+}
 .chip:hover{background:var(--hover)}
 
-/* tree */
-main{flex:1;min-height:0;margin:0 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
-.row{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 8px;border-bottom:1px solid transparent;user-select:none}
+.places{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  padding:0 16px 8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  flex-shrink:0;
+}
+.places::-webkit-scrollbar{display:none}
+.pill{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--dim);
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.pill:hover{background:var(--hover);color:var(--text)}
+.pill.on{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--on-accent);
+  font-weight:600;
+}
+.pill em{
+  font-style:normal;
+  font-size:10.5px;
+  opacity:.8;
+  font-variant-numeric:tabular-nums;
+}
+
+.workspace{
+  flex:1;
+  min-height:0;
+  margin:0 16px;
+  display:flex;
+  gap:10px;
+}
+.list-card{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.list-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 10px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--dim);
+  user-select:none;
+}
+.lh-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.link-btn{
+  background:none;
+  border:0;
+  padding:1px 5px;
+  border-radius:5px;
+  font-size:11px;
+  font-weight:600;
+  color:var(--accent);
+}
+.link-btn:hover{background:var(--hover)}
+.lh-meta{width:130px;text-align:right}
+.lh-act{width:54px;text-align:right}
+
+main{flex:1;min-height:0;overflow:auto}
+.row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5.5px 10px 5.5px 8px;
+  user-select:none;
+}
 .row:hover{background:var(--hover)}
-.row .caret{width:18px;height:18px;flex:0 0 auto;display:grid;place-items:center;border-radius:5px;color:var(--dim);background:none;border:0;padding:0}
-.row .caret:hover{background:var(--hover)}
-.row .caret svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.row.is-sel{background:var(--sel)}
+.row.is-pv{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+.row .caret{
+  width:18px;
+  height:18px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  border-radius:5px;
+  color:var(--dim);
+  background:none;
+  border:0;
+  padding:0;
+}
+.row .caret:hover{background:var(--hover);color:var(--text)}
+.row .caret svg{
+  width:11px;
+  height:11px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:2.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .12s;
+}
 .row.open>.caret svg{transform:rotate(90deg)}
 .row .nocaret{width:18px;flex:0 0 auto}
-.row input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
-.row .ic{width:22px;height:22px;flex:0 0 auto}
-.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.row .meta{color:var(--dim);font-size:12px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.row input[type=checkbox]{
+  width:15.5px;
+  height:15.5px;
+  margin:0;
+  accent-color:var(--accent);
+  flex:0 0 auto;
+  cursor:pointer;
+}
+.row .ic{width:21px;height:21px;flex:0 0 auto}
+.row .nm-wrap{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  cursor:pointer;
+}
+.row .nm{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.row .subpath{
+  font-size:11px;
+  color:var(--dim);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
 .row.dir .nm{font-weight:600}
-.row.nodata .nm{opacity:.55}
-.empty{padding:40px 20px;text-align:center;color:var(--dim)}
-.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.row.nodata .nm{opacity:.5}
+.row .meta{
+  color:var(--dim);
+  font-size:11.5px;
+  flex:0 0 auto;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  text-align:right;
+}
+.row .acts{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:3px;
+  width:54px;
+  flex:0 0 54px;
+  opacity:.4;
+  transition:opacity .12s;
+}
+.row:hover .acts,.row:focus-within .acts,.row.is-pv .acts{opacity:1}
+.act-btn{
+  width:24px;
+  height:24px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--dim);
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.act-btn:hover:not(:disabled){background:var(--panel2);color:var(--text)}
+.act-btn:disabled{opacity:.25;cursor:default}
+.act-btn svg{
+  width:14px;
+  height:14px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.empty{padding:44px 20px;text-align:center;color:var(--dim)}
+.empty b{display:block;color:var(--text);font-size:14.5px;margin-bottom:4px}
 
-/* footer */
-footer{padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sum{flex:1 1 160px;min-width:140px}
-.sum b{font-size:14px}
-.sum small{display:block;color:var(--dim);font-size:12px}
-.seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:3px;gap:2px}
-.seg button{background:none;border:0;border-radius:7px;padding:5px 11px;font-size:12.5px;color:var(--dim)}
-.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
-.go{background:linear-gradient(150deg,var(--accent),var(--accent2));color:var(--accent-fg);border:0;border-radius:10px;padding:9px 18px;font-weight:700;box-shadow:0 4px 12px rgba(10,132,255,.3);display:inline-flex;gap:7px;align-items:center}
+.preview{
+  width:270px;
+  flex:0 0 270px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.pv-head{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  padding:10px 11px 8px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);
+}
+.pv-titles{flex:1;min-width:0}
+.pv-titles b{
+  display:block;
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.pv-titles small{
+  display:block;
+  font-size:11px;
+  color:var(--dim);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  margin-top:1px;
+}
+.pv-close{
+  width:22px;
+  height:22px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--dim);
+  display:grid;
+  place-items:center;
+  padding:0;
+  font-size:16px;
+}
+.pv-close:hover{background:var(--hover);color:var(--text)}
+.pv-body{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.pv-stage{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--panel2);
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  min-height:120px;
+  padding:8px;
+}
+.pv-stage.checker{
+  background-image:
+    linear-gradient(45deg,rgba(128,128,128,.14) 25%,transparent 25%),
+    linear-gradient(-45deg,rgba(128,128,128,.14) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,rgba(128,128,128,.14) 75%),
+    linear-gradient(-45deg,transparent 75%,rgba(128,128,128,.14) 75%);
+  background-size:14px 14px;
+  background-position:0 0,0 7px,7px -7px,-7px 0;
+}
+.pv-stage img{max-width:100%;max-height:175px;object-fit:contain;border-radius:4px;display:block}
+.pv-stage audio{width:100%}
+.pv-stage video{max-width:100%;max-height:175px;border-radius:4px}
+.pv-code{
+  margin:0;
+  padding:8px 9px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow:auto;
+  flex:1;
+  min-height:110px;
+  user-select:text;
+}
+.pv-meta{
+  font-size:11.5px;
+  color:var(--dim);
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 8px;
+}
+.pv-conv{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  font-size:11px;
+  color:var(--dim);
+}
+.pv-conv button{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:3px 7px;
+  font-size:11px;
+  font-weight:600;
+}
+.pv-conv button:hover{background:var(--hover);color:var(--text)}
+.pv-foot{
+  padding:8px 10px;
+  border-top:1px solid var(--line);
+  display:flex;
+  gap:6px;
+}
+.pv-foot button{
+  flex:1;
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:var(--panel2);
+}
+.pv-foot button:hover{background:var(--hover)}
+.pv-foot button.pri{
+  background:linear-gradient(150deg,var(--accent),var(--accent2));
+  color:var(--on-accent);
+  border:0;
+}
+
+footer{
+  padding:10px 16px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  flex-shrink:0;
+  position:relative;
+}
+.bar{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+}
+.sum{flex:1 1 155px;min-width:125px}
+.sum b{font-size:13.5px}
+.sum small{display:block;color:var(--dim);font-size:11.5px}
+.opt-wrap{position:relative}
+.icon-btn{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--dim);
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop{
+  position:absolute;
+  right:0;
+  bottom:40px;
+  width:255px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  padding:10px;
+  z-index:8;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.pop-chk{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-size:12px;
+  cursor:pointer;
+}
+.pop-chk input{margin-top:2px;accent-color:var(--accent)}
+.pop-chk small{display:block;color:var(--dim);font-size:11px}
+.pop-sep{height:1px;background:var(--line)}
+.pop-act{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:6px 9px;
+  font-size:12px;
+  font-weight:600;
+  text-align:left;
+}
+.pop-act:hover{background:var(--hover)}
+.cancel-btn{
+  background:var(--panel);
+  border:1px solid var(--line);
+  color:var(--err);
+  border-radius:9px;
+  padding:8px 12px;
+  font-size:12.5px;
+  font-weight:600;
+}
+.cancel-btn:hover{background:var(--hover)}
+.go{
+  background:linear-gradient(150deg,var(--accent),var(--accent2));
+  color:var(--on-accent);
+  border:0;
+  border-radius:10px;
+  padding:8.5px 16px;
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(47,124,246,.28);
+  display:inline-flex;
+  gap:7px;
+  align-items:center;
+  white-space:nowrap;
+}
 .go:disabled{opacity:.4;box-shadow:none;cursor:default}
-.go svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.prog{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;display:none}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .12s}
-.status{font-size:12.5px;color:var(--dim);min-height:18px}
-.status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.warn{color:var(--warn)}
+.go svg{
+  width:15.5px;
+  height:15.5px;
+  stroke:#fff;
+  fill:none;
+  stroke-width:2.3;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.prog{
+  height:5px;
+  border-radius:4px;
+  background:var(--panel2);
+  overflow:hidden;
+  display:none;
+}
+.prog i{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .12s;
+}
+.status{font-size:12px;color:var(--dim);min-height:16px}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err)}
+.status.warn{color:var(--warn)}
 
-/* blocking message */
-.block{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;padding:30px;z-index:5}
+.block{
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:24px;
+  z-index:20;
+}
 .block.show{display:grid}
-.block div{max-width:380px}
-.block h2{margin:0 0 6px;font-size:18px}
-.block p{margin:0;color:var(--dim)}
+.block-card{
+  max-width:440px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:22px 22px 18px;
+  box-shadow:var(--shadow);
+}
+.block-card h2{margin:0 0 8px;font-size:17px}
+.block-card p{margin:0 0 12px;color:var(--dim);font-size:12.5px;line-height:1.5;text-align:left}
+.hint-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:11.5px;
+  color:var(--dim);
+  text-align:left;
+  line-height:1.48;
+  margin-bottom:14px;
+}
+.hint-box b{color:var(--text)}
+.block-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.block-acts button{
+  border-radius:9px;
+  padding:7.5px 14px;
+  font-size:12.5px;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:var(--panel2);
+}
+.block-acts button:hover{background:var(--hover)}
+.block-acts button.pri{
+  background:linear-gradient(150deg,var(--accent),var(--accent2));
+  color:var(--on-accent);
+  border:0;
+}
+
+@media (max-width:620px){
+  .workspace{flex-direction:column}
+  .preview{width:100%;flex:0 0 225px}
+  .lh-meta{display:none}
+  .row .acts{opacity:1}
+}
 </style>
 </head>
 <body>
 
+<div class="banner hidden" id="demoBanner">
+  <span id="demoText"><b>Preview Workspace:</b> Showing sample files because live BenOS file storage isn’t attached here.</span>
+  <button type="button" id="reconnectBtn">Connect BenOS</button>
+</div>
+
 <header>
-  <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 14.5v2.5a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/></svg></div>
-  <div>
-    <h1>BenExport</h1>
-    <p>Send files from BenOS to your computer</p>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 14.5v2.5a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/></svg>
   </div>
-  <div class="spacer"></div>
-  <button class="ghost" id="refresh" title="Re-read the files in BenOS">Refresh</button>
+  <div class="head-text">
+    <h1>BenExport</h1>
+    <p id="totalBadge">Send files from BenOS to your computer</p>
+  </div>
+  <div class="seg" id="viewSeg" title="Switch between folder tree and flat list">
+    <button type="button" data-v="tree" class="on">Tree</button>
+    <button type="button" data-v="flat">Flat</button>
+  </div>
+  <button type="button" class="ghost" id="refresh" title="Re-read the files in BenOS">
+    <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3"/><path d="M20 4v7h-7"/></svg>
+    Refresh
+  </button>
 </header>
 
 <div class="toolbar">
   <label class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M19.5 19.5l-3.9-3.9"/></svg>
-    <input id="q" type="search" placeholder="Search files" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Search files or paths…" autocomplete="off" spellcheck="false">
+    <button type="button" class="q-clear hidden" id="qClear" title="Clear search" aria-label="Clear search">×</button>
   </label>
-  <select id="kind" title="Filter by type">
+  <select id="kind" title="Filter by file type">
     <option value="all">All types</option>
     <option value="txt">Documents &amp; text</option>
     <option value="image">Pictures</option>
@@ -116,379 +784,1543 @@ footer{padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
     <option value="app">Apps (.html)</option>
     <option value="other">Other</option>
   </select>
-  <button class="chip" id="selAll">Select all</button>
-  <button class="chip" id="selNone">Clear</button>
+  <select id="sort" title="Sort files">
+    <option value="name">Sort: Name (A–Z)</option>
+    <option value="date-desc">Sort: Newest first</option>
+    <option value="date-asc">Sort: Oldest first</option>
+    <option value="size-desc">Sort: Largest first</option>
+    <option value="size-asc">Sort: Smallest first</option>
+    <option value="kind">Sort: Type</option>
+  </select>
+  <button type="button" class="chip" id="selAll">Select all</button>
+  <button type="button" class="chip" id="selNone">Clear</button>
 </div>
 
-<main id="tree"></main>
+<div class="places" id="places" aria-label="Locations"></div>
+
+<div class="workspace">
+  <div class="list-card">
+    <div class="list-head">
+      <div class="lh-name">
+        <span id="listTitle">All Locations</span>
+        <button type="button" class="link-btn" id="expAll">Expand all</button>
+      </div>
+      <div class="lh-meta">Modified · Size</div>
+      <div class="lh-act">Quick</div>
+    </div>
+    <main id="tree" tabindex="0"></main>
+  </div>
+
+  <aside class="preview hidden" id="preview" aria-label="File preview">
+    <div class="pv-head">
+      <div class="pv-titles">
+        <b id="pvTitle">Preview</b>
+        <small id="pvPath"></small>
+      </div>
+      <button type="button" class="pv-close" id="pvClose" title="Close preview" aria-label="Close preview">×</button>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+    <div class="pv-foot">
+      <button type="button" id="pvCopy" class="hidden">Copy text</button>
+      <button type="button" id="pvDl" class="pri">Download</button>
+    </div>
+  </aside>
+</div>
 
 <footer>
   <div class="bar">
-    <div class="sum"><b id="sumMain">Nothing selected</b><small id="sumSub">Tick files or folders to export them</small></div>
-    <div class="seg" id="mode" title="How the files are delivered">
-      <button data-m="zip" class="on">One ZIP</button>
-      <button data-m="files">Separate files</button>
+    <div class="sum">
+      <b id="sumMain">Nothing selected</b>
+      <small id="sumSub">Tick files or folders to download them individually</small>
     </div>
-    <button class="go" id="go" disabled>
+    <div class="seg" id="mode" title="How exported files are delivered">
+      <button type="button" data-m="files" class="on">Separate files</button>
+      <button type="button" data-m="zip">One ZIP</button>
+    </div>
+    <div class="opt-wrap">
+      <button type="button" class="icon-btn" id="optBtn" title="Export options" aria-label="Export options">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="pop hidden" id="optPop">
+        <label class="pop-chk">
+          <input type="checkbox" id="optExt" checked>
+          <span><b>Add missing extensions</b><small>Appends .html, .txt, or .png when a name has none</small></span>
+        </label>
+        <label class="pop-chk">
+          <input type="checkbox" id="optPrefix">
+          <span><b>Prefix folder on separate files</b><small>Saves as “Documents - Notes.txt”</small></span>
+        </label>
+        <div class="pop-sep"></div>
+        <button type="button" class="pop-act" id="csvBtn">Export file inventory (.csv)</button>
+      </div>
+    </div>
+    <button type="button" class="cancel-btn hidden" id="cancelBtn">Cancel</button>
+    <button type="button" class="go" id="go" disabled>
       <svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 17v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V17"/></svg>
-      Export
+      <span id="goLbl">Export files</span>
     </button>
   </div>
   <div class="prog" id="prog"><i></i></div>
   <div class="status" id="status"></div>
 </footer>
 
-<div class="block" id="block"><div><h2 id="blockT"></h2><p id="blockP"></p></div></div>
+<div class="block" id="block">
+  <div class="block-card">
+    <h2 id="blockT">Can’t reach BenOS files</h2>
+    <p id="blockP">BenExport needs file-read permission from BenOS Genesis to list your account’s files.</p>
+    <div class="hint-box">
+      <b>How to connect in BenOS Genesis:</b><br>
+      1. Click <b>Allow</b> when BenOS asks if BenExport can read your files.<br>
+      2. If you edited BenExport in <b>BenStudio</b>, open the App Store copy at <b>Applications/BenExport.html</b>, paste your code, and click <b>Save</b> (not <i>Save as App</i>) so its verified App Store permission stays attached.
+    </div>
+    <div class="block-acts">
+      <button type="button" class="pri" id="retryBtn">Try Again</button>
+      <button type="button" id="demoBtn">Open Sample Workspace</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
 'use strict';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Detect runtime context inside BenOS Genesis (launchHTMLApp vs BenStudio live preview vs standalone) */
+const inBenStudioPreview = (() => {
+  try{ return /benstudio/.test(String(console.log)); }catch(e){ return false; }
+})();
+const inGenesisAppWindow = (() => {
+  try{ return String(HTMLAnchorElement.prototype.click).indexOf('hasAttribute("download")') >= 0; }catch(e){ return false; }
+})();
+
+/* Follow BenOS App Kit theme SDK + benos-theme event */
+function applyTheme(theme){
+  if(theme === 'dark' || theme === 'light'){
+    document.documentElement.setAttribute('data-benos-theme', theme);
+  }
+}
+if(window.BenOS && typeof window.BenOS.onTheme === 'function'){
+  window.BenOS.onTheme(applyTheme);
+}
+window.addEventListener('benos-theme', e => {
+  if(e && e.detail) applyTheme(e.detail);
+});
+
+function notifyOS(title, body){
+  try{
+    if(window.BenOS && typeof window.BenOS.notify === 'function'){
+      window.BenOS.notify(title, body);
+    }
+  }catch(e){}
+}
+
+/* ---------- Persisted UI preferences (mode ALWAYS defaults to 'files') ---------- */
+const PREF_KEY = 'benexport_prefs_v2';
+function loadPrefs(){
+  try{
+    const raw = localStorage.getItem(PREF_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function savePrefs(){
+  try{
+    localStorage.setItem(PREF_KEY, JSON.stringify({
+      view: state.view,
+      sort: state.sort,
+      autoExt: state.autoExt,
+      prefixDir: state.prefixDir
+    }));
+  }catch(e){}
+}
+
+const savedPrefs = loadPrefs();
+const state = {
+  q: '',
+  kind: 'all',
+  place: 'all',
+  sort: savedPrefs.sort || 'name',
+  view: savedPrefs.view === 'flat' ? 'flat' : 'tree',
+  open: new Set(),
+  sel: new Set(),
+  mode: 'files',      // Strictly defaults to Separate files on every launch
+  autoExt: savedPrefs.autoExt !== false,
+  prefixDir: !!savedPrefs.prefixDir,
+  busy: false,
+  cancel: false,
+  pvId: null,
+  lastClickId: null,
+  demo: false
+};
+
+/* Sync initial UI controls with loaded prefs */
+$('#sort').value = state.sort;
+$('#optExt').checked = state.autoExt;
+$('#optPrefix').checked = state.prefixDir;
+[...$('#viewSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
 
 /* ---------- BenOS file system access ----------
-   Apps run in a same-origin iframe, so the app can reach BenOS's own FS object.
-   If that is ever unavailable we fall back to reading BenOS's saved storage directly (read-only). */
-let nodes=[], byParent=new Map(), byId=new Map();
+   In BenOS Genesis, launchHTMLApp exposes { nodes: Map } via parent.eval('FS').
+   NOTE: parent.eval in BenOS Genesis ONLY accepts the exact string 'FS'. */
+let nodes = [], byParent = new Map(), byId = new Map(), sizeCache = new Map(), pathCache = new Map();
+let visibleFileOrder = [], memo = new Map(), pvObjectUrl = null, pvCopyText = '';
 
 function getHostFS(){
-  try{ const f=parent.eval('FS'); if(f && f.nodes && typeof f.nodes.values==='function') return f; }catch(e){}
+  try{
+    const f = parent.eval('FS');
+    if(f && f.nodes && typeof f.nodes.values === 'function') return f;
+  }catch(e){}
   return null;
 }
+
 function readIDB(){
-  return new Promise(res=>{
+  return new Promise(res => {
     try{
-      if(!indexedDB || !indexedDB.databases) return res(null);
-      indexedDB.databases().then(list=>{
-        if(!list.some(d=>d.name==='BenOS_HTML')) return res(null);
-        const rq=indexedDB.open('BenOS_HTML');
-        rq.onupgradeneeded=e=>{ try{ e.target.transaction.abort(); }catch(_){} };   // never create/alter the database
-        rq.onerror=()=>res(null);
-        rq.onsuccess=()=>{
+      if(window.origin === 'null' || typeof indexedDB === 'undefined' || !indexedDB || !indexedDB.databases){
+        return res(null);
+      }
+      indexedDB.databases().then(list => {
+        if(!Array.isArray(list) || !list.some(d => d && d.name === 'BenOS_HTML')) return res(null);
+        let rq;
+        try{ rq = indexedDB.open('BenOS_HTML'); }catch(e){ return res(null); }
+        rq.onupgradeneeded = e => { try{ e.target.transaction.abort(); }catch(_){} };
+        rq.onerror = () => res(null);
+        rq.onsuccess = () => {
           try{
-            const db=rq.result; const g=db.transaction('fs','readonly').objectStore('fs').getAll();
-            g.onsuccess=()=>{ db.close(); res(g.result||[]); };
-            g.onerror=()=>{ db.close(); res(null); };
+            const db = rq.result;
+            if(!db.objectStoreNames.contains('fs')){ db.close(); return res(null); }
+            const g = db.transaction('fs', 'readonly').objectStore('fs').getAll();
+            g.onsuccess = () => { db.close(); res(g.result || []); };
+            g.onerror = () => { db.close(); res(null); };
           }catch(e){ res(null); }
         };
-      }).catch(()=>res(null));
+      }).catch(() => res(null));
     }catch(e){ res(null); }
   });
 }
+
 function readLocal(){
-  try{ const a=JSON.parse(localStorage.getItem('benos_fs')||'null'); return Array.isArray(a)?a:null; }catch(e){ return null; }
+  try{
+    const a = JSON.parse(localStorage.getItem('benos_fs') || 'null');
+    return Array.isArray(a) ? a : null;
+  }catch(e){ return null; }
 }
+
+function buildSampleNodes(){
+  const t = Date.now();
+  const svgArt = 'data:image/svg+xml;base64,' + btoa(
+    '<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="480" height="300" viewBox="0 0 480 300">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2f7cf6"/><stop offset="100%" stop-color="#5e6bff"/></linearGradient></defs>' +
+    '<rect width="480" height="300" rx="24" fill="url(#g)"/>' +
+    '<circle cx="370" cy="82" r="34" fill="#ffd166"/>' +
+    '<path d="M0 230 L125 142 L225 212 L335 152 L480 238 L480 300 L0 300 Z" fill="rgba(255,255,255,0.24)"/>' +
+    '</svg>'
+  );
+  return [
+    {id:'root',parentId:null,name:'Internal Disk',type:'folder',kind:'folder',modified:t},
+    {id:'desktop',parentId:'root',name:'Desktop',type:'folder',kind:'folder',modified:t-1200000},
+    {id:'documents',parentId:'root',name:'Documents',type:'folder',kind:'folder',modified:t-3600000},
+    {id:'downloads',parentId:'root',name:'Downloads',type:'folder',kind:'folder',modified:t-5200000},
+    {id:'pictures',parentId:'root',name:'Pictures',type:'folder',kind:'folder',modified:t-7200000},
+    {id:'applications',parentId:'root',name:'Applications',type:'folder',kind:'folder',modified:t-86400000},
+    {id:'s1',parentId:'desktop',name:'Quick Todo.txt',type:'file',kind:'txt',mime:'text/plain',content:'BenExport Checklist:\n1. Default to Separate files\n2. Support instant Quick Preview\n3. Follow BenOS Light & Dark Mode',modified:t-900000},
+    {id:'s2',parentId:'documents',name:'Release Notes.md',type:'file',kind:'txt',mime:'text/markdown',content:'# BenExport 2.0\n\nExport individual files with one click, convert images on the fly, or archive folders into a compressed ZIP.',modified:t-2400000},
+    {id:'s3',parentId:'documents',name:'Roadmap.csv',type:'file',kind:'txt',mime:'text/csv',content:'Feature,Status,Priority\nSeparate Files Default,Ready,High\nImage Format Converter,Ready,Medium\nDEFLATE ZIP Support,Ready,High',modified:t-6400000},
+    {id:'s4',parentId:'pictures',name:'Genesis Aurora.svg',type:'file',kind:'image',mime:'image/svg+xml',content:svgArt,modified:t-4100000},
+    {id:'s5',parentId:'applications',name:'Counter.html',type:'app',kind:'app',storeAppId:'demo.counter',mime:'text/html',content:'<!DOCTYPE html><html><body><h1>Counter App</h1></body></html>',modified:t-9800000}
+  ];
+}
+
 async function loadNodes(){
-  const f=getHostFS();
-  let all=f?[...f.nodes.values()]:null;
-  if(!all) all=await readIDB();
-  if(!all) all=readLocal();
+  if(state.demo) return buildSampleNodes();
+  const f = getHostFS();
+  let all = f ? [...f.nodes.values()] : null;
+  if(!all) all = await readIDB();
+  if(!all) all = readLocal();
   return all;
 }
+
 function isSystemApp(n){
+  if(!n) return true;
   if(n.systemApp) return true;
-  if(n.type==='app' && !n.storeAppId && typeof n.content==='string' && n.content.indexOf('<!-- BenOS system application')===0) return true;
+  if(n.type === 'app' && !n.storeAppId && typeof n.content === 'string' && n.content.indexOf('<!-- BenOS system application') === 0) return true;
   return false;
 }
-function index(all){
-  byParent=new Map(); byId=new Map();
-  const skip=new Set(['trash']);
-  all.forEach(n=>{ byId.set(n.id,n); });
-  nodes=all.filter(n=>n.id!=='root' && !isSystemApp(n) && !skip.has(n.id));
-  nodes.forEach(n=>{ const p=n.parentId; if(!byParent.has(p)) byParent.set(p,[]); byParent.get(p).push(n); });
+
+const isDir = n => !!n && n.type === 'folder';
+
+function ext(name){
+  const s = String(name || '');
+  const i = s.lastIndexOf('.');
+  return i <= 0 ? '' : s.slice(i + 1).toLowerCase();
 }
-const isDir=n=>n.type==='folder';
-function sizeOf(n){
-  if(n.size && typeof n.size==='number' && n.size>0) return n.size;
-  return typeof n.content==='string'?n.content.length:0;
-}
-function fmtSize(b){
-  if(b<1024) return b+' B';
-  const u=['KB','MB','GB','TB']; let i=-1;
-  do{ b/=1024; i++; }while(b>=1024&&i<u.length-1);
-  return (b>=100?b.toFixed(0):b>=10?b.toFixed(1):b.toFixed(2)).replace(/\.?0+$/,'')+' '+u[i];
-}
-function ext(name){ const i=name.lastIndexOf('.'); return i<0?'':name.slice(i+1).toLowerCase(); }
+
 function kindOf(n){
-  if(n.type==='app' || (n.storeAppId)) return 'app';
-  const k=n.kind;
-  if(k==='txt'||k==='image'||k==='audio'||k==='video'||k==='pdf') return k;
-  const e=ext(n.name);
-  if(e==='html'||e==='htm') return 'txt';
+  if(n.type === 'app' || n.storeAppId) return 'app';
+  const k = n.kind;
+  if(k === 'txt' || k === 'image' || k === 'audio' || k === 'video' || k === 'pdf') return k;
+  const e = ext(n.name);
+  if(['txt','md','markdown','json','csv','js','mjs','ts','css','html','htm','xml','yml','yaml','py','sh','log','ini','sql'].includes(e)) return 'txt';
+  if(['png','jpg','jpeg','gif','webp','svg','bmp','ico'].includes(e)) return 'image';
+  if(['mp3','wav','ogg','m4a','aac','flac'].includes(e)) return 'audio';
+  if(['mp4','webm','mov','mkv'].includes(e)) return 'video';
+  if(e === 'pdf') return 'pdf';
   return 'other';
 }
-const hasData=n=>typeof n.content==='string' && (n.content.length>0 || sizeOf(n)===0);
 
-/* ---------- state ---------- */
-const state={ q:'', kind:'all', open:new Set(), sel:new Set(), mode:'zip', busy:false };
+function computeByteSize(n){
+  if(n.size && typeof n.size === 'number' && n.size > 0) return n.size;
+  const c = n.content;
+  if(typeof c !== 'string') return 0;
+  if(c.slice(0, 5) === 'data:'){
+    const i = c.indexOf(',');
+    if(i > 0 && /;base64/i.test(c.slice(5, i))){
+      const bodyLen = c.length - (i + 1);
+      const pad = c.endsWith('==') ? 2 : c.endsWith('=') ? 1 : 0;
+      return Math.max(0, Math.floor((bodyLen * 3) / 4) - pad);
+    }
+  }
+  return c.length;
+}
+
+function sizeOf(n){
+  if(!n) return 0;
+  if(sizeCache.has(n.id)) return sizeCache.get(n.id);
+  const b = computeByteSize(n);
+  sizeCache.set(n.id, b);
+  return b;
+}
+
+const hasData = n => !!n && !isDir(n) && typeof n.content === 'string' && (n.content.length > 0 || !n.size || kindOf(n) === 'txt');
+
+function fmtSize(bytes){
+  let b = (!bytes || bytes < 0) ? 0 : bytes;
+  if(b < 1024) return b + ' B';
+  const u = ['KB','MB','GB','TB'];
+  let i = -1;
+  while(b >= 1024 && i < u.length - 1){ b /= 1024; i++; }
+  return (b >= 100 ? b.toFixed(0) : b >= 10 ? b.toFixed(1) : b.toFixed(2)).replace(/\.?0+$/, '') + ' ' + u[i];
+}
+
+function fmtDate(ts){
+  if(!ts || typeof ts !== 'number') return '';
+  const d = new Date(ts);
+  if(isNaN(d.getTime())) return '';
+  const now = new Date();
+  if(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()){
+    return d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  }
+  return d.toLocaleDateString([], {month:'short', day:'numeric'});
+}
+
+function index(all){
+  byParent = new Map();
+  byId = new Map();
+  sizeCache = new Map();
+  pathCache = new Map();
+  const skip = new Set(['trash']);
+  all.forEach(n => { if(n && n.id) byId.set(n.id, n); });
+  nodes = all.filter(n => {
+    if(!n || !n.id || n.id === 'root' || skip.has(n.id) || isSystemApp(n)) return false;
+    let cur = n, guard = 0;
+    while(cur && cur.parentId && guard++ < 64){
+      if(skip.has(cur.parentId)) return false;
+      cur = byId.get(cur.parentId);
+    }
+    return true;
+  });
+  nodes.forEach(n => {
+    const p = (n.parentId && byId.has(n.parentId)) ? n.parentId : 'root';
+    if(!byParent.has(p)) byParent.set(p, []);
+    byParent.get(p).push(n);
+  });
+}
+
+function FSpath(n){
+  if(!n) return '';
+  if(pathCache.has(n.id)) return pathCache.get(n.id);
+  const parts = [];
+  let c = n, guard = 0;
+  const seen = new Set();
+  while(c && c.id !== 'root' && !seen.has(c.id) && guard++ < 64){
+    seen.add(c.id);
+    parts.unshift(c.name || 'Untitled');
+    c = byId.get(c.parentId);
+  }
+  const p = parts.join('/');
+  pathCache.set(n.id, p);
+  return p;
+}
+
+function topPlaceOf(n){
+  let c = n, guard = 0;
+  while(c && c.parentId && c.parentId !== 'root' && byId.has(c.parentId) && guard++ < 64){
+    c = byId.get(c.parentId);
+  }
+  return c ? c.id : 'root';
+}
+
+function inSelectedPlace(n){
+  if(state.place === 'all') return true;
+  return n.id === state.place || topPlaceOf(n) === state.place;
+}
 
 function matches(n){
   if(isDir(n)) return false;
-  if(state.kind!=='all' && kindOf(n)!==state.kind) return false;
-  if(state.q && n.name.toLowerCase().indexOf(state.q)<0) return false;
+  if(!inSelectedPlace(n)) return false;
+  if(state.kind !== 'all' && kindOf(n) !== state.kind) return false;
+  if(state.q){
+    const hay = (n.name + ' ' + FSpath(n)).toLowerCase();
+    if(hay.indexOf(state.q) < 0) return false;
+  }
   return true;
 }
-const filtering=()=>!!state.q || state.kind!=='all';
+
+const filtering = () => !!state.q || state.kind !== 'all' || state.place !== 'all';
+
+function compareNodes(x, y){
+  if(state.view === 'tree' && isDir(x) !== isDir(y)) return isDir(y) - isDir(x);
+  const s = state.sort;
+  if(s === 'size-desc'){
+    const dx = isDir(x) ? folderBytes(x.id) : sizeOf(x);
+    const dy = isDir(y) ? folderBytes(y.id) : sizeOf(y);
+    if(dy !== dx) return dy - dx;
+  }else if(s === 'size-asc'){
+    const dx = isDir(x) ? folderBytes(x.id) : sizeOf(x);
+    const dy = isDir(y) ? folderBytes(y.id) : sizeOf(y);
+    if(dx !== dy) return dx - dy;
+  }else if(s === 'date-desc'){
+    const mx = +x.modified || 0, my = +y.modified || 0;
+    if(my !== mx) return my - mx;
+  }else if(s === 'date-asc'){
+    const mx = +x.modified || 0, my = +y.modified || 0;
+    if(mx !== my) return mx - my;
+  }else if(s === 'kind' && !isDir(x) && !isDir(y)){
+    const kx = kindOf(x), ky = kindOf(y);
+    if(kx !== ky) return kx.localeCompare(ky);
+  }
+  return String(x.name || '').localeCompare(String(y.name || ''), undefined, {numeric:true, sensitivity:'base'});
+}
+
 function kids(id){
-  const a=(byParent.get(id)||[]).slice();
-  a.sort((x,y)=>(isDir(y)-isDir(x)) || x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
+  const a = (byParent.get(id) || []).slice();
+  a.sort(compareNodes);
   return a;
 }
-/* matching files under a folder (memoised per render) */
-let memo=new Map();
-function filesUnder(id){
+
+function filesUnder(id, visited){
   if(memo.has(id)) return memo.get(id);
-  const out=[];
-  (byParent.get(id)||[]).forEach(c=>{ if(isDir(c)) filesUnder(c.id).forEach(x=>out.push(x)); else if(matches(c)) out.push(c); });
-  memo.set(id,out); return out;
+  const seen = visited || new Set();
+  if(seen.has(id)) return [];
+  seen.add(id);
+  const out = [];
+  (byParent.get(id) || []).forEach(c => {
+    if(isDir(c)) filesUnder(c.id, seen).forEach(x => out.push(x));
+    else if(matches(c)) out.push(c);
+  });
+  if(!visited) memo.set(id, out);
+  return out;
 }
+
+function allRawFilesUnder(id, seen){
+  const v = seen || new Set();
+  if(v.has(id)) return 0;
+  v.add(id);
+  let total = 0;
+  (byParent.get(id) || []).forEach(c => {
+    if(isDir(c)) total += allRawFilesUnder(c.id, v);
+    else total++;
+  });
+  return total;
+}
+
+function folderBytes(id){
+  return filesUnder(id).reduce((acc, f) => acc + sizeOf(f), 0);
+}
+
 function folderVisible(n){
-  if(!filtering()) return true;
-  return filesUnder(n.id).length>0;
-}
-
-/* ---------- rendering ---------- */
-const CARET='<svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg>';
-const FOLDER='<svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.7c.6 0 1.2.3 1.6.8l.9 1.2h6.8A2.5 2.5 0 0 1 20.9 9.5v7A2.5 2.5 0 0 1 18.4 19H5.5A2.5 2.5 0 0 1 3 16.5z" fill="#4ea3ff"/></svg>';
-const KCOL={txt:'#8e9bb0',image:'#34c76f',audio:'#ff5fa8',video:'#b36bff',pdf:'#ff5a52',app:'#ffa53d',other:'#9aa0ab'};
-function fileIcon(n){
-  const c=KCOL[kindOf(n)]||KCOL.other;
-  return '<svg class="ic" viewBox="0 0 24 24"><path d="M6.5 3h7.2L19 8.3V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="'+c+'"/><path d="M13.5 3v4a1.5 1.5 0 0 0 1.5 1.5h4" fill="rgba(255,255,255,.38)"/></svg>';
-}
-function render(){
-  memo=new Map();
-  const host=$('#tree'); const top=host.scrollTop;
-  const rows=[]; let shown=0;
-  (function walk(pid,depth){
-    kids(pid).forEach(n=>{
-      const pad='style="padding-left:'+(8+depth*18)+'px"';
-      if(isDir(n)){
-        if(!folderVisible(n)) return;
-        const f=filesUnder(n.id); const selN=f.filter(x=>state.sel.has(x.id)).length;
-        const open=state.open.has(n.id)||(filtering()&&f.length>0);
-        const hasKids=(byParent.get(n.id)||[]).length>0;
-        shown++;
-        rows.push('<div class="row dir'+(open?' open':'')+'" '+pad+' data-id="'+esc(n.id)+'">'+
-          (hasKids?'<button class="caret" data-act="tog" aria-label="Expand">'+CARET+'</button>':'<span class="nocaret"></span>')+
-          '<input type="checkbox" data-act="selDir" data-st="'+(f.length&&selN===f.length?'all':selN?'some':'none')+'"'+(f.length?'':' disabled')+' aria-label="Select folder">'+
-          FOLDER+'<span class="nm" data-act="tog">'+esc(n.name)+'</span>'+
-          '<span class="meta">'+(f.length?(selN?selN+' of ':'')+f.length+' file'+(f.length>1?'s':''):'empty')+'</span></div>');
-        if(open) walk(n.id,depth+1);
-      }else{
-        if(!matches(n)) return;
-        shown++;
-        const ok=hasData(n);
-        rows.push('<div class="row file'+(ok?'':' nodata')+'" '+pad+' data-id="'+esc(n.id)+'" title="'+esc(FSpath(n))+(ok?'':' (no data to export)')+'">'+
-          '<span class="nocaret"></span>'+
-          '<input type="checkbox" data-act="selFile"'+(state.sel.has(n.id)?' checked':'')+(ok?'':' disabled')+' aria-label="Select file">'+
-          fileIcon(n)+'<span class="nm" data-act="selFile">'+esc(n.name)+'</span>'+
-          '<span class="meta">'+fmtSize(sizeOf(n))+'</span></div>');
-      }
-    });
-  })('root',0);
-  host.innerHTML=rows.length?rows.join(''):'<div class="empty"><b>'+(filtering()?'No matching files':'No files to export')+'</b>'+(filtering()?'Try a different search or type.':'Create or import some files in BenOS first.')+'</div>';
-  host.querySelectorAll('input[data-st]').forEach(i=>{ const s=i.dataset.st; i.checked=s==='all'; i.indeterminate=s==='some'; });
-  host.scrollTop=top;
-  updateSummary();
-}
-function FSpath(n){
-  const parts=[]; let c=n;
-  while(c && c.id!=='root'){ parts.unshift(c.name); c=byId.get(c.parentId); }
-  return parts.join('/');
-}
-function selectedNodes(){ return [...state.sel].map(id=>byId.get(id)).filter(Boolean); }
-function updateSummary(){
-  const s=selectedNodes(); const bytes=s.reduce((a,n)=>a+sizeOf(n),0);
-  $('#sumMain').textContent=s.length?s.length+' file'+(s.length>1?'s':'')+' selected':'Nothing selected';
-  $('#sumSub').textContent=s.length?fmtSize(bytes)+' · '+(state.mode==='zip'?'folders are kept inside the ZIP':'each file downloads on its own'):'Tick files or folders to export them';
-  $('#go').disabled=!s.length||state.busy;
-}
-
-/* ---------- events ---------- */
-$('#tree').addEventListener('click',e=>{
-  const row=e.target.closest('.row'); if(!row) return;
-  const id=row.dataset.id, n=byId.get(id); if(!n||state.busy) return;
-  const act=(e.target.closest('[data-act]')||{dataset:{}}).dataset.act;
-  if(act==='tog'){ state.open.has(id)?state.open.delete(id):state.open.add(id); render(); }
-  else if(act==='selFile'){
-    if(e.target.tagName==='INPUT'){ e.target.checked?state.sel.add(id):state.sel.delete(id); updateSummary(); }
-    else if(hasData(n)){ state.sel.has(id)?state.sel.delete(id):state.sel.add(id); render(); }
+  if(state.place !== 'all' && !inSelectedPlace(n)) return false;
+  if(!filtering()){
+    if(n.id === 'applications') return filesUnder(n.id).length > 0;
+    return true;
   }
-  else if(act==='selDir'){
-    const f=filesUnder(id).filter(hasData); const all=f.every(x=>state.sel.has(x.id));
-    f.forEach(x=>all?state.sel.delete(x.id):state.sel.add(x.id));
+  return filesUnder(n.id).length > 0;
+}
+
+/* ---------- Icons & UI Rendering ---------- */
+const CARET = '<svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg>';
+const IC_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const IC_DL = '<svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 18h14"/></svg>';
+const FOLDER = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.7c.6 0 1.2.3 1.6.8l.9 1.2h6.8A2.5 2.5 0 0 1 20.9 9.5v7A2.5 2.5 0 0 1 18.4 19H5.5A2.5 2.5 0 0 1 3 16.5z" fill="#4ea3ff"/></svg>';
+const KCOL = {txt:'#7d8ca3',image:'#2ec26a',audio:'#ff5fa8',video:'#a964ff',pdf:'#ff5a52',app:'#ff9f38',other:'#959ca6'};
+
+function fileIcon(n){
+  const c = KCOL[kindOf(n)] || KCOL.other;
+  return '<svg class="ic" viewBox="0 0 24 24"><path d="M6.5 3h7.2L19 8.3V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="' + c + '"/><path d="M13.5 3v4a1.5 1.5 0 0 0 1.5 1.5h4" fill="rgba(255,255,255,.38)"/></svg>';
+}
+
+function renderPlaces(){
+  const allFiles = nodes.filter(n => !isDir(n));
+  const pills = [{id:'all', name:'All Locations', count:allFiles.length}];
+  const order = ['desktop','documents','downloads','pictures','music-folder','applications'];
+  const topDirs = (byParent.get('root') || []).filter(isDir).slice().sort((a, b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    if(ia >= 0 && ib >= 0) return ia - ib;
+    if(ia >= 0) return -1;
+    if(ib >= 0) return 1;
+    return a.name.localeCompare(b.name);
+  });
+  topDirs.forEach(d => {
+    const cnt = allRawFilesUnder(d.id);
+    if(d.id === 'applications' && cnt === 0) return;
+    pills.push({id:d.id, name:d.name, count:cnt});
+  });
+  if(state.place !== 'all' && !pills.some(p => p.id === state.place)) state.place = 'all';
+
+  const cur = pills.find(p => p.id === state.place) || pills[0];
+  $('#listTitle').textContent = cur.name;
+  $('#places').innerHTML = pills.map(p =>
+    '<button type="button" class="pill' + (state.place === p.id ? ' on' : '') + '" data-place="' + esc(p.id) + '">' +
+      '<span>' + esc(p.name) + '</span><em>' + p.count + '</em>' +
+    '</button>'
+  ).join('');
+}
+
+function updateKindCounts(){
+  const scopedFiles = nodes.filter(n => !isDir(n) && inSelectedPlace(n));
+  const counts = {all:scopedFiles.length, txt:0, image:0, audio:0, video:0, pdf:0, app:0, other:0};
+  scopedFiles.forEach(n => {
+    const k = kindOf(n);
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  const labels = {
+    all:'All types',
+    txt:'Documents & text',
+    image:'Pictures',
+    audio:'Music & audio',
+    video:'Videos',
+    pdf:'PDFs',
+    app:'Apps (.html)',
+    other:'Other'
+  };
+  [...$('#kind').options].forEach(opt => {
+    const k = opt.value;
+    opt.textContent = labels[k] + ' (' + (counts[k] || 0) + ')';
+  });
+
+  const allFiles = nodes.filter(n => !isDir(n));
+  const totalBytes = allFiles.reduce((a, n) => a + sizeOf(n), 0);
+  $('#totalBadge').textContent = allFiles.length
+    ? (allFiles.length + ' file' + (allFiles.length === 1 ? '' : 's') + ' (' + fmtSize(totalBytes) + ') ready to export')
+    : 'Send files from BenOS to your computer';
+}
+
+function render(){
+  memo = new Map();
+  visibleFileOrder = [];
+  renderPlaces();
+  updateKindCounts();
+
+  const host = $('#tree');
+  const top = host.scrollTop;
+  const rows = [];
+
+  const startRoot = (state.place !== 'all' && byId.has(state.place) && isDir(byId.get(state.place))) ? state.place : 'root';
+  const visibleDirs = nodes.filter(n => isDir(n) && n.id !== startRoot && folderVisible(n));
+  const expBtn = $('#expAll');
+  if(state.view === 'flat' || !visibleDirs.length){
+    expBtn.classList.add('hidden');
+  }else{
+    expBtn.classList.remove('hidden');
+    expBtn.textContent = visibleDirs.every(d => state.open.has(d.id)) ? 'Collapse all' : 'Expand all';
+  }
+
+  if(state.view === 'flat'){
+    const flatFiles = nodes.filter(n => !isDir(n) && matches(n)).sort(compareNodes);
+    flatFiles.forEach(n => {
+      const ok = hasData(n);
+      if(ok) visibleFileOrder.push(n.id);
+      const isSel = state.sel.has(n.id);
+      const isPv = state.pvId === n.id;
+      const fullPath = FSpath(n);
+      const slash = fullPath.lastIndexOf('/');
+      const parentPath = slash > 0 ? fullPath.slice(0, slash) : 'Internal Disk';
+      const dt = fmtDate(n.modified);
+      rows.push(
+        '<div class="row file' + (ok ? '' : ' nodata') + (isSel ? ' is-sel' : '') + (isPv ? ' is-pv' : '') + '" style="padding-left:10px" data-id="' + esc(n.id) + '" title="' + esc(fullPath) + (ok ? '' : ' (no data to export)') + '">' +
+          '<input type="checkbox" data-act="selFile"' + (isSel ? ' checked' : '') + (ok ? '' : ' disabled') + ' aria-label="Select file">' +
+          fileIcon(n) +
+          '<div class="nm-wrap" data-act="selFile"><span class="nm">' + esc(n.name) + '</span><span class="subpath">' + esc(parentPath) + '</span></div>' +
+          '<span class="meta">' + (dt ? esc(dt) + ' · ' : '') + fmtSize(sizeOf(n)) + '</span>' +
+          '<div class="acts">' +
+            '<button type="button" class="act-btn" data-act="pv" title="Quick preview"' + (ok ? '' : ' disabled') + '>' + IC_EYE + '</button>' +
+            '<button type="button" class="act-btn" data-act="dlOne" title="Download this file"' + (ok ? '' : ' disabled') + '>' + IC_DL + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    });
+  }else{
+    const visited = new Set();
+    (function walk(pid, depth){
+      if(visited.has(pid) || depth > 40) return;
+      visited.add(pid);
+      kids(pid).forEach(n => {
+        const pad = 'style="padding-left:' + (8 + depth * 18) + 'px"';
+        if(isDir(n)){
+          if(!folderVisible(n)) return;
+          const f = filesUnder(n.id);
+          const exportable = f.filter(hasData);
+          const selN = exportable.filter(x => state.sel.has(x.id)).length;
+          const open = state.open.has(n.id) || (filtering() && f.length > 0);
+          const hasKids = (byParent.get(n.id) || []).length > 0;
+          const bytes = folderBytes(n.id);
+          const metaTxt = f.length
+            ? ((selN ? selN + ' of ' : '') + f.length + ' file' + (f.length > 1 ? 's' : '') + ' · ' + fmtSize(bytes))
+            : 'empty';
+          rows.push(
+            '<div class="row dir' + (open ? ' open' : '') + '" ' + pad + ' data-id="' + esc(n.id) + '">' +
+              (hasKids ? '<button type="button" class="caret" data-act="tog" aria-label="Toggle folder">' + CARET + '</button>' : '<span class="nocaret"></span>') +
+              '<input type="checkbox" data-act="selDir" data-st="' + (exportable.length && selN === exportable.length ? 'all' : selN ? 'some' : 'none') + '"' + (exportable.length ? '' : ' disabled') + ' aria-label="Select folder">' +
+              FOLDER +
+              '<div class="nm-wrap" data-act="tog"><span class="nm">' + esc(n.name) + '</span></div>' +
+              '<span class="meta">' + metaTxt + '</span>' +
+              '<div class="acts">' +
+                '<button type="button" class="act-btn" data-act="dlDir" title="Export folder"' + (exportable.length ? '' : ' disabled') + '>' + IC_DL + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+          if(open) walk(n.id, depth + 1);
+        }else{
+          if(!matches(n)) return;
+          const ok = hasData(n);
+          if(ok) visibleFileOrder.push(n.id);
+          const isSel = state.sel.has(n.id);
+          const isPv = state.pvId === n.id;
+          const dt = fmtDate(n.modified);
+          rows.push(
+            '<div class="row file' + (ok ? '' : ' nodata') + (isSel ? ' is-sel' : '') + (isPv ? ' is-pv' : '') + '" ' + pad + ' data-id="' + esc(n.id) + '" title="' + esc(FSpath(n)) + (ok ? '' : ' (no data to export)') + '">' +
+              '<span class="nocaret"></span>' +
+              '<input type="checkbox" data-act="selFile"' + (isSel ? ' checked' : '') + (ok ? '' : ' disabled') + ' aria-label="Select file">' +
+              fileIcon(n) +
+              '<div class="nm-wrap" data-act="selFile"><span class="nm">' + esc(n.name) + '</span></div>' +
+              '<span class="meta">' + (dt ? esc(dt) + ' · ' : '') + fmtSize(sizeOf(n)) + '</span>' +
+              '<div class="acts">' +
+                '<button type="button" class="act-btn" data-act="pv" title="Quick preview"' + (ok ? '' : ' disabled') + '>' + IC_EYE + '</button>' +
+                '<button type="button" class="act-btn" data-act="dlOne" title="Download this file"' + (ok ? '' : ' disabled') + '>' + IC_DL + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+      });
+    })(startRoot, 0);
+  }
+
+  host.innerHTML = rows.length
+    ? rows.join('')
+    : '<div class="empty"><b>' + (filtering() ? 'No matching files' : 'No files to export') + '</b>' +
+      (filtering() ? 'Try clearing your search or switching back to All Locations.' : 'Create or import some files in BenOS first.') + '</div>';
+
+  host.querySelectorAll('input[data-st]').forEach(i => {
+    const s = i.dataset.st;
+    i.checked = s === 'all';
+    i.indeterminate = s === 'some';
+  });
+  host.scrollTop = top;
+  updateSummary();
+  if(state.pvId && !byId.has(state.pvId)) closePreview();
+}
+
+function selectedNodes(){
+  return [...state.sel].map(id => byId.get(id)).filter(n => n && hasData(n));
+}
+
+function updateSummary(){
+  const s = selectedNodes();
+  const bytes = s.reduce((a, n) => a + sizeOf(n), 0);
+  $('#sumMain').textContent = s.length
+    ? (s.length + ' file' + (s.length > 1 ? 's' : '') + ' selected')
+    : 'Nothing selected';
+  $('#sumSub').textContent = s.length
+    ? (fmtSize(bytes) + ' · ' + (state.mode === 'files'
+        ? ('downloads as ' + s.length + ' separate file' + (s.length > 1 ? 's' : ''))
+        : 'folders are preserved inside one ZIP'))
+    : (state.mode === 'files'
+        ? 'Tick files or folders to download them individually'
+        : 'Tick files or folders to pack into one ZIP');
+
+  const go = $('#go');
+  const lbl = $('#goLbl');
+  go.disabled = !s.length || state.busy;
+  if(!s.length){
+    lbl.textContent = state.mode === 'files' ? 'Export files' : 'Export ZIP';
+  }else if(state.mode === 'files'){
+    lbl.textContent = s.length === 1 ? 'Export 1 file' : ('Export ' + s.length + ' files');
+  }else{
+    lbl.textContent = 'Export ZIP (' + s.length + ')';
+  }
+}
+
+/* ---------- Quick Preview & On-the-Fly Image Format Converter ---------- */
+function clearPvUrl(){
+  if(pvObjectUrl){
+    try{ URL.revokeObjectURL(pvObjectUrl); }catch(e){}
+    pvObjectUrl = null;
+  }
+}
+
+function decodeTextSnippet(n, maxChars){
+  const c = n.content;
+  if(typeof c !== 'string') return '';
+  if(c.slice(0, 5) !== 'data:') return c.slice(0, maxChars);
+  const i = c.indexOf(',');
+  if(i < 0) return '';
+  const meta = c.slice(5, i), body = c.slice(i + 1);
+  try{
+    if(/;base64/i.test(meta)){
+      const slice = body.slice(0, Math.ceil(maxChars * 1.4));
+      const bin = atob(slice.replace(/\s+/g, ''));
+      const u = new Uint8Array(bin.length);
+      for(let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+      return new TextDecoder('utf-8', {fatal:false}).decode(u).slice(0, maxChars);
+    }
+    return decodeURIComponent(body).slice(0, maxChars);
+  }catch(e){ return ''; }
+}
+
+async function convertAndDownloadImage(n, targetMime, targetExt){
+  try{
+    setStatus('Converting ' + n.name + ' to ' + targetExt.toUpperCase() + '…', '');
+    const u = await bytesOfAsync(n);
+    const srcBlob = new Blob([u], {type:mimeOf(n)});
+    const url = URL.createObjectURL(srcBlob);
+    const img = document.createElement('img');
+    await new Promise((res, rej) => {
+      img.onload = () => res();
+      img.onerror = () => rej(new Error('Could not decode image for conversion.'));
+      img.src = url;
+    });
+    const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const ctx = cv.getContext('2d');
+    if(targetMime === 'image/jpeg'){
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const outBlob = await new Promise(res => cv.toBlob(res, targetMime, 0.92));
+    if(!outBlob) throw new Error('Browser could not encode ' + targetExt.toUpperCase() + '.');
+    const rawBase = safe(n.name).replace(/\.[^.]+$/, '') || 'image';
+    const outName = rawBase + '.' + targetExt;
+    saveBlob(outBlob, outName);
+    setStatus('Saved ' + outName + ' (' + fmtSize(outBlob.size) + ').', 'ok');
+    notifyOS('Image exported', outName + ' sent to Downloads.');
+  }catch(err){
+    setStatus((err && err.message) || 'Image conversion failed.', 'err');
+  }
+}
+
+async function openPreview(id){
+  const n = byId.get(id);
+  if(!n || isDir(n) || !hasData(n)) return;
+  clearPvUrl();
+  state.pvId = id;
+  pvCopyText = '';
+  $('#preview').classList.remove('hidden');
+  $('#pvTitle').textContent = n.name;
+  $('#pvPath').textContent = FSpath(n);
+
+  const k = kindOf(n);
+  const body = $('#pvBody');
+  const copyBtn = $('#pvCopy');
+  copyBtn.classList.add('hidden');
+  const metaParts = [fmtSize(sizeOf(n)), mimeOf(n)];
+  if(n.modified) metaParts.push(fmtDate(n.modified));
+
+  if(k === 'image'){
+    body.innerHTML =
+      '<div class="pv-stage checker" id="pvStage"></div>' +
+      '<div class="pv-meta" id="pvMeta">' + esc(metaParts.join(' · ')) + '</div>' +
+      '<div class="pv-conv"><span>Convert as:</span>' +
+        '<button type="button" data-conv="png">PNG</button>' +
+        '<button type="button" data-conv="jpg">JPG</button>' +
+        '<button type="button" data-conv="webp">WebP</button>' +
+      '</div>';
+    const u = await bytesOfAsync(n);
+    if(state.pvId !== id) return;
+    pvObjectUrl = URL.createObjectURL(new Blob([u], {type:mimeOf(n)}));
+    const img = document.createElement('img');
+    img.alt = n.name;
+    img.onload = () => {
+      if(img.naturalWidth && img.naturalHeight){
+        const m = $('#pvMeta');
+        if(m) m.textContent = metaParts.concat([img.naturalWidth + ' × ' + img.naturalHeight + ' px']).join(' · ');
+      }
+    };
+    img.src = pvObjectUrl;
+    const st = $('#pvStage');
+    if(st) st.appendChild(img);
+  }else if(k === 'audio'){
+    body.innerHTML =
+      '<div class="pv-stage" id="pvStage"></div>' +
+      '<div class="pv-meta">' + esc(metaParts.join(' · ')) + '</div>';
+    const u = await bytesOfAsync(n);
+    if(state.pvId !== id) return;
+    pvObjectUrl = URL.createObjectURL(new Blob([u], {type:mimeOf(n)}));
+    const aud = document.createElement('audio');
+    aud.controls = true;
+    aud.preload = 'metadata';
+    aud.src = pvObjectUrl;
+    const st = $('#pvStage');
+    if(st) st.appendChild(aud);
+  }else if(k === 'video'){
+    body.innerHTML =
+      '<div class="pv-stage" id="pvStage"></div>' +
+      '<div class="pv-meta">' + esc(metaParts.join(' · ')) + '</div>';
+    const u = await bytesOfAsync(n);
+    if(state.pvId !== id) return;
+    pvObjectUrl = URL.createObjectURL(new Blob([u], {type:mimeOf(n)}));
+    const vid = document.createElement('video');
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.preload = 'metadata';
+    vid.src = pvObjectUrl;
+    const st = $('#pvStage');
+    if(st) st.appendChild(vid);
+  }else if(k === 'txt' || k === 'app'){
+    const raw = decodeTextSnippet(n, 24000);
+    pvCopyText = (typeof n.content === 'string' && n.content.slice(0, 5) !== 'data:') ? n.content : raw;
+    const lines = pvCopyText ? pvCopyText.split('\n').length : 0;
+    const note = sizeOf(n) > 24000 ? ' (first 24 KB)' : '';
+    copyBtn.classList.remove('hidden');
+    copyBtn.textContent = 'Copy text';
+    body.innerHTML =
+      '<div class="pv-meta">' + esc(metaParts.concat([lines + ' line' + (lines === 1 ? '' : 's') + note]).join(' · ')) + '</div>' +
+      '<pre class="pv-code">' + esc(raw || '(Empty file)') + '</pre>';
+  }else{
+    body.innerHTML =
+      '<div class="pv-stage">' + fileIcon(n) + '</div>' +
+      '<div class="pv-meta">' + esc(metaParts.join(' · ')) + '</div>';
+  }
+  render();
+}
+
+function closePreview(){
+  clearPvUrl();
+  state.pvId = null;
+  pvCopyText = '';
+  $('#preview').classList.add('hidden');
+  $('#pvBody').innerHTML = '';
+  render();
+}
+
+/* ---------- Events ---------- */
+function toggleSelectWithRange(id, checked, shiftKey){
+  if(shiftKey && state.lastClickId && visibleFileOrder.includes(state.lastClickId) && visibleFileOrder.includes(id)){
+    const a = visibleFileOrder.indexOf(state.lastClickId);
+    const b = visibleFileOrder.indexOf(id);
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    for(let i = lo; i <= hi; i++){
+      const fid = visibleFileOrder[i];
+      if(checked) state.sel.add(fid);
+      else state.sel.delete(fid);
+    }
+  }else{
+    if(checked) state.sel.add(id);
+    else state.sel.delete(id);
+  }
+  state.lastClickId = id;
+}
+
+$('#tree').addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if(!row) return;
+  const id = row.dataset.id, n = byId.get(id);
+  if(!n || state.busy) return;
+  const actEl = e.target.closest('[data-act]');
+  const act = actEl ? actEl.dataset.act : '';
+
+  if(act === 'pv'){
+    if(state.pvId === id) closePreview();
+    else openPreview(id);
+    return;
+  }
+  if(act === 'dlOne'){
+    if(hasData(n)) exportList([n]);
+    return;
+  }
+  if(act === 'dlDir'){
+    const list = filesUnder(id).filter(hasData);
+    if(list.length) exportList(list);
+    return;
+  }
+  if(act === 'tog'){
+    state.open.has(id) ? state.open.delete(id) : state.open.add(id);
+    render();
+    return;
+  }
+  if(act === 'selFile'){
+    if(!hasData(n)) return;
+    const next = e.target.tagName === 'INPUT' ? e.target.checked : !state.sel.has(id);
+    toggleSelectWithRange(id, next, e.shiftKey);
+    render();
+    return;
+  }
+  if(act === 'selDir'){
+    const f = filesUnder(id).filter(hasData);
+    const all = f.length > 0 && f.every(x => state.sel.has(x.id));
+    f.forEach(x => all ? state.sel.delete(x.id) : state.sel.add(x.id));
+    render();
+    return;
+  }
+  if(isDir(n)){
+    state.open.has(id) ? state.open.delete(id) : state.open.add(id);
+    render();
+  }else if(hasData(n)){
+    toggleSelectWithRange(id, !state.sel.has(id), e.shiftKey);
     render();
   }
-  else if(isDir(n)){ state.open.has(id)?state.open.delete(id):state.open.add(id); render(); }
-  else if(hasData(n)){ state.sel.has(id)?state.sel.delete(id):state.sel.add(id); render(); }
 });
-$('#q').addEventListener('input',e=>{ state.q=e.target.value.trim().toLowerCase(); render(); });
-$('#kind').addEventListener('change',e=>{ state.kind=e.target.value; render(); });
-$('#selAll').onclick=()=>{ filesUnder('root').filter(hasData).forEach(n=>state.sel.add(n.id)); render(); };
-$('#selNone').onclick=()=>{ state.sel.clear(); render(); };
-$('#mode').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b||state.busy) return;
-  state.mode=b.dataset.m; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); updateSummary();
+
+$('#tree').addEventListener('dblclick', e => {
+  const row = e.target.closest('.row.file');
+  if(!row || state.busy) return;
+  const id = row.dataset.id;
+  if(id && byId.has(id)) openPreview(id);
 });
-$('#refresh').onclick=()=>reload(true);
-window.addEventListener('focus',()=>{ if(!state.busy) reload(false); });
 
-/* live detection: BenOS folders/files can be created, renamed, moved or deleted at any time,
-   so watch a cheap fingerprint of the file system and re-read the moment it changes */
-function fingerprint(){
-  const f=getHostFS(); if(!f) return null;
-  let c=0,m=0,l=0;
-  f.nodes.forEach(n=>{ c++; m+=(+n.modified||0); l+=(n.name?n.name.length:0)+(n.parentId?n.parentId.length:0); });
-  return c+':'+m+':'+l;
-}
-let lastFP=null;
-setInterval(()=>{
-  if(state.busy||document.hidden) return;
-  const fp=fingerprint();
-  if(fp===null){ return; }                       // no live link: Refresh button / focus still work
-  if(fp!==lastFP){ lastFP=fp; reload(false); }
-},800);
-setInterval(()=>{ if(!state.busy && fingerprint()===null) reload(false); },4000);   // fallback storage readers
-
-let lastSig=null;
-function sigOf(all){ let m=0,l=0; all.forEach(n=>{ m+=(+n.modified||0); l+=(n.name?n.name.length:0)+(n.parentId?n.parentId.length:0)+(n.id?n.id.length:0); }); return all.length+':'+m+':'+l; }
-async function reload(announce){
-  const all=await loadNodes();
-  if(all && !announce && sigOf(all)===lastSig) return;      // nothing changed: don't redraw (a redraw mid-click would swallow the click)
-  if(!all){ block('Can’t reach BenOS files','BenExport couldn’t read your files. Try closing and reopening the app.'); return; }
-  $('#block').classList.remove('show');
-  index(all);
-  [...state.sel].forEach(id=>{ if(!byId.has(id)) state.sel.delete(id); });      // deleted files drop out of the selection
-  [...state.open].forEach(id=>{ if(!byId.has(id)) state.open.delete(id); });    // deleted folders forget their expanded state
-  lastFP=fingerprint(); lastSig=sigOf(all);
+$('#places').addEventListener('click', e => {
+  const b = e.target.closest('button[data-place]');
+  if(!b || state.busy) return;
+  state.place = b.dataset.place;
   render();
-  if(announce) setStatus('File list refreshed.','');
-}
-function block(t,p){ $('#blockT').textContent=t; $('#blockP').textContent=p; $('#block').classList.add('show'); }
-function setStatus(t,cls){ const s=$('#status'); s.textContent=t; s.className='status'+(cls?' '+cls:''); }
-function setProg(p){ const w=$('#prog'); w.style.display=p==null?'none':'block'; if(p!=null) w.firstElementChild.style.width=Math.round(p*100)+'%'; }
+});
 
-/* ---------- bytes + download ---------- */
-function bytesOf(n){
-  const c=n.content;
-  if(typeof c!=='string') return new Uint8Array(0);
-  if(c.slice(0,5)==='data:'){
-    const i=c.indexOf(','); const meta=c.slice(5,i), body=c.slice(i+1);
+$('#pvBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-conv]');
+  if(!b || state.busy || !state.pvId) return;
+  const n = byId.get(state.pvId);
+  if(!n) return;
+  const fmt = b.dataset.conv;
+  const mime = fmt === 'jpg' ? 'image/jpeg' : fmt === 'webp' ? 'image/webp' : 'image/png';
+  convertAndDownloadImage(n, mime, fmt);
+});
+
+$('#q').addEventListener('input', e => {
+  state.q = e.target.value.trim().toLowerCase();
+  $('#qClear').classList.toggle('hidden', !e.target.value.length);
+  render();
+});
+
+$('#qClear').addEventListener('click', () => {
+  $('#q').value = '';
+  state.q = '';
+  $('#qClear').classList.add('hidden');
+  $('#q').focus();
+  render();
+});
+
+$('#kind').addEventListener('change', e => { state.kind = e.target.value; render(); });
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; savePrefs(); render(); });
+
+$('#viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if(!b || state.busy) return;
+  state.view = b.dataset.v;
+  [...$('#viewSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  savePrefs();
+  render();
+});
+
+$('#expAll').addEventListener('click', () => {
+  const startRoot = (state.place !== 'all' && byId.has(state.place) && isDir(byId.get(state.place))) ? state.place : 'root';
+  const dirs = nodes.filter(n => isDir(n) && n.id !== startRoot && folderVisible(n));
+  const allOpen = dirs.length > 0 && dirs.every(d => state.open.has(d.id));
+  if(allOpen) dirs.forEach(d => state.open.delete(d.id));
+  else dirs.forEach(d => state.open.add(d.id));
+  render();
+});
+
+$('#selAll').addEventListener('click', () => {
+  if(state.busy) return;
+  const startRoot = (state.place !== 'all' && byId.has(state.place) && isDir(byId.get(state.place))) ? state.place : 'root';
+  const visible = state.view === 'flat'
+    ? nodes.filter(n => !isDir(n) && matches(n) && hasData(n))
+    : filesUnder(startRoot).filter(hasData);
+  visible.forEach(n => state.sel.add(n.id));
+  render();
+});
+
+$('#selNone').addEventListener('click', () => {
+  if(state.busy) return;
+  state.sel.clear();
+  render();
+});
+
+$('#mode').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]');
+  if(!b || state.busy) return;
+  state.mode = b.dataset.m;
+  [...$('#mode').children].forEach(x => x.classList.toggle('on', x === b));
+  updateSummary();
+});
+
+$('#optBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  $('#optPop').classList.toggle('hidden');
+});
+$('#optPop').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => $('#optPop').classList.add('hidden'));
+
+$('#optExt').addEventListener('change', e => { state.autoExt = e.target.checked; savePrefs(); });
+$('#optPrefix').addEventListener('change', e => { state.prefixDir = e.target.checked; savePrefs(); });
+
+$('#csvBtn').addEventListener('click', () => {
+  $('#optPop').classList.add('hidden');
+  const allFiles = nodes.filter(n => !isDir(n));
+  if(!allFiles.length){ setStatus('No files to list.', 'warn'); return; }
+  const csvEsc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = ['Name,Path,Type,MIME,Bytes,Modified'];
+  allFiles.forEach(n => {
+    const iso = n.modified ? new Date(n.modified).toISOString() : '';
+    lines.push([n.name, FSpath(n), kindOf(n), mimeOf(n), sizeOf(n), iso].map(csvEsc).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  saveBlob(blob, 'BenOS File Inventory.csv');
+  setStatus('Exported BenOS File Inventory.csv (' + allFiles.length + ' files).', 'ok');
+});
+
+$('#pvClose').addEventListener('click', closePreview);
+$('#pvDl').addEventListener('click', () => {
+  const n = state.pvId ? byId.get(state.pvId) : null;
+  if(n && hasData(n) && !state.busy) exportList([n]);
+});
+$('#pvCopy').addEventListener('click', () => {
+  if(!pvCopyText) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(pvCopyText).then(() => {
+        $('#pvCopy').textContent = 'Copied!';
+        setTimeout(() => { $('#pvCopy').textContent = 'Copy text'; }, 1400);
+      }).catch(() => {});
+    }
+  }catch(e){}
+});
+
+$('#cancelBtn').addEventListener('click', () => {
+  if(state.busy) state.cancel = true;
+});
+
+$('#refresh').addEventListener('click', () => {
+  const btn = $('#refresh');
+  btn.classList.remove('spin');
+  void btn.offsetWidth;
+  btn.classList.add('spin');
+  reload(true);
+});
+
+$('#retryBtn').addEventListener('click', () => {
+  state.demo = false;
+  $('#demoBanner').classList.add('hidden');
+  lastSig = null;
+  reload(true);
+});
+
+$('#demoBtn').addEventListener('click', () => {
+  state.demo = true;
+  $('#demoBanner').classList.remove('hidden');
+  lastSig = null;
+  reload(false);
+  setStatus('Showing sample workspace.', '');
+});
+
+$('#reconnectBtn').addEventListener('click', () => {
+  state.demo = false;
+  $('#demoBanner').classList.add('hidden');
+  lastSig = null;
+  reload(true);
+});
+
+window.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if(!$('#optPop').classList.contains('hidden')){ $('#optPop').classList.add('hidden'); return; }
+    if(state.pvId){ closePreview(); return; }
+  }
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f'){
+    e.preventDefault();
+    $('#q').focus();
+    $('#q').select();
+    return;
+  }
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && document.activeElement !== $('#q')){
+    e.preventDefault();
+    $('#selAll').click();
+  }
+});
+
+window.addEventListener('focus', () => { if(!state.busy && !state.demo) reload(false); });
+
+/* Live file-sync messages from BenOS Genesis launchHTMLApp */
+window.addEventListener('message', e => {
+  const d = e && e.data;
+  if(d && d.__benos && d.type === 'files' && Array.isArray(d.nodes) && !state.busy){
+    if(state.demo){
+      state.demo = false;
+      $('#demoBanner').classList.add('hidden');
+      lastSig = null;
+    }
+    reload(false);
+  }
+});
+
+function fingerprint(){
+  if(state.demo) return 'demo';
+  const f = getHostFS();
+  if(!f) return null;
+  let c = 0, m = 0, l = 0;
+  f.nodes.forEach(n => {
+    if(!n) return;
+    c++;
+    m += (+n.modified || 0);
+    l += (n.name ? n.name.length : 0) + (n.parentId ? n.parentId.length : 0);
+  });
+  return c + ':' + m + ':' + l;
+}
+
+let lastFP = null, lastSig = null;
+
+setInterval(() => {
+  if(state.busy || state.demo || document.hidden) return;
+  const fp = fingerprint();
+  if(fp === null) return;
+  if(fp !== lastFP){ lastFP = fp; reload(false); }
+}, 800);
+
+function sigOf(all){
+  let m = 0, l = 0;
+  all.forEach(n => {
+    if(!n) return;
+    m += (+n.modified || 0);
+    l += (n.name ? n.name.length : 0) + (n.parentId ? n.parentId.length : 0) + (n.id ? n.id.length : 0);
+  });
+  return (state.demo ? 'D:' : 'L:') + all.length + ':' + m + ':' + l;
+}
+
+async function reload(announce){
+  let all = await loadNodes();
+  if(!all && !state.demo){
+    await wait(120);
+    all = await loadNodes();
+  }
+  /* In BenStudio's Live Preview or standalone browser outside BenOS, auto-open Sample Workspace instead of blocking */
+  if(!all && !state.demo && !announce && (inBenStudioPreview || !inGenesisAppWindow)){
+    state.demo = true;
+    $('#demoText').innerHTML = inBenStudioPreview
+      ? '<b>BenStudio Preview:</b> Showing sample files (live BenOS files load automatically when opened from Applications).'
+      : '<b>Standalone Preview:</b> Showing sample files (open inside BenOS Genesis to export your BenOS files).';
+    $('#demoBanner').classList.remove('hidden');
+    all = await loadNodes();
+  }
+  if(all && !announce && sigOf(all) === lastSig) return;
+  if(!all){
+    block(
+      'Can’t reach BenOS files',
+      'BenExport couldn’t read your BenOS account’s files. Make sure file access is allowed for BenExport.'
+    );
+    return;
+  }
+  $('#block').classList.remove('show');
+  const firstLoad = lastSig === null;
+  index(all);
+  [...state.sel].forEach(id => { if(!byId.has(id)) state.sel.delete(id); });
+  [...state.open].forEach(id => { if(!byId.has(id)) state.open.delete(id); });
+
+  if(firstLoad){
+    ['desktop','documents','downloads','pictures','music-folder'].forEach(id => {
+      if(byId.has(id) && (byParent.get(id) || []).length > 0) state.open.add(id);
+    });
+  }
+
+  lastFP = fingerprint();
+  lastSig = sigOf(all);
+  render();
+  if(announce) setStatus('File list refreshed.', '');
+}
+
+function block(t, p){
+  $('#blockT').textContent = t;
+  $('#blockP').textContent = p;
+  $('#block').classList.add('show');
+}
+
+function setStatus(t, cls){
+  const s = $('#status');
+  s.textContent = t;
+  s.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function setProg(p){
+  const w = $('#prog');
+  w.style.display = p == null ? 'none' : 'block';
+  if(p != null) w.firstElementChild.style.width = Math.max(0, Math.min(100, Math.round(p * 100))) + '%';
+}
+
+/* ---------- Chunked Async Bytes, MIME & BenOS Genesis Download Bridge ---------- */
+const tick = () => new Promise(r => setTimeout(r, 0));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const safe = s => String(s || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+$/, '_') || '_';
+
+function mimeOf(n){
+  if(n.mime && typeof n.mime === 'string') return n.mime;
+  if(typeof n.content === 'string' && n.content.slice(0, 5) === 'data:'){
+    const m = /^data:([^;,]+)/i.exec(n.content);
+    if(m && m[1]) return m[1];
+  }
+  const map = {
+    txt:'text/plain', md:'text/markdown', markdown:'text/markdown',
+    html:'text/html', htm:'text/html', css:'text/css', js:'text/javascript',
+    json:'application/json', csv:'text/csv', xml:'application/xml',
+    png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif',
+    webp:'image/webp', svg:'image/svg+xml', bmp:'image/bmp',
+    mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', m4a:'audio/mp4',
+    mp4:'video/mp4', webm:'video/webm', pdf:'application/pdf'
+  };
+  if(n.type === 'app') return 'text/html';
+  return map[ext(n.name)] || 'application/octet-stream';
+}
+
+function exportFilenameOf(n, forFlatSeparate){
+  let nm = safe(n.name);
+  if(state.autoExt && !ext(nm)){
+    const mime = mimeOf(n).toLowerCase();
+    const fallbackExt =
+      (n.type === 'app' || mime === 'text/html') ? '.html' :
+      mime === 'text/markdown' ? '.md' :
+      mime === 'application/json' ? '.json' :
+      mime === 'text/csv' ? '.csv' :
+      (mime.indexOf('text/') === 0 || n.kind === 'txt') ? '.txt' :
+      mime === 'image/png' ? '.png' :
+      mime === 'image/jpeg' ? '.jpg' :
+      mime === 'image/gif' ? '.gif' :
+      mime === 'image/webp' ? '.webp' :
+      mime === 'image/svg+xml' ? '.svg' :
+      mime === 'audio/mpeg' ? '.mp3' :
+      mime === 'audio/wav' ? '.wav' :
+      mime === 'video/mp4' ? '.mp4' :
+      mime === 'application/pdf' ? '.pdf' : '';
+    if(fallbackExt) nm += fallbackExt;
+  }
+  if(forFlatSeparate && state.prefixDir){
+    const full = FSpath(n);
+    const slash = full.lastIndexOf('/');
+    if(slash > 0){
+      const folderPrefix = full.slice(0, slash).split('/').map(safe).join(' - ');
+      nm = folderPrefix + ' - ' + nm;
+    }
+  }
+  return nm;
+}
+
+/* Chunked async base64 decoding keeps tasks well below BenOS Genesis's 3000ms loop guard */
+async function bytesOfAsync(n){
+  const c = n.content;
+  if(typeof c !== 'string') return new Uint8Array(0);
+  if(c.slice(0, 5) === 'data:'){
+    const i = c.indexOf(',');
+    if(i < 0) return new Uint8Array(0);
+    const meta = c.slice(5, i), body = c.slice(i + 1);
     if(/;base64/i.test(meta)){
-      const bin=atob(body); const u=new Uint8Array(bin.length);
-      for(let k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+      const clean = (body.indexOf('\n') >= 0 || body.indexOf(' ') >= 0) ? body.replace(/\s+/g, '') : body;
+      const bin = atob(clean);
+      const len = bin.length;
+      const u = new Uint8Array(len);
+      const CHUNK = 524288;
+      for(let offset = 0; offset < len; offset += CHUNK){
+        const end = Math.min(len, offset + CHUNK);
+        for(let k = offset; k < end; k++) u[k] = bin.charCodeAt(k);
+        if(end < len) await tick();
+      }
       return u;
     }
     return new TextEncoder().encode(decodeURIComponent(body));
   }
   return new TextEncoder().encode(c);
 }
-function mimeOf(n){
-  if(n.mime) return n.mime;
-  const m={txt:'text/plain',html:'text/html',htm:'text/html',json:'application/json',csv:'text/csv',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',wav:'audio/wav',mp4:'video/mp4',pdf:'application/pdf'};
-  return m[ext(n.name)]||'application/octet-stream';
-}
-function saveBlob(blob,name){
-  let P=window;
-  try{ if(parent && parent.document && parent.URL) P=parent; }catch(e){}   // BenOS itself starts the download (sandboxed frames can't)
-  const url=P.URL.createObjectURL(blob);
-  const a=P.document.createElement('a'); a.href=url; a.download=name; a.style.display='none';
-  P.document.body.appendChild(a); a.click();
-  setTimeout(()=>{ try{ a.remove(); P.URL.revokeObjectURL(url); }catch(_){} },120000);
-}
-const tick=()=>new Promise(r=>setTimeout(r,0));
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const safe=s=>String(s).replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+$/,'_')||'_';
 
-/* ---------- minimal ZIP writer (no compression, UTF-8 names) ---------- */
-const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
-function crc32(u){ let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
-function dosTime(d){ return {t:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), d:(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())}; }
-function zipBuilder(){
-  const parts=[], central=[]; let offset=0, count=0; const enc=new TextEncoder();
+/* Saves via direct postMessage in BenOS Genesis launchHTMLApp (bypassing opaque-origin blob fetch issues),
+   with seamless fallbacks to BenOS.save(), classic same-origin parent.document, and standalone browser download. */
+function saveBlob(blob, name){
+  const cleanName = String(name || 'download').slice(0, 180);
+  if(inGenesisAppWindow){
+    try{
+      parent.postMessage({__benos:1, type:'download', name:cleanName, blob:blob}, '*');
+      return;
+    }catch(e){}
+  }
+  if(window.BenOS && typeof window.BenOS.save === 'function' && !inBenStudioPreview){
+    try{
+      if(window.BenOS.save(cleanName, blob)) return;
+    }catch(e){}
+  }
+  let P = window;
+  try{
+    if(parent && parent !== window && parent.document && parent.URL && typeof parent.URL.createObjectURL === 'function'){
+      P = parent;
+    }
+  }catch(e){}
+  const url = P.URL.createObjectURL(blob);
+  const a = P.document.createElement('a');
+  a.href = url;
+  a.setAttribute('download', cleanName);
+  a.download = cleanName;
+  a.style.display = 'none';
+  (P.document.body || P.document.documentElement).appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try{ a.remove(); }catch(_){}
+    try{ P.URL.revokeObjectURL(url); }catch(_){}
+  }, 120000);
+}
+
+/* ---------- ZIP Writer (DEFLATE via CompressionStream + STORE fallback) ---------- */
+const CRC = (() => {
+  const t = new Uint32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+async function crc32Async(u){
+  let c = 0xFFFFFFFF;
+  const len = u.length, CHUNK = 1048576;
+  for(let offset = 0; offset < len; offset += CHUNK){
+    const end = Math.min(len, offset + CHUNK);
+    for(let i = offset; i < end; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8);
+    if(end < len) await tick();
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+const ALREADY_COMPRESSED = new Set(['png','jpg','jpeg','gif','webp','mp3','m4a','aac','ogg','flac','mp4','webm','mov','zip','gz','7z','pdf']);
+
+async function maybeDeflate(u, fileName){
+  if(typeof CompressionStream === 'undefined' || u.length < 160 || u.length > 20 * 1048576) return null;
+  if(ALREADY_COMPRESSED.has(ext(fileName))) return null;
+  try{
+    const cs = new CompressionStream('deflate-raw');
+    const writer = cs.writable.getWriter();
+    writer.write(u);
+    writer.close();
+    const reader = cs.readable.getReader();
+    const chunks = [];
+    let total = 0, reading = true;
+    while(reading){
+      const r = await reader.read();
+      if(r.done){
+        reading = false;
+      }else{
+        chunks.push(r.value);
+        total += r.value.byteLength;
+      }
+    }
+    if(total >= u.length) return null;
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for(const ch of chunks){ out.set(ch, pos); pos += ch.byteLength; }
+    return out;
+  }catch(e){ return null; }
+}
+
+function dosTime(d){
+  const yr = Math.max(1980, d.getFullYear());
   return {
-    add(path,data,date){
-      const name=enc.encode(path), crc=crc32(data), dt=dosTime(date||new Date());
-      const h=new DataView(new ArrayBuffer(30));
-      h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
-      h.setUint16(10,dt.t,true); h.setUint16(12,dt.d,true); h.setUint32(14,crc,true);
-      h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,name.length,true); h.setUint16(28,0,true);
-      parts.push(h.buffer,name,data);
-      const c=new DataView(new ArrayBuffer(46));
-      c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
-      c.setUint16(12,dt.t,true); c.setUint16(14,dt.d,true); c.setUint32(16,crc,true);
-      c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,name.length,true);
-      c.setUint16(30,0,true); c.setUint16(32,0,true); c.setUint16(34,0,true); c.setUint16(36,0,true); c.setUint32(38,0,true); c.setUint32(42,offset,true);
-      central.push(c.buffer,name);
-      offset+=30+name.length+data.length; count++;
-    },
-    finish(){
-      let size=0; central.forEach(b=>size+=b.byteLength!==undefined?b.byteLength:b.length);
-      const e=new DataView(new ArrayBuffer(22));
-      e.setUint32(0,0x06054b50,true); e.setUint16(4,0,true); e.setUint16(6,0,true);
-      e.setUint16(8,count,true); e.setUint16(10,count,true); e.setUint32(12,size,true); e.setUint32(16,offset,true); e.setUint16(20,0,true);
-      return new Blob([...parts,...central,e.buffer],{type:'application/zip'});
-    },
-    get count(){ return count; }, get bytes(){ return offset; }
+    t: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    d: ((yr - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
   };
 }
 
-/* ---------- export ---------- */
-async function doExport(){
-  const list=selectedNodes().filter(hasData);
-  if(!list.length||state.busy) return;
-  state.busy=true; updateSummary(); setProg(0); setStatus('Preparing…','');
-  const failed=[]; let done=0, totalBytes=0;
+function zipBuilder(){
+  const parts = [], central = [];
+  let offset = 0, count = 0;
+  const enc = new TextEncoder();
+  return {
+    async add(path, rawData, date){
+      const name = enc.encode(path);
+      const crc = await crc32Async(rawData);
+      const deflated = await maybeDeflate(rawData, path);
+      const method = deflated ? 8 : 0;
+      const body = deflated || rawData;
+      const dt = dosTime(date && !isNaN(date.getTime()) ? date : new Date());
+
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true);
+      h.setUint16(4, 20, true);
+      h.setUint16(6, 0x0800, true);
+      h.setUint16(8, method, true);
+      h.setUint16(10, dt.t, true);
+      h.setUint16(12, dt.d, true);
+      h.setUint32(14, crc, true);
+      h.setUint32(18, body.length, true);
+      h.setUint32(22, rawData.length, true);
+      h.setUint16(26, name.length, true);
+      h.setUint16(28, 0, true);
+      parts.push(h.buffer, name, body);
+
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true);
+      c.setUint16(4, 20, true);
+      c.setUint16(6, 20, true);
+      c.setUint16(8, 0x0800, true);
+      c.setUint16(10, method, true);
+      c.setUint16(12, dt.t, true);
+      c.setUint16(14, dt.d, true);
+      c.setUint32(16, crc, true);
+      c.setUint32(20, body.length, true);
+      c.setUint32(24, rawData.length, true);
+      c.setUint16(28, name.length, true);
+      c.setUint16(30, 0, true);
+      c.setUint16(32, 0, true);
+      c.setUint16(34, 0, true);
+      c.setUint16(36, 0, true);
+      c.setUint32(38, 0, true);
+      c.setUint32(42, offset, true);
+      central.push(c.buffer, name);
+
+      offset += 30 + name.length + body.length;
+      count++;
+    },
+    finish(){
+      let size = 0;
+      central.forEach(b => { size += b.byteLength !== undefined ? b.byteLength : b.length; });
+      const e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true);
+      e.setUint16(4, 0, true);
+      e.setUint16(6, 0, true);
+      e.setUint16(8, count, true);
+      e.setUint16(10, count, true);
+      e.setUint32(12, size, true);
+      e.setUint32(16, offset, true);
+      e.setUint16(20, 0, true);
+      return new Blob([...parts, ...central, e.buffer], {type:'application/zip'});
+    },
+    get count(){ return count; },
+    get bytes(){ return offset; }
+  };
+}
+
+/* ---------- Export Runner ---------- */
+function uniquePath(path, used){
+  if(!used.has(path.toLowerCase())){
+    used.add(path.toLowerCase());
+    return path;
+  }
+  const slash = path.lastIndexOf('/');
+  const dot = path.lastIndexOf('.');
+  const base = dot > slash + 1 ? path.slice(0, dot) : path;
+  const e = dot > slash + 1 ? path.slice(dot) : '';
+  let k = 2;
+  while(used.has((base + ' (' + k + ')' + e).toLowerCase())) k++;
+  const out = base + ' (' + k + ')' + e;
+  used.add(out.toLowerCase());
+  return out;
+}
+
+async function exportList(list, forceMode){
+  const items = (list || []).filter(hasData);
+  if(!items.length || state.busy) return;
+  const delivery = forceMode || state.mode;
+
+  state.busy = true;
+  state.cancel = false;
+  if(items.length > 1) $('#cancelBtn').classList.remove('hidden');
+  updateSummary();
+  setProg(0);
+  setStatus('Preparing…', '');
+
+  const failed = [];
+  let done = 0, totalBytes = 0;
+
   try{
-    if(state.mode==='zip'){
-      if(list.length>65000) throw new Error('That’s too many files for one ZIP. Export in smaller batches.');
-      const z=zipBuilder(); const used=new Set();
-      for(const n of list){
-        let path=FSpath(n).split('/').map(safe).join('/');
-        if(used.has(path.toLowerCase())){
-          const i=path.lastIndexOf('.'); const base=i>path.lastIndexOf('/')+1?path.slice(0,i):path, e=i>path.lastIndexOf('/')+1?path.slice(i):'';
-          let k=2; while(used.has((base+' ('+k+')'+e).toLowerCase())) k++; path=base+' ('+k+')'+e;
+    if(delivery === 'zip'){
+      if(items.length > 65000) throw new Error('Too many files for one ZIP. Export in smaller batches.');
+      const z = zipBuilder();
+      const used = new Set();
+      for(const n of items){
+        if(state.cancel) throw new Error('Export cancelled.');
+        const segs = FSpath(n).split('/').map(safe);
+        segs[segs.length - 1] = exportFilenameOf(n, false);
+        const path = uniquePath(segs.join('/'), used);
+        try{
+          const u = await bytesOfAsync(n);
+          await z.add(path, u, n.modified ? new Date(n.modified) : new Date());
+          totalBytes += u.length;
+        }catch(err){
+          failed.push(n.name);
         }
-        used.add(path.toLowerCase());
-        try{ const u=bytesOf(n); z.add(path,u,n.modified?new Date(n.modified):new Date()); totalBytes+=u.length; }
-        catch(err){ failed.push(n.name); }
-        done++; setProg(done/list.length*0.95); setStatus('Packing '+done+' of '+list.length+'…','');
-        if(done%4===0) await tick();
+        done++;
+        setProg((done / items.length) * 0.95);
+        setStatus('Packing ' + done + ' of ' + items.length + ': ' + n.name + '…', '');
+        await tick();
       }
-      if(z.bytes>4e9) throw new Error('The ZIP would be larger than 4 GB. Export in smaller batches.');
+      if(z.bytes > 4e9) throw new Error('The ZIP would exceed 4 GB. Export in smaller batches.');
       if(!z.count) throw new Error('None of the selected files could be read.');
-      const d=new Date(), stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      saveBlob(z.finish(),'BenOS Export '+stamp+'.zip');
+      const d = new Date();
+      const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      saveBlob(z.finish(), 'BenOS Export ' + stamp + '.zip');
       setProg(1);
     }else{
-      const used=new Set();
-      for(const n of list){
+      const used = new Set();
+      for(const n of items){
+        if(state.cancel) break;
         try{
-          const u=bytesOf(n); let name=safe(n.name);
-          if(used.has(name.toLowerCase())){
-            const i=name.lastIndexOf('.'); const base=i>0?name.slice(0,i):name, e=i>0?name.slice(i):''; let k=2;
-            while(used.has((base+' ('+k+')'+e).toLowerCase())) k++; name=base+' ('+k+')'+e;
-          }
-          used.add(name.toLowerCase());
-          saveBlob(new Blob([u],{type:mimeOf(n)}),name); totalBytes+=u.length;
-        }catch(err){ failed.push(n.name); }
-        done++; setProg(done/list.length); setStatus('Sending '+done+' of '+list.length+'…','');
-        await wait(350);      // small gap so the browser accepts every download
+          const u = await bytesOfAsync(n);
+          const name = uniquePath(exportFilenameOf(n, true), used);
+          saveBlob(new Blob([u], {type:mimeOf(n)}), name);
+          totalBytes += u.length;
+        }catch(err){
+          failed.push(n.name);
+        }
+        done++;
+        setProg(done / items.length);
+        setStatus('Sending ' + done + ' of ' + items.length + ': ' + n.name + '…', '');
+        if(done < items.length) await wait(320); // Paced above BenOS Genesis's 120ms download throttle
       }
     }
-    const okN=list.length-failed.length;
-    if(failed.length) setStatus('Exported '+okN+' file'+(okN===1?'':'s')+' ('+fmtSize(totalBytes)+'). Couldn’t read: '+failed.slice(0,3).join(', ')+(failed.length>3?' and '+(failed.length-3)+' more':'')+'.','warn');
-    else setStatus('Done. '+okN+' file'+(okN===1?'':'s')+' ('+fmtSize(totalBytes)+') sent to your computer. Check your Downloads folder.','ok');
-  }catch(err){
-    setProg(null); setStatus((err&&err.message)||'Export failed.','err');
-  }
-  setTimeout(()=>setProg(null),1200);
-  state.busy=false; updateSummary();
-}
-$('#go').onclick=doExport;
 
-/* follow the BenOS light/dark appearance (the bridge also sets data-benos-theme for us) */
-window.addEventListener('benos-theme',()=>{});
+    const okN = done - failed.length;
+    if(state.cancel){
+      setStatus('Stopped after sending ' + okN + ' of ' + items.length + ' files (' + fmtSize(totalBytes) + ').', 'warn');
+    }else if(failed.length){
+      setStatus(
+        'Exported ' + okN + ' file' + (okN === 1 ? '' : 's') + ' (' + fmtSize(totalBytes) + '). Couldn’t read: ' +
+        failed.slice(0, 3).join(', ') + (failed.length > 3 ? ' and ' + (failed.length - 3) + ' more' : '') + '.',
+        'warn'
+      );
+    }else if(inBenStudioPreview){
+      setStatus('Preview check passed for ' + okN + ' file' + (okN === 1 ? '' : 's') + ' (' + fmtSize(totalBytes) + '). Open from Applications to download to your computer.', 'ok');
+    }else{
+      const msg = okN + ' file' + (okN === 1 ? '' : 's') + ' (' + fmtSize(totalBytes) + ') sent to your computer.';
+      setStatus('Done. ' + msg + ' Check your Downloads folder.', 'ok');
+      notifyOS('Export complete', msg);
+    }
+  }catch(err){
+    setProg(null);
+    setStatus((err && err.message) || 'Export failed.', state.cancel ? 'warn' : 'err');
+  }
+
+  $('#cancelBtn').classList.add('hidden');
+  setTimeout(() => setProg(null), 1200);
+  state.busy = false;
+  state.cancel = false;
+  updateSummary();
+}
+
+$('#go').addEventListener('click', () => exportList(selectedNodes()));
 
 reload(false);
 })();
