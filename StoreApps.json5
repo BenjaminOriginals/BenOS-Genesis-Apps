@@ -24,7 +24,7 @@
     id:'com.benjaminoriginals.flappy', name:'Flappy', developer:'Benjamin Originals', verified:true, category:'Games',
     tagline:'A bird, some pipes, and a lot of fun!',
     description:'Flappy is a simple yet addictive game where you control a bird and navigate it through a series of pipes. Tap or press space to flap and avoid the moving pipes to achieve the highest score possible! Cool features:\n- 6 difficulty levels\n- Record of most recent scores and best score for each difficulty\n- Endless gameplay\n- Responsive design for all devices\n- Smooth animations',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczPhqrLl5NILv25mZLSaReccb17yh_jNF3yHOvk1gA6fpqch5MpDkgD6zB8SFcOmDWJj6ZniupBmtl6rGWT7wQkDUtxSVtPMcDaEQdw4SG-twXGvDkhwgkAXRNtB4AMcgF2Sl9I0Smy-gnRgaVjq5mO2=w602-h546-c', color:'#0a84ff', price:'Free', age:'4+', version:'6.0', featured:true,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPhqrLl5NILv25mZLSaReccb17yh_jNF3yHOvk1gA6fpqch5MpDkgD6zB8SFcOmDWJj6ZniupBmtl6rGWT7wQkDUtxSVtPMcDaEQdw4SG-twXGvDkhwgkAXRNtB4AMcgF2Sl9I0Smy-gnRgaVjq5mO2=w602-h546-c', color:'#0a84ff', price:'Free', age:'4+', version:'6.5', featured:true,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Flappy.html', branch:'main'}
   },
   {
