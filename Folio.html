@@ -267,10 +267,11 @@ kbd {
   max-width: none; width: 100%; border-radius: 18px 18px 0 0;
   padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
   animation: up .2s cubic-bezier(.2,.8,.2,1);
-  max-height: 75vh;
+  max-height: 85vh;
 }
 .menu.as-sheet::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line2); margin: 2px auto 8px; }
 .menu.as-sheet .mi { min-height: 46px; font-size: 15px; }
+@media (hover: none) { .menu .mi .k { display: none; } }
 @keyframes up { from { transform: translateY(40px); opacity: .4; } }
 
 .modal-wrap { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--scrim); animation: fade .15s; }
@@ -414,6 +415,7 @@ textarea.inp { height: auto; padding: 10px 12px; resize: vertical; line-height: 
 .store-card .acts { display: flex; gap: 6px; margin-top: 10px; }
 .store-card .acts button { font-size: 12.5px; font-weight: 600; color: var(--a-text); padding: 4px 6px; border-radius: 6px; margin-left: -6px; }
 .store-card .acts button:hover { background: var(--a-soft); }
+@media (pointer: coarse) { .store-card .acts button { min-height: 40px; padding: 4px 10px; margin-left: -10px; } }
 
 .home-main { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
 .home-inner { max-width: 1180px; margin: 0 auto; padding: 22px 28px calc(60px + env(safe-area-inset-bottom)); }
@@ -459,6 +461,7 @@ textarea.inp { height: auto; padding: 10px 12px; resize: vertical; line-height: 
 .fcard .nm { font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fcard .when { font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fcard .icon-btn { width: 32px; height: 32px; border-radius: 8px; }
+@media (pointer: coarse) { .fcard .icon-btn { position: relative; } .fcard .icon-btn::after { content: ""; position: absolute; inset: -6px; } .btn.sm { min-height: 40px; } }
 .fcard .icon-btn svg { width: 18px; height: 18px; }
 .fcard .star-on { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--card); color: var(--gold); box-shadow: var(--shadow); }
 .fcard .star-on svg { width: 16px; height: 16px; fill: currentColor; }
@@ -874,9 +877,10 @@ textarea.inp { height: auto; padding: 10px 12px; resize: vertical; line-height: 
 }
 @media (max-width: 640px) {
   .sl-main { flex-direction: column-reverse; }
+  .sl-work { min-height: 0; }
   .sl-rail {
-    width: auto; height: 86px; display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden;
-    padding: 8px 10px; border-right: 0; border-top: 1px solid var(--line);
+    width: auto; height: calc(86px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--line);
   }
   .sl-th { width: 112px; flex: none; margin: 0; padding: 2px; }
   .sl-th .n { display: none; }
@@ -912,6 +916,15 @@ textarea.inp { height: auto; padding: 10px 12px; resize: vertical; line-height: 
   .top .file-head { gap: 6px; }
   .top .file-head .ft { display: none; }
 }
+
+/* Phones: the bar at the bottom of each editor clears the Back and Home buttons */
+@media (max-width: 1000px) {
+  .sh-tabs { height: calc(42px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+  #dCount { padding-bottom: 0; }
+  .status:has(#dCount) { height: calc(28px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+}
+@media (min-width: 641px) { .status:has(#pStatus) { height: calc(28px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; } .sl-rail { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } }
+@media (pointer: coarse) { .status button { min-height: 28px; position: relative; } .status button::after { content: ""; position: absolute; inset: -8px 0 -4px; } }
 
 /* ---------- Print ---------- */
 #print { display: none; }
@@ -962,6 +975,7 @@ function isMac() { return /Mac|iPhone|iPad/.test(navigator.platform || navigator
 function mod(e) { return isMac() ? e.metaKey : e.ctrlKey; }
 var MODK = isMac() ? '⌘' : 'Ctrl';
 function narrow() { return W.innerWidth <= 640; }
+var TAP = W.matchMedia && W.matchMedia('(hover: none)').matches ? 'Tap' : 'Click';
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
 /* ---------- Icons ---------- */
@@ -5214,15 +5228,15 @@ var Layouts = (function () {
   function t(o) { o.t = 'text'; o.id = uid(); return o; }
   var L = {
     title: { name: 'Title', els: function () { return [
-      t({ role: 'title', x: 140, y: 250, w: 1320, h: 230, size: 104, al: 'c', va: 'b', ph: 'Click to add a title', html: '' }),
+      t({ role: 'title', x: 140, y: 250, w: 1320, h: 230, size: 104, al: 'c', va: 'b', ph: TAP + ' to add a title', html: '' }),
       t({ role: 'sub', x: 240, y: 510, w: 1120, h: 110, size: 40, al: 'c', ph: 'Add a subtitle', html: '' })]; } },
     content: { name: 'Title and text', els: function () { return [
-      t({ role: 'title', x: 110, y: 70, w: 1380, h: 130, size: 66, va: 'm', ph: 'Click to add a title', html: '' }),
-      t({ role: 'body', x: 110, y: 230, w: 1380, h: 590, size: 40, bul: true, ph: 'Click to add text', html: '' })]; } },
+      t({ role: 'title', x: 110, y: 70, w: 1380, h: 130, size: 66, va: 'm', ph: TAP + ' to add a title', html: '' }),
+      t({ role: 'body', x: 110, y: 230, w: 1380, h: 590, size: 40, bul: true, ph: TAP + ' to add text', html: '' })]; } },
     two: { name: 'Two columns', els: function () { return [
-      t({ role: 'title', x: 110, y: 70, w: 1380, h: 130, size: 66, va: 'm', ph: 'Click to add a title', html: '' }),
-      t({ role: 'body', x: 110, y: 230, w: 670, h: 590, size: 36, bul: true, ph: 'Click to add text', html: '' }),
-      t({ role: 'body', x: 820, y: 230, w: 670, h: 590, size: 36, bul: true, ph: 'Click to add text', html: '' })]; } },
+      t({ role: 'title', x: 110, y: 70, w: 1380, h: 130, size: 66, va: 'm', ph: TAP + ' to add a title', html: '' }),
+      t({ role: 'body', x: 110, y: 230, w: 670, h: 590, size: 36, bul: true, ph: TAP + ' to add text', html: '' }),
+      t({ role: 'body', x: 820, y: 230, w: 670, h: 590, size: 36, bul: true, ph: TAP + ' to add text', html: '' })]; } },
     section: { name: 'Section', els: function () { return [
       { t: 'shape', id: uid(), shape: 'rect', x: 140, y: 318, w: 110, h: 14, fill: 'accent' },
       t({ role: 'title', x: 128, y: 350, w: 1340, h: 220, size: 112, va: 't', ph: 'Section title', html: '' }),
@@ -5369,7 +5383,7 @@ Editors.deck = (function () {
     ctx = context; content = normalize(c); T = themeOf(content.theme);
     cur = 0; sel = []; editing = null; drag = null; railCache = [];
     hist.reset(snap()); updUndo();
-    var showNotes = Store.settings().notes !== false && !narrow();
+    var showNotes = Store.settings().notes !== false && !narrow() && window.innerHeight >= 480;     // on a phone held sideways the slide needs the room
     notesWrap.hidden = !showNotes; $('pNotesBtn').classList.toggle('on', showNotes);
     fit(); railScale(); renderRail(true); renderStage(); syncTb();
     setTimeout(function () { canvas.focus({ preventScroll: true }); }, 30);
@@ -6201,7 +6215,7 @@ Editors.deck = (function () {
     if (n >= pr.deck.slides.length) {
       if (qs('.pr-end', presentEl)) { closePresent(); return; }
       var st = qs('.pr-stage', presentEl);
-      st.innerHTML = '<div class="sl-render in pr-end" style="background:#000;color:#9893AD;display:grid;place-items:center;font:500 44px var(--font)">End of presentation. Click to exit.</div>';
+      st.innerHTML = '<div class="sl-render in pr-end" style="background:#000;color:#9893AD;display:grid;place-items:center;font:500 44px var(--font)">End of presentation. ' + TAP + ' to exit.</div>';
       pr.i = pr.deck.slides.length;
       return;
     }
@@ -6681,9 +6695,9 @@ var App = (function () {
       { sep: true }
     ].concat(Exports.items(f, content)).concat([
       { sep: true },
-      { label: 'Keyboard shortcuts', icon: 'keyboard', k: '?', fn: help },
+      TAP === 'Tap' ? null : { label: 'Keyboard shortcuts', icon: 'keyboard', k: '?', fn: help },
       { label: 'Move to trash', icon: 'trash', danger: true, fn: function () { trash(f.id); } }
-    ]);
+    ]).filter(Boolean);
     openMenu($('fileMore'), items, { align: 'right' });
   }
 
@@ -6890,7 +6904,7 @@ var App = (function () {
   }
   function about() {
     var b = el('div', 'about');
-    b.innerHTML = '<div class="about-head">' + LOGO + '<div><b>Folio</b><span>Version 1.0 · by Claude</span></div></div>' +
+    b.innerHTML = '<div class="about-head">' + LOGO + '<div><b>Folio</b><span>Version 1.0.1 · by Claude</span></div></div>' +
       '<p>Documents, spreadsheets and presentations in one app, made for BenOS Genesis.</p>' +
       '<ul><li>Your files stay in Folio\'s own storage on this device. Nothing is sent anywhere.</li><li>Folio works offline. Fonts load from the web when you\'re online.</li><li>Back up now and then, since clearing Folio\'s data removes your files.</li></ul>' +
       '<p class="muted">' + Store.files().filter(function (f) { return !f.trashed; }).length + ' files · ' + fmtBytes(Store.usage()) + ' of 2 MB used' + (Store.settings().lastBackup ? ' · last backup ' + fmtWhen(Store.settings().lastBackup).replace(/^(Today|Yesterday|Just)/, function (s) { return s.toLowerCase(); }) : '') + '</p>';

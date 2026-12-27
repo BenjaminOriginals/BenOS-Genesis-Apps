@@ -40,7 +40,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--a1);ba
 .wrap{--gut:clamp(16px,4cqw,48px);max-width:var(--wrap-max, 1440px);margin:0 auto;padding-inline:var(--gut)}
 
 /* header */
-.top{position:sticky;top:0;z-index:20;background:rgba(5,5,11,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(5,5,11,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
 .logo-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#05050b}
@@ -340,7 +340,11 @@ body.quiet .sec.rv:not(.in){opacity:1;transform:none}
 .row{padding:6px;margin:-6px;border-radius:14px;transition:background .2s}
 .row:hover{background:rgba(255,255,255,.05)}
 .foot{background:linear-gradient(180deg,transparent,rgba(255,255,255,.02))}
-@media (max-width:760px){#toast{bottom:96px}}
+@media (max-width:760px){#toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media (pointer:coarse){.hint.keys{display:none}}
+@media (max-width:640px){dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);margin-top:calc(env(safe-area-inset-top,0px) + 8px)!important;overscroll-behavior:contain}}
+@media (pointer:coarse){.sec-a a,.logo{position:relative}.sec-a a::after,.logo::after{content:"";position:absolute;inset:-10px -6px}.sec-a button{min-width:40px;min-height:40px}}
+@media (pointer:coarse) and (max-width:520px){.top .ibtn{width:40px;height:40px}.top .idbtn{height:40px}}
 @container app (max-width:980px){.hero-art{display:none}}
 @container app (max-width:760px){
   .tabbar{margin:0 12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:22px;padding:5px;box-shadow:0 20px 40px -14px rgba(0,0,0,.85)}
@@ -1058,7 +1062,7 @@ views.shorts=function(arg){
   view.innerHTML='<div class="wrap shorts"><div class="sh-main"><div class="sh-stage"><div class="player" id="player"></div><div class="p-err" id="perr" hidden></div></div>'
    +'<div class="sh-ctl"><button class="ibtn lg" data-sh="-1" aria-label="Previous Short">'+ic('up')+'</button><button class="ibtn lg" data-sh="1" aria-label="Next Short">'+ic('down')+'</button><span id="sh-save"></span>'
    +'<a class="ibtn lg" id="sh-yt" target="_blank" rel="noopener" aria-label="Open on YouTube" href="'+CHANNEL_URL+'/shorts">'+ic('ext')+'</a></div></div>'
-   +'<div class="sh-side"><p class="kick">Short form</p><h1>Quick <em>hits.</em></h1><p class="lead" id="sh-t">'+(feed?'Playing the latest Shorts live from the channel.':'')+'</p><p class="hint">Use ↑ ↓ or J / K to switch Shorts.</p>'
+   +'<div class="sh-side"><p class="kick">Short form</p><h1>Quick <em>hits.</em></h1><p class="lead" id="sh-t">'+(feed?'Playing the latest Shorts live from the channel.':'')+'</p><p class="hint keys">Use ↑ ↓ or J / K to switch Shorts.</p>'
    +(feed?'':'<div class="sh-list">'+list.map(function(s,i){ return '<button class="sh-row" data-shi="'+i+'"><div class="t">'+thumb(s,'max')+'</div><span>'+esc(s.title)+'</span></button>'; }).join('')+'</div>')
    +'</div></div>';
   var me=cur={};

@@ -2,27 +2,199 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Simple Present</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        primary: '#3b82f6', // Blue-500 for a more standard SaaS feel
-                        primaryHover: '#2563eb', // Blue-600
-                        canvas: '#f3f4f6',
-                        surface: '#ffffff',
-                    }
-                }
-            }
-        }
-    </script>
+    <style>
+        /* Tailwind v3 preflight for the elements in this document */
+        *,::before,::after { box-sizing:border-box; border:0 solid #e5e7eb }
+        ::before,::after { --tw-content:'' }
+        html { line-height:1.5; -webkit-text-size-adjust:100%; tab-size:4; font-family:Inter,sans-serif; font-feature-settings:normal; font-variation-settings:normal; -webkit-tap-highlight-color:transparent }
+        body { margin:0; line-height:inherit }
+        h1,h2,h3,p { margin:0 }
+        h1,h2,h3 { font-size:inherit; font-weight:inherit }
+        b,strong { font-weight:bolder }
+        button,input,select,textarea { font:inherit; font-feature-settings:inherit; font-variation-settings:inherit; letter-spacing:inherit; color:inherit; margin:0; padding:0 }
+        button,select { text-transform:none }
+        button,[type=button],[type=reset],[type=submit] { -webkit-appearance:button; background-color:transparent; background-image:none }
+        :-moz-focusring { outline:auto }
+        :-moz-ui-invalid { box-shadow:none }
+        ::-webkit-inner-spin-button,::-webkit-outer-spin-button { height:auto }
+        ::-webkit-file-upload-button { -webkit-appearance:button; font:inherit }
+        input::placeholder,textarea::placeholder { opacity:1; color:#9ca3af }
+        button,[role=button] { cursor:pointer }
+        :disabled { cursor:default }
+        img,svg,video,canvas,iframe { display:block; vertical-align:middle }
+        img,video { max-width:100%; height:auto }
+        [hidden] { display:none }
+
+        /* Static utilities, in cascade order */
+        .absolute { position:absolute }
+        .relative { position:relative }
+        .sticky { position:sticky }
+        .bottom-1 { bottom:.25rem }
+        .bottom-6 { bottom:1.5rem }
+        .left-1\/2 { left:50% }
+        .right-0 { right:0 }
+        .top-0 { top:0 }
+        .z-10 { z-index:10 }
+        .z-50 { z-index:50 }
+        .col-span-full { grid-column:1/-1 }
+        .mx-auto { margin-inline:auto }
+        .block { display:block }
+        .flex { display:flex }
+        .grid { display:grid }
+        .hidden { display:none }
+        .aspect-video { aspect-ratio:16/9 }
+        .h-full { height:100% }
+        .h-screen { height:100vh }
+        .w-full { width:100% }
+        .max-w-6xl { max-width:72rem }
+        .flex-1 { flex:1 1 0% }
+        .flex-shrink-0 { flex-shrink:0 }
+        .transform { transform:translateX(var(--offset,0)) }
+        .-translate-x-1\/2 { --offset:-50% }
+        .cursor-pointer { cursor:pointer }
+        .grid-cols-1 { grid-template-columns:repeat(1,minmax(0,1fr)) }
+        .grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)) }
+        .flex-col { flex-direction:column }
+        .items-center { align-items:center }
+        .justify-between { justify-content:space-between }
+        .justify-center { justify-content:center }
+        .overflow-auto { overflow:auto }
+        .overflow-y-auto { overflow-y:auto }
+        .overflow-hidden { overflow:hidden }
+        .truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+        .rounded { border-radius:.25rem }
+        .rounded-md { border-radius:.375rem }
+        .rounded-lg { border-radius:.5rem }
+        .rounded-xl { border-radius:.75rem }
+        .rounded-full { border-radius:9999px }
+        .border { border-width:1px }
+        .border-2 { border-width:2px }
+        .border-b { border-bottom-width:1px }
+        .border-b-2 { border-bottom-width:2px }
+        .border-t { border-top-width:1px }
+        .border-l { border-left-width:1px }
+        .border-r { border-right-width:1px }
+        .w-4 { width:1rem }
+        .w-5 { width:1.25rem }
+        .w-6 { width:1.5rem }
+        .w-8 { width:2rem }
+        .w-12 { width:3rem }
+        .w-48 { width:12rem }
+        .w-80 { width:20rem }
+        .h-4 { height:1rem }
+        .h-5 { height:1.25rem }
+        .h-6 { height:1.5rem }
+        .h-8 { height:2rem }
+        .h-12 { height:3rem }
+        .h-16 { height:4rem }
+        .gap-2 { gap:0.5rem }
+        .gap-3 { gap:0.75rem }
+        .gap-4 { gap:1rem }
+        .gap-6 { gap:1.5rem }
+        .mb-1 { margin-bottom:0.25rem }
+        .mb-3 { margin-bottom:0.75rem }
+        .mb-4 { margin-bottom:1rem }
+        .mb-6 { margin-bottom:1.5rem }
+        .ml-4 { margin-left:1rem }
+        .mr-4 { margin-right:1rem }
+        .mt-2 { margin-top:0.5rem }
+        .mt-6 { margin-top:1.5rem }
+        .p-1 { padding:0.25rem }
+        .p-1\.5 { padding:0.375rem }
+        .p-2 { padding:0.5rem }
+        .p-3 { padding:0.75rem }
+        .p-5 { padding:1.25rem }
+        .px-1 { padding-inline:0.25rem }
+        .px-3 { padding-inline:0.75rem }
+        .px-4 { padding-inline:1rem }
+        .px-5 { padding-inline:1.25rem }
+        .px-6 { padding-inline:1.5rem }
+        .py-0\.5 { padding-block:0.125rem }
+        .py-1 { padding-block:0.25rem }
+        .py-1\.5 { padding-block:0.375rem }
+        .py-2 { padding-block:0.5rem }
+        .py-2\.5 { padding-block:0.625rem }
+        .py-3 { padding-block:0.75rem }
+        .py-4 { padding-block:1rem }
+        .py-10 { padding-block:2.5rem }
+        .pb-4 { padding-bottom:1rem }
+        .pt-4 { padding-top:1rem }
+        .pr-8 { padding-right:2rem }
+        .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:0.75rem; margin-bottom:0 }
+        .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top:1rem; margin-bottom:0 }
+        .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top:1.5rem; margin-bottom:0 }
+        .space-y-12 > :not([hidden]) ~ :not([hidden]) { margin-top:3rem; margin-bottom:0 }
+        .border-gray-100 { border-color:#f3f4f6 }
+        .border-gray-200 { border-color:#e5e7eb }
+        .border-gray-300 { border-color:#d1d5db }
+        .border-primary { border-color:#3b82f6 }
+        .border-transparent { border-color:transparent }
+        .bg-canvas { background-color:#f3f4f6 }
+        .bg-gray-100 { background-color:#f3f4f6 }
+        .bg-gray-50 { background-color:#f9fafb }
+        .bg-gray-900 { background-color:#111827 }
+        .bg-primary { background-color:#3b82f6 }
+        .bg-red-50 { background-color:#fef2f2 }
+        .bg-transparent { background-color:transparent }
+        .bg-white { background-color:#fff }
+        .bg-black { background-color:rgb(0 0 0 / var(--bg-opacity,1)) }
+        .bg-opacity-50 { --bg-opacity:.5 }
+        .bg-gradient-to-br { background-image:linear-gradient(to bottom right,var(--from),var(--to)) }
+        .from-blue-50 { --from:#eff6ff }
+        .to-indigo-50 { --to:#eef2ff }
+        .text-center { text-align:center }
+        .font-sans { font-family:Inter,sans-serif }
+        .font-medium { font-weight:500 }
+        .font-semibold { font-weight:600 }
+        .font-bold { font-weight:700 }
+        .uppercase { text-transform:uppercase }
+        .tracking-wider { letter-spacing:.05em }
+        .text-xs { font-size:0.75rem; line-height:1rem }
+        .text-sm { font-size:0.875rem; line-height:1.25rem }
+        .text-lg { font-size:1.125rem; line-height:1.75rem }
+        .text-xl { font-size:1.25rem; line-height:1.75rem }
+        .text-2xl { font-size:1.5rem; line-height:2rem }
+        .text-blue-500 { color:#3b82f6 }
+        .text-gray-300 { color:#d1d5db }
+        .text-gray-400 { color:#9ca3af }
+        .text-gray-500 { color:#6b7280 }
+        .text-gray-700 { color:#374151 }
+        .text-gray-800 { color:#1f2937 }
+        .text-gray-900 { color:#111827 }
+        .text-primary { color:#3b82f6 }
+        .text-red-600 { color:#dc2626 }
+        .text-white { color:#fff }
+        .opacity-0 { opacity:0 }
+        .shadow-sm { box-shadow:0 1px 2px 0 rgb(0 0 0 / .05) }
+        .transition-all { transition:150ms cubic-bezier(.4,0,.2,1); transition-property:all }
+        .transition-opacity { transition:150ms cubic-bezier(.4,0,.2,1); transition-property:opacity }
+        .transition-colors { transition:150ms cubic-bezier(.4,0,.2,1); transition-property:color,background-color,border-color,text-decoration-color,fill,stroke }
+        .hover\:bg-gray-100:hover { background-color:#f3f4f6 }
+        .hover\:bg-gray-200:hover { background-color:#e5e7eb }
+        .hover\:bg-gray-50:hover { background-color:#f9fafb }
+        .hover\:bg-gray-800:hover { background-color:#1f2937 }
+        .hover\:bg-primaryHover:hover { background-color:#2563eb }
+        .hover\:bg-red-100:hover { background-color:#fee2e2 }
+        .hover\:bg-white:hover { background-color:#fff }
+        .hover\:text-gray-700:hover { color:#374151 }
+        .hover\:text-red-500:hover { color:#ef4444 }
+        .hover\:border-gray-300:hover { border-color:#d1d5db }
+        .hover\:opacity-100:hover { opacity:1 }
+        .focus\:border-primary:focus { border-color:#3b82f6 }
+        .focus\:outline-none:focus { outline:2px solid transparent; outline-offset:2px }
+        .focus\:ring-2:focus { box-shadow:0 0 0 2px var(--ring,#3b82f680) }
+        .focus\:ring-primary:focus { --ring:#3b82f6 }
+        .group:hover .group-hover\:border-primary { border-color:#3b82f6 }
+        .group:hover .group-hover\:text-primary { color:#3b82f6 }
+        @media (min-width:640px) { .sm\:grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+        @media (min-width:768px) { .md\:grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+        @media (min-width:768px) { .md\:grid-cols-4 { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+        @media (min-width:1024px) { .lg\:grid-cols-4 { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+    </style>
 
     <style>
         body { overscroll-behavior-y: none; }
@@ -47,20 +219,10 @@
         
         .canvas-element:active { cursor: grabbing; }
 
-        .canvas-element.selected { outline: 2px solid #3b82f6; }
-
-        .canvas-element.selected::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            right: -6px;
-            width: 12px;
-            height: 12px;
-            background: white;
-            border: 2px solid #3b82f6;
-            border-radius: 50%;
-            cursor: se-resize;
-            z-index: 10;
+        #resize-grip {
+            position:absolute; z-index:10000; width:32px; height:32px;
+            background:radial-gradient(circle, white 4px, #3b82f6 4px 6px, transparent 6px);
+            cursor:se-resize; touch-action:none;
         }
 
         .shape-rect { background-color: #cbd5e1; border: 1px solid #94a3b8; }
@@ -68,7 +230,7 @@
         .shape-triangle {
             width: 0; height: 0;
             border-left: 50px solid transparent; border-right: 50px solid transparent; border-bottom: 100px solid #cbd5e1;
-            position: relative;
+            position: absolute;
             background-color: transparent !important;
         }
         
@@ -118,10 +280,134 @@
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .compact { display:none }
+        #shapes { display:contents }
+        #main-canvas,#presentation-canvas { flex:none }
+        #canvas-scroll-area { overflow:clip; min-width:0; min-height:0 }
+        .canvas-element { touch-action:none; -webkit-user-select:none; -webkit-touch-callout:none }
+        .element-text[contenteditable=true] { user-select:text; -webkit-user-select:text; cursor:text }
+        #stage { flex:none; display:flex; align-items:center; justify-content:center }
+        #presentation-mode { overflow:hidden }
+        #stage { pointer-events:none }
+        #close-show { z-index:1 }
+        .canvas-element.selected { outline:var(--outline,2px) solid #3b82f6 }
+        #workspace .thumbnail-container { min-height:40px }
+        #editor-view > header > div:first-child,#editor-view > header input { min-width:0 }
+        #text-controls > .compact + div { margin-top:0 }
+        #save-error[hidden] { display:none }
+        #save-error { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 4px); left:50%; transform:translateX(-50%); width:max-content; max-width:95%; background:#991b1b; color:white; padding:6px 12px; border-radius:8px; font-size:12px; pointer-events:none; z-index:9998 }
+        #recent-grid > div { min-width:0 }
+        #right-sidebar > div:first-child { flex:none }
+        #right-sidebar input,#right-sidebar select { min-width:0 }
+        @media (pointer:coarse) {
+            #presentation-mode { padding-block:env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px) }
+            #tools :is(button:not(.compact),label) { display:flex; align-items:center; justify-content:center }
+            #right-sidebar :is(input,select,textarea),#presentation-title { font-size:16px }
+            #right-sidebar :is(input,select,button),#recent-grid button,#editor-view > header :is(label,button) { min-height:40px; min-width:40px }
+            #recent-grid button { color:#6b7280; opacity:1 }
+            #present-controls { opacity:1; align-items:center }
+            #present-controls button { width:40px; height:40px; display:grid; place-items:center }
+            .slide-canvas { transition:none }
+        }
+
+        @media (max-width:640px), (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+            :root {
+                --top:env(safe-area-inset-top, 0px);
+                --bottom:env(safe-area-inset-bottom, 0px);
+                --left:env(safe-area-inset-left, 0px);
+                --right:env(safe-area-inset-right, 0px);
+            }
+            body,#presentation-mode { height:var(--view-height,100dvh); width:100%; padding-inline:var(--left) var(--right) }
+            body { position:fixed; top:var(--view-top,0px); left:0 }
+            .element-text:empty::before { content:"Tap to edit" }
+            .wide,#shapes,#present-controls { display:none }
+            .compact { display:inline-flex; align-items:center; justify-content:center }
+            #home-view > header { padding:calc(var(--top) + 8px) 14px 8px; gap:6px; flex:none }
+            #home-view > header > div { gap:8px }
+            #home-view h1 { font-size:19px; line-height:24px }
+            #home-view header svg.w-8 { width:26px; height:26px }
+            #home-view header button { padding:9px 14px; gap:5px; min-height:42px }
+            #home-view main { flex:none; padding:24px 16px calc(24px + var(--bottom)) }
+            #home-view section + section { margin-top:32px }
+            #home-view h2 { font-size:18px; margin-bottom:14px }
+            #home-view section:first-child .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+            #home-view .aspect-video { margin-bottom:8px }
+            #home-view .aspect-video span { font-size:17px }
+            #recent-grid button { width:44px; height:44px; bottom:0; opacity:1; color:#6b7280; display:grid; place-items:center }
+            #recent-grid button svg { width:19px; height:19px }
+            #recent-grid p.truncate { padding-right:46px }
+            #editor-view { min-height:0; padding-bottom:var(--bottom); background:#f9fafb }
+            #editor-view > header { height:calc(52px + var(--top)); padding:var(--top) 6px 0; gap:4px; position:relative; z-index:20 }
+            #editor-view > header > div:first-child { flex:1; min-width:0; gap:2px }
+            #presentation-title { width:100%; font-size:16px; text-overflow:ellipsis; height:44px }
+            #editor-view > header > div:last-child { gap:4px }
+            #tools { margin:0; padding:0 }
+            #editor-view > header :is(button,label) { display:flex; align-items:center; justify-content:center; width:44px; height:44px; flex:none; padding:0 }
+            #editor-view > header svg:not(.wide) { width:21px; height:21px }
+            #shapes.expanded { position:absolute; display:flex; right:52px; top:100%; padding:6px; background:white; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 4px 12px #0002 }
+            #workspace { flex-direction:column; min-height:0 }
+            #editor-view > header svg.wide { display:none }
+            #right-sidebar #text-editor { min-height:64px; line-height:1.35 }
+            #right-sidebar #text-controls > .compact + div { margin-top:16px }
+            #workspace > aside:first-child > div:first-child button { white-space:nowrap }
+            #actions button { white-space:nowrap }
+            #workspace #right-sidebar :is(input,select,textarea) { max-width:100% }
+            #right-sidebar > div:first-child { min-height:44px }
+            #workspace > aside:first-child > div:first-child button { padding:0 }
+            #canvas-scroll-area { order:-1; flex:1 1 0; width:100% }
+            .slide-canvas { transition:none }
+            #workspace > aside:first-child { width:100%; min-height:0; flex-direction:row; align-items:center; border:0; border-top:1px solid #e5e7eb }
+            #workspace > aside:first-child > div:first-child { padding:6px; border:0; flex:none }
+            #workspace > aside:first-child button { flex-direction:column; width:72px; height:72px; font-size:12px; gap:4px }
+            #thumbnails-container { display:flex; gap:8px; padding:6px; overflow:auto; min-width:0 }
+            #thumbnails-container > div { margin:0; width:86px; flex:none }
+            #actions { padding:4px 10px 8px; gap:8px; flex:none }
+            #actions button:not(.hidden):not([hidden]) { display:flex; min-height:44px; align-items:center; justify-content:center; gap:6px; font-size:14px }
+            #actions button:not(#remove-slide) { flex:1 }
+            #actions #remove-slide { width:44px }
+            #workspace:not(.panel-open) #right-sidebar { display:none }
+            #right-sidebar { width:100%; height:min(46%,340px); max-height:55%; border:0; border-top:1px solid #e5e7eb; border-radius:14px 14px 0 0; overflow:hidden }
+            #right-sidebar > div:first-child button { padding:0; height:44px; min-width:44px }
+            #panel-design,#panel-animate { min-height:0; min-width:0; padding:14px 16px 24px; overscroll-behavior:contain }
+            #right-sidebar :is(button,select,input) { min-height:42px; min-width:42px }
+            #right-sidebar :is(select,input,textarea) { font-size:16px }
+            #right-sidebar label.compact { display:block }
+            #right-sidebar h3 { text-transform:none; letter-spacing:normal }
+            #slide-settings button { display:none }
+            #workspace.panel-open #actions { display:none }
+            #presentation-mode { padding-block:var(--top) var(--bottom); top:var(--view-top,0px) }
+            #close-show { position:absolute; top:calc(var(--top) + 6px); right:calc(var(--right) + 8px); width:44px; height:44px }
+            #save-error { top:auto; bottom:calc(var(--bottom) + 2px) }
+            body.short-view #workspace.panel-open > aside:first-child { display:none }
+            body.short-view #workspace.panel-open #right-sidebar { height:55% }
+            body.short-view #panel-design,body.short-view #panel-animate { padding-block:4px 16px }
+            body.short-view #text-controls > label.compact { font-size:11px; line-height:14px }
+            body.short-view #text-editor { padding:4px; min-height:44px }
+        }
+        @media (max-width:640px) and (max-height:520px) and (orientation:portrait) {
+            #workspace:not(.panel-open) #thumbnails-container { padding-block:2px }
+            #workspace:not(.panel-open) .thumbnail-preview { display:none }
+            #workspace:not(.panel-open) #thumbnails-container > div { width:44px; height:44px; display:grid; place-items:center }
+            #workspace:not(.panel-open) > aside:first-child button { height:44px; width:92px; flex-direction:row }
+        }
+        @media (max-width:640px) and (orientation:landscape), (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+            #workspace { flex-direction:row; position:relative }
+            #workspace > aside:first-child { width:94px; flex-direction:column; border-right:1px solid #e5e7eb }
+            #workspace > aside:first-child button { height:44px; width:82px; flex-direction:row }
+            #workspace #thumbnails-container { flex-direction:column; width:100%; padding:4px }
+            #workspace #thumbnails-container > div { width:100% }
+            #workspace #canvas-scroll-area { order:0; margin-bottom:50px }
+            #actions { position:absolute; bottom:0; left:94px; right:0; padding:3px 6px }
+            #right-sidebar,body.short-view #workspace.panel-open #right-sidebar { width:min(45%,320px); height:100%; max-height:100%; border-radius:0; border-left:1px solid #e5e7eb }
+            body.short-view #workspace.panel-open > aside:first-child { display:flex }
+            #workspace > aside:first-child { overflow-y:auto }
+            #workspace.panel-open #canvas-scroll-area { margin-bottom:0 }
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans h-screen flex flex-col overflow-hidden">
 
+    <div id="save-error" role="alert" hidden></div>
     <!-- Home View -->
     <div id="home-view" class="flex-1 flex flex-col h-full overflow-y-auto">
         <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
@@ -130,7 +416,7 @@
                 <h1 class="text-2xl font-bold text-gray-900">Simple Present</h1>
             </div>
             <button onclick="createNewPresentation()" class="bg-primary hover:bg-primaryHover text-white px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm">
-                <i data-lucide="plus" class="w-5 h-5"></i> Blank Presentation
+                <i data-lucide="plus" class="w-5 h-5"></i> <span class="wide">Blank Presentation</span><span class="compact">New</span>
             </button>
         </header>
 
@@ -156,7 +442,7 @@
 
             <!-- Recent Presentations -->
             <section>
-                <h2 class="text-xl font-semibold mb-6 text-gray-800">Recent Presentations</h2>
+                <h2 class="text-xl font-semibold mb-6 text-gray-800"><span class="wide">Recent Presentations</span><span class="compact">Recent presentations</span></h2>
                 <div id="recent-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     <!-- Populated by JS -->
                 </div>
@@ -171,36 +457,40 @@
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 flex-shrink-0">
             <div class="flex items-center gap-4">
                 <button onclick="goToHome()" class="p-2 hover:bg-gray-100 rounded-lg text-primary transition-colors" title="Back to Home">
-                    <i data-lucide="monitor-play" class="w-6 h-6"></i>
+                    <i data-lucide="monitor-play" class="wide w-6 h-6"></i>
+                    <i data-lucide="arrow-left" class="compact"></i>
                 </button>
-                <input type="text" id="presentation-title" value="Untitled Presentation" class="text-lg font-medium bg-transparent border-b border-transparent hover:border-gray-300 focus:border-primary focus:outline-none px-1 py-0.5 transition-colors" onchange="saveState()">
+                <input type="text" aria-label="Presentation title" id="presentation-title" value="Untitled Presentation" class="text-lg font-medium bg-transparent border-b border-transparent hover:border-gray-300 focus:border-primary focus:outline-none px-1 py-0.5 transition-colors" oninput="saveState(false)">
             </div>
             
             <div class="flex items-center gap-2">
-                <div class="flex bg-gray-100 p-1 rounded-lg mr-4">
+                <div id="tools" class="flex bg-gray-100 p-1 rounded-lg mr-4">
                     <button onclick="addText()" class="p-2 hover:bg-white rounded shadow-sm text-gray-700 transition-all" title="Add Text"><i data-lucide="type" class="w-4 h-4"></i></button>
+                    <button class="compact rounded text-gray-700" title="Shape" onclick="byId('shapes').classList.toggle('expanded')"><i data-lucide="shapes"></i></button>
+                    <div id="shapes">
                     <button onclick="addShape('rect')" class="p-2 hover:bg-white rounded shadow-sm text-gray-700 transition-all" title="Add Rectangle"><i data-lucide="square" class="w-4 h-4"></i></button>
                     <button onclick="addShape('circle')" class="p-2 hover:bg-white rounded shadow-sm text-gray-700 transition-all" title="Add Circle"><i data-lucide="circle" class="w-4 h-4"></i></button>
                     <button onclick="addShape('triangle')" class="p-2 hover:bg-white rounded shadow-sm text-gray-700 transition-all" title="Add Triangle"><i data-lucide="triangle" class="w-4 h-4"></i></button>
+                    </div>
                     <label class="p-2 hover:bg-white rounded shadow-sm text-gray-700 transition-all cursor-pointer" title="Add Image">
                         <i data-lucide="image" class="w-4 h-4"></i>
                         <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                     </label>
                 </div>
-                <button onclick="startPresentation()" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors">
-                    <i data-lucide="play" class="w-4 h-4"></i> Present
+                <button title="Present" aria-label="Present" onclick="startPresentation()" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors">
+                    <i data-lucide="play" class="w-4 h-4"></i> <span class="wide">Present</span>
                 </button>
             </div>
         </header>
 
         <!-- Main Workspace -->
-        <div class="flex flex-1 overflow-hidden">
+        <div id="workspace" class="flex flex-1 overflow-hidden">
             
             <!-- Left Sidebar: Thumbnails -->
             <aside class="w-48 bg-gray-50 border-r border-gray-200 flex flex-col flex-shrink-0">
                 <div class="p-3 border-b border-gray-200">
                     <button onclick="addSlide()" class="w-full py-2 bg-white border border-gray-300 hover:bg-gray-50 rounded text-sm font-medium flex justify-center items-center gap-2 transition-colors">
-                        <i data-lucide="plus" class="w-4 h-4"></i> New Slide
+                        <i data-lucide="plus" class="w-4 h-4"></i> <span class="wide">New Slide</span><span class="compact">Add slide</span>
                     </button>
                 </div>
                 <div id="thumbnails-container" class="flex-1 overflow-y-auto p-3 space-y-3 no-scrollbar">
@@ -215,11 +505,18 @@
                 </div>
             </main>
 
+            <div class="compact" id="actions">
+                <button onclick="showPanel()" class="bg-white border border-gray-300 rounded-lg font-medium text-primary"><i data-lucide="sliders" class="w-5 h-5"></i><span id="style-label">Slide settings</span></button>
+                <button id="edit-button" class="hidden bg-white border border-gray-300 rounded-lg font-medium" onclick="editText()">Edit text</button>
+                <button id="remove-slide" class="text-red-600" aria-label="Delete slide" onclick="deleteSlide()"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+            </div>
+
             <!-- Right Sidebar: Properties & Animations (FIXED LAYOUT) -->
             <aside id="right-sidebar" class="w-80 bg-white border-l border-gray-200 flex flex-col flex-shrink-0 hidden">
                 <div class="flex border-b border-gray-200">
                     <button id="tab-design" onclick="switchTab('design')" class="flex-1 py-3 text-sm font-medium border-b-2 border-primary text-primary">Design</button>
                     <button id="tab-animate" onclick="switchTab('animate')" class="flex-1 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">Animate</button>
+                    <button class="compact text-gray-700" onclick="closePanel()" aria-label="Close settings"><i data-lucide="x"></i></button>
                 </div>
 
                 <!-- Design Panel -->
@@ -252,13 +549,16 @@
                         
                         <!-- Text Controls -->
                         <div id="text-controls" class="space-y-4 hidden mb-4 pb-4 border-b border-gray-100">
+                            <label class="compact">Text
+                                <textarea aria-label="Slide text" id="text-editor" class="block w-full border border-gray-300 rounded-md p-2" rows="2" oninput="setText(this.value)"></textarea>
+                            </label>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
                                 <input type="color" id="text-color" onchange="updateElementStyle('color', this.value)" class="w-full h-8 cursor-pointer rounded border border-gray-300">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Font Size (px)</label>
-                                <input type="number" id="font-size" onchange="updateElementStyle('fontSize', this.value + 'px')" class="w-full border border-gray-300 rounded-md py-1 px-3 text-sm">
+                                <input type="number" id="font-size" min="1" onchange="updateElementStyle('fontSize', this.value + 'px')" class="w-full border border-gray-300 rounded-md py-1 px-3 text-sm">
                             </div>
                             <div class="flex gap-2">
                                 <button onclick="toggleTextStyle('fontWeight', 'bold', 'normal')" class="p-1.5 border rounded hover:bg-gray-50"><i data-lucide="bold" class="w-4 h-4"></i></button>
@@ -308,7 +608,7 @@
                                 <option value="anim-zoom-in">Zoom In</option>
                             </select>
                         </div>
-                        <p class="text-xs text-gray-500 mt-2">Animations play sequentially when you press Spacebar or Right Arrow during the presentation.</p>
+                        <p class="text-xs text-gray-500 mt-2"><span class="wide">Animations play sequentially when you press Spacebar or Right Arrow during the presentation.</span><span class="compact">Tap the right side to play each animation.</span></p>
                      </div>
                 </div>
             </aside>
@@ -317,29 +617,51 @@
 
     <!-- Presentation Mode Wrapper -->
     <div id="presentation-mode">
-        <div id="presentation-canvas"></div>
+        <div id="stage"><div id="presentation-canvas"></div></div>
+        <button id="close-show" class="compact bg-gray-900 text-white rounded-full" onclick="exitPresentation(event)" aria-label="Close presentation"><i data-lucide="x"></i></button>
         <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-full flex gap-4 text-sm z-50 transition-opacity opacity-0 hover:opacity-100" id="present-controls">
-            <button onclick="prevSlide(event)"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+            <button aria-label="Previous slide" onclick="prevSlide(event)"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
             <span id="present-counter">1 / 1</span>
-            <button onclick="nextSlideOrAnimate(event)"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
-            <button onclick="exitPresentation(event)" class="ml-4"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button aria-label="Next" onclick="nextSlideOrAnimate(event)"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+            <button aria-label="Close presentation" onclick="exitPresentation(event)" class="ml-4"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
     </div>
 
     <script>
         // Data Structures
-        let presentations = JSON.parse(localStorage.getItem('simplePresent_all')) || {};
+        const byId = id => document.getElementById(id);
+        let unreadable = false;
+        let presentations = {};
+        try {
+            const saved = JSON.parse(localStorage.getItem('simplePresent_all')) || {};
+            if (typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid library');
+            presentations = saved;
+        } catch {
+            unreadable = true;
+            showStorageError();
+        }
+
+        function showStorageError() {
+            byId('save-error').textContent = 'Couldn’t save. Changes are only in this window.';
+            byId('save-error').hidden = false;
+        }
+
+        function activeSession(id) {
+            try {
+                if (id === undefined) return localStorage.getItem('simplePresent_activeSession');
+                if (id) localStorage.setItem('simplePresent_activeSession', id);
+                else localStorage.removeItem('simplePresent_activeSession');
+            } catch {
+                return null;
+            }
+        }
         let currentPresentationId = null;
         let currentPresentation = null;
         let currentSlideIndex = 0;
         let selectedElementId = null;
         
-        // Dragging State
-        let isDragging = false;
-        let isResizing = false;
-        let startX, startY, initialX, initialY, initialW, initialH;
-        let draggedElement = null;
-        
+        let drag = null;
+
         // Presentation State
         let isPresenting = false;
         let currentAnimStep = 0;
@@ -371,13 +693,60 @@
             }
         };
 
-        // Initialize Icons
-        lucide.createIcons();
+        // Local stroke icons for static controls and dynamically created cards.
+        const iconPaths = {
+            'monitor-play': 'M9 21h6m-3-4v4 M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2Z M10 7l5 3-5 3Z',
+            plus: 'M5 12h14M12 5v14',
+            type: 'M4 7V4h16v3M12 4v16M9 20h6',
+            square: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z',
+            circle: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z',
+            triangle: 'M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z',
+            image: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z M3 17l5-5 4 4 5-6 4 4 M10 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+            play: 'M5 4q0-2 2-1l14 8q2 1 0 2L7 21q-2 1-2-1Z',
+            bold: 'M6 12h8a4 4 0 0 0 0-8H6v16h9a4 4 0 0 0 0-8',
+            italic: 'M19 4h-9m4 16H5M15 4 9 20',
+            underline: 'M6 3v7a6 6 0 0 0 12 0V3M4 21h16',
+            'arrow-left': 'M20 12H4m7-7-7 7 7 7',
+            'arrow-right': 'M4 12h16m-7-7 7 7-7 7',
+            'arrow-up': 'M12 20V4m-7 7 7-7 7 7',
+            'arrow-down': 'M12 4v16m-7-7 7 7 7-7',
+            x: 'M6 6l12 12M6 18 18 6',
+            'trash-2': 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+            'file-presentation': 'M14 2H6Q4 2 4 4v16q0 2 2 2h12q2 0 2-2V8Zm0 0v6h6M8 12h8m-4 0v4m-3 2 3-2 3 2',
+            shapes: 'M3 12 9 2l6 10ZM3 15h7v7H3ZM22 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+            sliders: 'M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6Zm8 10h4v4h-4Z'
+        };
+
+        function drawIcons(root = document) {
+            root.querySelectorAll('i[data-lucide]').forEach(icon => {
+                const name = icon.dataset.lucide;
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', icon.className);
+                svg.setAttribute('aria-hidden', 'true');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('width', '24');
+                svg.setAttribute('height', '24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                const path = document.createElementNS(svg.namespaceURI, 'path');
+                path.setAttribute('d', iconPaths[name]);
+                svg.appendChild(path);
+                const button = icon.closest('button');
+                if (button && !button.hasAttribute('aria-label') && !button.textContent.trim()) {
+                    button.setAttribute('aria-label', button.title || name);
+                }
+                icon.replaceWith(svg);
+            });
+        }
+        drawIcons();
 
         // Navigation & Storage
         function initApp() {
             // Check for active session
-            const activeId = localStorage.getItem('simplePresent_activeSession');
+            const activeId = activeSession();
             if (activeId && presentations[activeId]) {
                 openPresentation(activeId);
             } else {
@@ -388,7 +757,7 @@
         function renderHome() {
             document.getElementById('home-view').classList.remove('hidden');
             document.getElementById('editor-view').classList.add('hidden');
-            localStorage.removeItem('simplePresent_activeSession');
+            activeSession(null);
             
             const grid = document.getElementById('recent-grid');
             grid.innerHTML = '';
@@ -406,18 +775,22 @@
                 const card = document.createElement('div');
                 card.className = 'group cursor-pointer relative';
                 card.innerHTML = `
-                    <div onclick="openPresentation('${id}')" class="aspect-video bg-white border border-gray-200 rounded-xl mb-3 flex items-center justify-center overflow-hidden group-hover:border-primary transition-colors shadow-sm">
+                    <div class="aspect-video bg-white border border-gray-200 rounded-xl mb-3 flex items-center justify-center overflow-hidden group-hover:border-primary transition-colors shadow-sm">
                         <i data-lucide="file-presentation" class="w-12 h-12 text-gray-300 group-hover:text-primary transition-colors"></i>
                     </div>
-                    <p class="font-medium text-gray-800 truncate pr-8">${p.title}</p>
-                    <p class="text-xs text-gray-500">${date}</p>
-                    <button onclick="deletePresentation(event, '${id}')" class="absolute bottom-1 right-0 p-2 text-gray-400 hover:text-red-500 transition-colors">
+                    <p class="font-medium text-gray-800 truncate pr-8"></p>
+                    <p class="text-xs text-gray-500"></p>
+                    <button aria-label="Delete presentation" class="absolute bottom-1 right-0 p-2 text-gray-400 hover:text-red-500 transition-colors">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 `;
+                card.querySelector('p').textContent = p.title;
+                card.querySelector('p + p').textContent = date;
+                card.onclick = () => openPresentation(id);
+                card.querySelector('button').onclick = event => deletePresentation(event, id);
                 grid.appendChild(card);
             });
-            lucide.createIcons();
+            drawIcons(grid);
         }
 
         function createNewPresentation(templateId = null) {
@@ -443,40 +816,43 @@
         function openPresentation(id) {
             currentPresentationId = id;
             currentPresentation = presentations[id];
-            localStorage.setItem('simplePresent_activeSession', id);
+            activeSession(id);
             
             document.getElementById('home-view').classList.add('hidden');
             document.getElementById('editor-view').classList.remove('hidden');
             
             document.getElementById('presentation-title').value = currentPresentation.title;
             
-            // Adjust canvas scale for editor
-            scaleCanvas();
-            window.addEventListener('resize', scaleCanvas);
-            
             selectSlide(0);
-            updateSidebar(); // Show right sidebar
+            scaleCanvas();
         }
 
         function goToHome() {
             saveState();
+            selectedElementId = null;
             currentPresentation = null;
             currentPresentationId = null;
-            window.removeEventListener('resize', scaleCanvas);
+            closePanel();
             renderHome();
         }
 
         function saveAllPresentations() {
-            localStorage.setItem('simplePresent_all', JSON.stringify(presentations));
+            if (unreadable) return;
+            try {
+                localStorage.setItem('simplePresent_all', JSON.stringify(presentations));
+                byId('save-error').hidden = true;
+            } catch {
+                showStorageError();
+            }
         }
 
-        function saveState() {
+        function saveState(refresh = true) {
             if (!currentPresentation) return;
             currentPresentation.title = document.getElementById('presentation-title').value;
             currentPresentation.lastModified = Date.now();
             presentations[currentPresentationId] = currentPresentation;
             saveAllPresentations();
-            renderThumbnails();
+            if (refresh) renderThumbnails();
         }
 
         function deletePresentation(e, id) {
@@ -498,13 +874,16 @@
         function selectSlide(index) {
             currentSlideIndex = index;
             selectedElementId = null;
+            closePanel();
             renderCanvas();
             renderThumbnails();
             updateSidebar();
+            byId('thumbnails-container').querySelector('.active')?.scrollIntoView({block:'nearest', inline:'nearest'});
         }
 
         function deleteSlide() {
-            if (currentPresentation.slides.length <= 1) return alert("Cannot delete the last slide.");
+            if (currentPresentation.slides.length <= 1) return alert("Keep at least one slide.");
+            if (compact.matches && !confirm("Delete this slide?")) return;
             currentPresentation.slides.splice(currentSlideIndex, 1);
             currentSlideIndex = Math.max(0, currentSlideIndex - 1);
             selectSlide(currentSlideIndex);
@@ -513,8 +892,10 @@
 
         function renderThumbnails() {
             const container = document.getElementById('thumbnails-container');
+            const scrollLeft = container.scrollLeft;
+            const scrollTop = container.scrollTop;
             container.innerHTML = '';
-            
+
             currentPresentation.slides.forEach((slide, index) => {
                 const thumb = document.createElement('div');
                 thumb.className = `thumbnail-container cursor-pointer p-1 rounded border-2 ${index === currentSlideIndex ? 'active' : 'border-transparent hover:border-gray-300'}`;
@@ -552,21 +933,75 @@
                 thumb.appendChild(preview);
                 container.appendChild(thumb);
             });
+            container.scrollLeft = scrollLeft;
+            container.scrollTop = scrollTop;
         }
 
-        function scaleCanvas() {
-            const canvas = document.getElementById('main-canvas');
-            const container = document.getElementById('canvas-scroll-area');
-            if(!canvas || !container) return;
-            
-            // Allow some padding
-            const padding = 40;
-            const scaleX = (container.clientWidth - padding) / 960;
-            const scaleY = (container.clientHeight - padding) / 540;
-            const scale = Math.min(scaleX, scaleY, 1); // Don't scale up past 100% in editor
-            
-            canvas.style.transform = `scale(${scale})`;
+        const compact = matchMedia('(max-width:640px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+        const workspace = byId('workspace');
+
+        function fitViewport() {
+            const viewport = window.visualViewport;
+            const root = document.documentElement.style;
+            const height = Math.min(innerHeight, viewport?.height ?? innerHeight);
+            root.setProperty('--view-height', height + 'px');
+            document.body.classList.toggle('short-view', height <= 520);
+            root.setProperty('--view-top', (viewport?.offsetTop || 0) + 'px');
+            scaleCanvas();
+            if (isPresenting) scalePresentationCanvas();
         }
+
+        window.addEventListener('resize', fitViewport);
+        window.visualViewport?.addEventListener('resize', fitViewport);
+        window.visualViewport?.addEventListener('scroll', fitViewport);
+        new ResizeObserver(scaleCanvas).observe(byId('canvas-scroll-area'));
+        fitViewport();
+
+        function scaleCanvas() {
+            const canvas = byId('main-canvas');
+            const area = byId('canvas-scroll-area');
+            if (!area.clientWidth || !area.clientHeight) return;
+            const padding = compact.matches ? 16 : 40;
+            const scale = Math.max(.01, Math.min((area.clientWidth - padding) / 960,
+                (area.clientHeight - padding) / 540, 1));
+            canvas.style.transform = `scale(${scale})`;
+            canvas.style.setProperty('--grip', 32 / scale + 'px');
+            canvas.style.setProperty('--outline', Math.max(2, 1.5 / scale) + 'px');
+            positionGrip();
+        }
+
+        function closePanel() {
+            workspace.classList.remove('panel-open');
+            byId('shapes').classList.remove('expanded');
+            scaleCanvas();
+        }
+
+        function showPanel() {
+            switchTab('design');
+            workspace.classList.add('panel-open');
+            byId('panel-design').scrollTop = 0;
+            scaleCanvas();
+        }
+
+        function editText() {
+            showPanel();
+            const editor = byId('text-editor');
+            editor.value = selectedElement().content;
+            editor.focus({preventScroll:true});
+            editor.select();
+        }
+
+        function setText(content) {
+            const el = currentPresentation.slides[currentSlideIndex].elements.find(item => item.id === selectedElementId);
+            if (el?.type !== 'text') return;
+            el.content = content;
+            byId(el.id).querySelector('.element-text').textContent = content;
+            saveState(false);
+        }
+
+        document.addEventListener('pointerdown', event => {
+            if (!event.target.closest('#shapes,[title="Shape"]')) byId('shapes').classList.remove('expanded');
+        });
 
         function renderCanvas() {
             const canvas = document.getElementById('main-canvas');
@@ -608,14 +1043,19 @@
                 } else if (el.type === 'text') {
                     const textDiv = document.createElement('div');
                     textDiv.className = 'element-text';
-                    textDiv.innerText = el.content;
-                    textDiv.ondblclick = (e) => {
-                        textDiv.contentEditable = true;
-                        textDiv.focus();
+                    textDiv.textContent = el.content;
+                    div.ondblclick = () => {
+                        if (compact.matches) return editText();
+                        textDiv.contentEditable = 'true';
+                        textDiv.focus({preventScroll:true});
                     };
-                    textDiv.onblur = (e) => {
-                        textDiv.contentEditable = false;
-                        updateElementData(el.id, { content: textDiv.innerText });
+                    textDiv.oninput = () => {
+                        el.content = textDiv.innerText;
+                        saveState(false);
+                    };
+                    textDiv.onblur = () => {
+                        textDiv.contentEditable = 'false';
+                        saveState();
                     };
                     div.appendChild(textDiv);
                 } else if (el.type === 'image') {
@@ -625,9 +1065,10 @@
                     div.appendChild(img);
                 }
 
-                div.onmousedown = (e) => startDrag(e, el.id);
+                div.onpointerdown = event => startDrag(event, el);
                 canvas.appendChild(div);
             });
+            positionGrip();
         }
 
         function addShape(type) {
@@ -639,8 +1080,7 @@
                 x: 380, y: 170, width: 100, height: 100,
                 style: { backgroundColor: '#cbd5e1' }
             });
-            saveState();
-            renderCanvas();
+            selectNewElement(slide);
         }
 
         function addText() {
@@ -648,18 +1088,30 @@
             slide.elements.push({
                 id: 'el_' + Date.now(),
                 type: 'text',
-                content: 'Double-click to edit text',
+                content: compact.matches ? 'Edit text' : 'Double-click to edit text',
                 x: 330, y: 220, width: 300, height: 60,
                 style: { fontSize: '24px', color: '#1f2937' }
             });
+            selectNewElement(slide);
+            if (compact.matches) editText();
+        }
+
+        function selectNewElement(slide) {
+            if (compact.matches) {
+                closePanel();
+                selectedElementId = slide.elements.at(-1).id;
+            }
             saveState();
             renderCanvas();
+            updateSidebar();
         }
 
         function handleImageUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
 
+            const deck = currentPresentation;
+            const slide = deck.slides[currentSlideIndex];
             const reader = new FileReader();
             reader.onload = function(event) {
                 const img = new Image();
@@ -680,14 +1132,15 @@
                     ctx.drawImage(img, 0, 0, w, h);
                     const dataUrl = cvs.toDataURL('image/jpeg', 0.8);
 
-                    currentPresentation.slides[currentSlideIndex].elements.push({
+                    if (deck !== currentPresentation || !deck.slides.includes(slide)) return;
+                    slide.elements.push({
                         id: 'el_' + Date.now(),
                         type: 'image',
                         src: dataUrl,
                         x: (960 - w/2)/2, y: (540 - h/2)/2, width: w/2, height: h/2
                     });
-                    saveState();
-                    renderCanvas();
+                    if (deck.slides[currentSlideIndex] === slide) selectNewElement(slide);
+                    else saveState();
                 }
                 img.src = event.target.result;
             }
@@ -697,72 +1150,92 @@
 
         function handleCanvasClick(e) {
             if (e.target.id === 'main-canvas') {
+                closePanel();
                 selectedElementId = null;
                 renderCanvas();
                 updateSidebar();
             }
         }
 
-        function startDrag(e, id) {
-            // Prevent drag if editing text
-            if(e.target.isContentEditable) return;
-
-            e.stopPropagation();
-            selectedElementId = id;
-            updateSidebar();
-            renderCanvas(); // updates selection outline
-
-            draggedElement = document.getElementById(id);
-            const elData = currentPresentation.slides[currentSlideIndex].elements.find(el => el.id === id);
-            
-            // Check if clicking resize handle
-            const rect = draggedElement.getBoundingClientRect();
-            const scale = draggedElement.parentElement.getBoundingClientRect().width / 960; // account for canvas scale
-            
-            // Simplified resize detection (bottom right corner)
-            if (e.clientX > rect.right - 15 && e.clientY > rect.bottom - 15) {
-                isResizing = true;
-            } else {
-                isDragging = true;
+        function positionGrip() {
+            const canvas = byId('main-canvas');
+            let grip = byId('resize-grip');
+            const node = selectedElementId && byId(selectedElementId);
+            if (!node) {
+                grip?.remove();
+                return;
             }
+            if (!grip) {
+                grip = document.createElement('div');
+                grip.id = 'resize-grip';
+                grip.onpointerdown = event => startDrag(event, selectedElement(), true);
+                canvas.appendChild(grip);
+            }
+            const size = parseFloat(canvas.style.getPropertyValue('--grip')) || 32;
+            const el = selectedElement();
+            grip.style.left = Math.min(960 - size, Math.max(0, el.x + el.width - size / 2)) + 'px';
+            grip.style.top = Math.min(540 - size, Math.max(0, el.y + el.height - size / 2)) + 'px';
+            grip.style.width = grip.style.height = size + 'px';
+        }
 
-            startX = e.clientX;
-            startY = e.clientY;
-            initialX = elData.x;
-            initialY = elData.y;
-            initialW = elData.width;
-            initialH = elData.height;
+        function selectedElement() {
+            return currentPresentation.slides[currentSlideIndex].elements.find(el => el.id === selectedElementId);
+        }
 
-            document.addEventListener('mousemove', onDrag);
-            document.addEventListener('mouseup', stopDrag);
+        function startDrag(e, el, resize = false) {
+            if (drag || !e.isPrimary || e.button !== 0 || e.target.isContentEditable) return;
+            const target = e.currentTarget;
+            const repeat = selectedElementId === el.id;
+            if (!repeat) {
+                byId('main-canvas').querySelector('.selected')?.classList.remove('selected');
+                selectedElementId = el.id;
+                target.classList.add('selected');
+                updateSidebar();
+                positionGrip();
+            }
+            drag = {
+                id:e.pointerId, startX:e.clientX, startY:e.clientY, el, resize, repeat,
+                x:el.x, y:el.y, width:el.width, height:el.height, moved:false
+            };
+            target.setPointerCapture(e.pointerId);
+            target.onpointermove = onDrag;
+            target.onlostpointercapture = stopDrag;
+            target.onpointerup = target.onpointercancel = stopDrag;
         }
 
         function onDrag(e) {
-            if (!isDragging && !isResizing) return;
-            
-            const scale = document.getElementById('main-canvas').getBoundingClientRect().width / 960;
-            const dx = (e.clientX - startX) / scale;
-            const dy = (e.clientY - startY) / scale;
-            
-            const elData = currentPresentation.slides[currentSlideIndex].elements.find(el => el.id === selectedElementId);
-
-            if (isDragging) {
-                elData.x = initialX + dx;
-                elData.y = initialY + dy;
-            } else if (isResizing) {
-                elData.width = Math.max(20, initialW + dx);
-                elData.height = Math.max(20, initialH + dy);
+            if (!drag || e.pointerId !== drag.id) return;
+            const scale = byId('main-canvas').getBoundingClientRect().width / 960;
+            const dx = e.clientX - drag.startX;
+            const dy = e.clientY - drag.startY;
+            if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+            drag.moved = true;
+            const el = drag.el;
+            const node = byId(el.id);
+            if (drag.resize) {
+                el.width = Math.max(20, Math.min(960 - el.x, drag.width + dx / scale));
+                el.height = Math.max(20, Math.min(540 - el.y, drag.height + dy / scale));
+                node.style.width = el.width + 'px';
+                node.style.height = el.height + 'px';
+                if (el.shapeType === 'triangle') {
+                    node.style.borderLeftWidth = node.style.borderRightWidth = el.width / 2 + 'px';
+                    node.style.borderBottomWidth = el.height + 'px';
+                }
+            } else {
+                el.x = Math.max(0, Math.min(960 - el.width, drag.x + dx / scale));
+                el.y = Math.max(0, Math.min(540 - el.height, drag.y + dy / scale));
+                node.style.left = el.x + 'px';
+                node.style.top = el.y + 'px';
             }
-            
-            renderCanvas();
+            positionGrip();
         }
 
-        function stopDrag() {
-            isDragging = false;
-            isResizing = false;
-            document.removeEventListener('mousemove', onDrag);
-            document.removeEventListener('mouseup', stopDrag);
-            saveState();
+        function stopDrag(e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            const {moved, repeat, resize, el} = drag;
+            drag = null;
+            if (moved) saveState();
+            else if (compact.matches && repeat && !resize && el.type === 'text' && e.type === 'pointerup') editText();
         }
 
         function switchTab(tab) {
@@ -784,6 +1257,9 @@
             const animEmpty = document.getElementById('anim-empty-state');
             const animControls = document.getElementById('anim-controls');
 
+            byId('remove-slide').hidden = currentPresentation.slides.length <= 1;
+            byId('style-label').textContent = selectedElementId ? 'Style' : 'Slide settings';
+            byId('edit-button').classList.toggle('hidden', selectedElement()?.type !== 'text');
             if (!selectedElementId) {
                 slideSettings.classList.remove('hidden');
                 elSettings.classList.add('hidden');
@@ -796,17 +1272,19 @@
                 slideSettings.classList.add('hidden');
                 elSettings.classList.remove('hidden');
                 
-                const el = slide.elements.find(e => e.id === selectedElementId);
+                const el = selectedElement();
+                el.style ??= {};
                 
                 document.getElementById('text-controls').classList.toggle('hidden', el.type !== 'text');
                 document.getElementById('shape-controls').classList.toggle('hidden', el.type === 'text'); // show for shape/image
 
                 if (el.type === 'text') {
+                    byId('text-editor').value = el.content;
                     document.getElementById('text-color').value = el.style.color || '#000000';
                     document.getElementById('font-size').value = parseInt(el.style.fontSize) || 24;
                 } else {
                     document.getElementById('element-bg-color').value = el.style.backgroundColor || '#cbd5e1';
-                    document.getElementById('element-opacity').value = el.style.opacity || 1;
+                    document.getElementById('element-opacity').value = el.style.opacity ?? 1;
                 }
 
                 animEmpty.classList.add('hidden');
@@ -818,7 +1296,6 @@
         function updateSlideBackground(color) {
             currentPresentation.slides[currentSlideIndex].bg = color;
             renderCanvas();
-            renderThumbnails();
             saveState();
         }
 
@@ -878,6 +1355,7 @@
 
         function deleteSelectedElement() {
             if (!selectedElementId) return;
+            closePanel();
             const slide = currentPresentation.slides[currentSlideIndex];
             slide.elements = slide.elements.filter(e => e.id !== selectedElementId);
             selectedElementId = null;
@@ -887,6 +1365,8 @@
         }
 
         function startPresentation() {
+            document.activeElement?.blur();
+            closePanel();
             isPresenting = true;
             document.getElementById('presentation-mode').classList.add('active');
             
@@ -908,20 +1388,38 @@
             renderPresentationSlide(currentSlideIndex);
         }
 
+        const show = byId('presentation-mode');
+        new ResizeObserver(() => {
+            if (isPresenting) scalePresentationCanvas();
+        }).observe(show);
+
         function scalePresentationCanvas() {
-            const canvas = document.getElementById('presentation-canvas');
-            if(!canvas) return;
-            
-            const winW = window.innerWidth;
-            const winH = window.innerHeight;
-            
-            // Presentation canvas is technically 1920x1080 internally, scale it to fit screen
-            const scaleX = winW / 1920;
-            const scaleY = winH / 1080;
-            const scale = Math.min(scaleX, scaleY);
-            
-            canvas.style.transform = `scale(${scale})`;
+            const style = getComputedStyle(show);
+            const width = show.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const height = show.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+            byId('stage').style.transform = `scale(${Math.min(width / 1920, height / 1080)})`;
         }
+
+        let gesture = null;
+        show.addEventListener('pointerdown', e => {
+            if (!e.isPrimary || e.button !== 0 || e.target.closest('button,#present-controls')) return;
+            if (!compact.matches && e.pointerType === 'mouse') return;
+            gesture = {id:e.pointerId, x:e.clientX, y:e.clientY};
+            show.setPointerCapture(e.pointerId);
+        });
+        show.addEventListener('lostpointercapture', e => {
+            if (gesture?.id === e.pointerId) gesture = null;
+        });
+        show.addEventListener('pointerup', e => {
+            if (!isPresenting || gesture?.id !== e.pointerId) return;
+            const dx = e.clientX - gesture.x;
+            const dy = e.clientY - gesture.y;
+            gesture = null;
+            if (Math.abs(dy) > Math.max(12, Math.abs(dx))) return;
+            const forward = Math.abs(dx) > 30 ? dx < 0 : e.clientX >= show.clientWidth / 2;
+            if (forward) nextSlideOrAnimate();
+            else prevSlide();
+        });
 
         function renderPresentationSlide(index) {
             const canvas = document.getElementById('presentation-canvas');
@@ -932,9 +1430,8 @@
             
             // Apply Transition
             if (slide.transition && slide.transition !== 'none') {
+                void canvas.offsetWidth;
                 canvas.classList.add(slide.transition);
-                // Remove class after animation to allow re-trigger
-                setTimeout(() => canvas.classList.remove(slide.transition), 500); 
             }
 
             canvas.style.backgroundColor = slide.bg;
@@ -973,8 +1470,9 @@
                         if(el.shapeType === 'circle') div.style.borderRadius = '50%';
                     }
                 } else if (el.type === 'text') {
-                    div.innerText = el.content;
+                    div.textContent = el.content;
                     div.style.whiteSpace = 'pre-wrap';
+                    div.style.overflowWrap = 'break-word';
                 } else if (el.type === 'image') {
                     const img = document.createElement('img');
                     img.src = el.src;
@@ -983,7 +1481,7 @@
                 }
 
                 // Handle Animations
-                if (el.anim) {
+                if (el.anim && el.anim !== 'none') {
                     div.classList.add('anim-hidden'); // Hide initially
                     animatableElements.push({ element: div, animClass: el.anim });
                 }
@@ -1023,6 +1521,7 @@
 
         function handlePresKeys(e) {
             if (!isPresenting) return;
+            if ([' ', 'Enter'].includes(e.key) && e.target.closest('button')) return;
             if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
                 nextSlideOrAnimate();
             } else if (e.key === 'ArrowLeft') {
@@ -1034,12 +1533,13 @@
 
         function exitPresentation(e) {
             if(e) e.stopPropagation();
+            gesture = null;
             isPresenting = false;
             document.getElementById('presentation-mode').classList.remove('active');
             window.removeEventListener('resize', scalePresentationCanvas);
             document.removeEventListener('keydown', handlePresKeys);
             
-            if (document.exitFullscreen) document.exitFullscreen().catch(err=>console.log(err));
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             
             // Re-render editor to reset layout
@@ -1048,7 +1548,7 @@
         }
 
         // Initialize on load
-        window.onload = initApp;
+        initApp();
     </script>
 </body>
 </html>
