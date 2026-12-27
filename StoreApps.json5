@@ -24,28 +24,28 @@
     id:'com.benjaminoriginals.flappy', name:'Flappy', developer:'Benjamin Originals', verified:true, category:'Games',
     tagline:'A bird, some pipes, and a lot of fun!',
     description:'Flappy is a simple yet addictive game where you control a bird and navigate it through a series of pipes. Tap or press space to flap and avoid the moving pipes to achieve the highest score possible! Cool features:\n- 6 difficulty levels\n- Record of most recent scores and best score for each difficulty\n- Endless gameplay\n- Responsive design for all devices\n- Smooth animations',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczPhqrLl5NILv25mZLSaReccb17yh_jNF3yHOvk1gA6fpqch5MpDkgD6zB8SFcOmDWJj6ZniupBmtl6rGWT7wQkDUtxSVtPMcDaEQdw4SG-twXGvDkhwgkAXRNtB4AMcgF2Sl9I0Smy-gnRgaVjq5mO2=w602-h546-c', color:'#0a84ff', price:'Free', age:'4+', version:'6.5', featured:true,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPhqrLl5NILv25mZLSaReccb17yh_jNF3yHOvk1gA6fpqch5MpDkgD6zB8SFcOmDWJj6ZniupBmtl6rGWT7wQkDUtxSVtPMcDaEQdw4SG-twXGvDkhwgkAXRNtB4AMcgF2Sl9I0Smy-gnRgaVjq5mO2=w602-h546-c', color:'#0a84ff', price:'Free', age:'4+', version:'6.5.1', featured:true,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Flappy.html', branch:'main'}
   },
   {
     id:'com.benjaminoriginals.benreminders', name:'BenReminders', developer:'Benjamin Originals', verified:true, category:'Utilities',
     tagline:'A simple, lightweight reminders app for BenOS.',
     description:'BenReminders is a simple, lightweight reminders app for BenOS. It allows you to create, edit, and delete reminders with ease. You can set due dates and times for your reminders, and the app will notify you when they are due. Perfect for keeping track of tasks and important events.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczPxpxvn0MclEh2bBOh2p99SHwzi3lRjb8pYuaWDC3xqkpc7BsgMvmE0I6DU3eOJeM4PfWxpzZ-GRsrF1HP-tcLg2ZHuIIUB4AKB4puB9zUPnFlShGuCj8sQXkHHdcDf_tR0mQYDNOoG_pyfXB-AraLr=w602-h546-c', color:'#9871ff', price:'Free', age:'All', version:'1.0', featured:false,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPxpxvn0MclEh2bBOh2p99SHwzi3lRjb8pYuaWDC3xqkpc7BsgMvmE0I6DU3eOJeM4PfWxpzZ-GRsrF1HP-tcLg2ZHuIIUB4AKB4puB9zUPnFlShGuCj8sQXkHHdcDf_tR0mQYDNOoG_pyfXB-AraLr=w602-h546-c', color:'#9871ff', price:'Free', age:'All', version:'1.0.1', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenReminders.html', branch:'main'}
   },
   {
     id:'com.benjaminoriginals.bentertainment', name:'Bentertainment', developer:'Benjamin Originals', verified:true, category:'Entertainment',
     tagline:'The best of Benjamin Originals, in one app.',
     description:'Bentertainment, the merging of Benjamin Originals and entertainment. Genius name, we know. Bentertainment is the home for everything you know and love about Benjamin Originals, with a bit of extra stuff (yeah, we got exclusive content here!). Not just that, Bentertainment has no built-in ads, sponsored rows, or any junk of that sorts.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczO5AXaffvmY-6b0fpWjigR5iOUrCVdDlybV-SubT_wHBTwWBN-x_n2FnUMVnV4SAc641iySUnUj6Y576T9jIMXOS4DFAiTpP8xf4qMSGBX1FiQmblnhHS_MgCIKTStb3G-fUDjrv-RjSZMmH2J3Ejv7=w512-h512-c', color:'#2986cc', price:'Free', age:'12+', version:'0.1', featured:false,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczO5AXaffvmY-6b0fpWjigR5iOUrCVdDlybV-SubT_wHBTwWBN-x_n2FnUMVnV4SAc641iySUnUj6Y576T9jIMXOS4DFAiTpP8xf4qMSGBX1FiQmblnhHS_MgCIKTStb3G-fUDjrv-RjSZMmH2J3Ejv7=w512-h512-c', color:'#2986cc', price:'Free', age:'12+', version:'0.1.1', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Bentertainment.html', branch:'main'}
   },
   {
   id:'com.claude.folio', name:'Folio', developer:'Claude', verified:true, category:'Productivity',
   tagline:'Docs, Sheets and Slides in one app',
   description:'Folio is a full workspace suite in one app: documents, spreadsheets and presentations that share one file list, one search and one place to back up.\n\nDocs: headings, lists, checklists, tables, images, links, find and replace, and an outline that follows along as you write.\n\nSheets: around 100 formulas with autocomplete, number formats, colors, freeze panes, sorting, a fill handle and several sheets per file.\n\nSlides: 7 themes, 7 layouts, shapes, images, snap guides, speaker notes and a full-screen present mode.\n\nStart from a template like a monthly budget or a pitch deck, import Markdown, text, HTML or CSV, and export to HTML, CSV, Markdown or PDF. Everything saves on your device as you type, works offline, and follows the BenOS light and dark theme. Folio keeps an eye on your 2 MB of space and backs up all your files in one tap.',
-  icon:'https://lh3.googleusercontent.com/pw/AP1GczNuz5E0HI9X5g0MVOu0f6QBZ8rkQF0GLrzalXo5mycCY663dkVqG0GzlMaSN385h0Xz20fZ83pNYu_QkFtB0SLmM5J9gESAple018v93vVoDj1t8SlaYQCnBondbabRuonGE35r4RG7q56XIcu-BVzj=w512-h512-c', color:'#6E56CF', price:'Free', age:'4+', version:'1.0', featured:false,
+  icon:'https://lh3.googleusercontent.com/pw/AP1GczNuz5E0HI9X5g0MVOu0f6QBZ8rkQF0GLrzalXo5mycCY663dkVqG0GzlMaSN385h0Xz20fZ83pNYu_QkFtB0SLmM5J9gESAple018v93vVoDj1t8SlaYQCnBondbabRuonGE35r4RG7q56XIcu-BVzj=w512-h512-c', color:'#6E56CF', price:'Free', age:'4+', version:'1.0.1', featured:false,
   github: { repo: 'BenjaminOriginals/BenOS-Genesis-Apps', path: 'Folio.html', branch: 'main' }
   },
   {
@@ -53,13 +53,13 @@
     tagline:'Deep work in calm, timed sessions.',
     description:'Focus Timer helps you do your best work in short, focused sessions.\n\nPick Focus, Short Break or Long Break and press Start. A glowing ring counts down while you work, and a soft chime tells you when it\'s time for a break. Name what you\'re working on, and Focus Timer remembers your recent tasks.\n\nMix focus sounds like rain, ocean, a fireplace or brown noise to block out the room. They fade in when you focus and out on your break.\n\nStats show your focus time over 7 days, 30 days or 12 months, with a year heatmap, your best hours and days, your top tasks and your streak. History keeps every session for a year, and you can search it, rename sessions or log time you forgot to track.\n\nWhat\'s new in 2.0: a smoother ring and animations, 10 focus sounds, full stats and history, Zen mode, new chime tones and a phone layout. Your sessions and streak from 1.0 come with you.\n\nEverything stays on your device, works offline, and follows the BenOS light and dark theme.',
     icon:'https://lh3.googleusercontent.com/pw/AP1GczMoe2IfLexkV882NNvWRmDkz-qCo2IZRzkDlwTj0kuVKW3fw0QqgYE7eLv4ZJJRhiGgHlGAe6BxUiLW6THJcXp_XB3O4rqeLGAdzu3HbjhscfcCF4JXH4nN3SRQbeu-2qo9ahNTjbKZyADbg5NFRtNY=w512-h512-c', color:'#F2602F', price:'Free', age:'All', version:'2.0', featured:false,
-    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'FocusTimer.html', branch:'main'}
+    github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Focus Timer.html', branch:'main'}
   },
   {
     id:'com.saturn64.cookie-tap-simulator', name:'Cookie Tap Simulator', developer:'Saturn 64', verified:false, category:'Games',
     tagline:'Simple but addictive.',
     description:'Welcome to your new favorite time-waster. Cookie Tap Simulator is a chill little clicker where you just smash a gloriously over-the-top, totally-not-copyrighted epic cookie to rack up as many sweet treats as humanly possible.\nwhats going on in the game:epic tapping: keep clicking that glowing cookie to watch your score shoot up. every single tap counts.\nthe upgrade shop: why do all the heavy lifting yourself?\n\n⚡ EXTRA FINGER: buffs your click power so every tap hits harder.\n\n👵 GRANDMA: hire some grandmas to bake cookies for you in the background automatically every second.\n\nwhether youre trying to kill five minutes or just zone out for a while, grab a snack and start clicking.',
-    icon:null, color:'#b55a0b', price:'Free', age:'All', version:'1.0', featured:false,
+    icon:null, color:'#b55a0b', price:'Free', age:'All', version:'1.0.1', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'CookieTapSimulatorV1 - Глеб Гудыно.html', branch:'main'}
   },
   {
@@ -73,7 +73,7 @@
     id:'com.benjaminoriginals.benexport', name:'BenExport', developer:'Benjamin Originals', verified:true, category:'Utilities',
     tagline:'Easily export what you love.',
     description:'BenExport is a simple app that allows you to easily export your data from BenOS to your main harddrive or other important locations. It supports multiple formats and provides a seamless export experience. You can export your files as individual files or one ZIP file.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczPoU981c8ej_WMcLCmSy_tMgZOcNPzT7b4Qc2Fr3T5EUw9bKY3s_KMjuEz19yoy3JXZcGYztDeggc6I97KXRIlIXlZ1BziSGbUWp8_qGGN6oLqGEXhEXJ4LhY04Jgi3s4PLL8eTPrUVF0qzkNxtuY16=w602-h546-c', color:'#82ff3d', price:'Free', age:'All', version:'2.0', featured:false,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczPoU981c8ej_WMcLCmSy_tMgZOcNPzT7b4Qc2Fr3T5EUw9bKY3s_KMjuEz19yoy3JXZcGYztDeggc6I97KXRIlIXlZ1BziSGbUWp8_qGGN6oLqGEXhEXJ4LhY04Jgi3s4PLL8eTPrUVF0qzkNxtuY16=w602-h546-c', color:'#82ff3d', price:'Free', age:'All', version:'2.1', featured:false,
     permissions:['files'],   // reads a copy of your files (asked once, verified apps only; see launchHTMLApp)
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'BenExport.html', branch:'main'}
   },
@@ -81,7 +81,7 @@
     id:'com.claude.units', name:'Units', developer:'Claude', verified:true, category:'Utilities', 
     tagline:'Convert anything in a tap. 150+ units, or just type 10 km to mi.', 
     description:'Units is a fast, friendly unit converter. Pick a category, choose two units and type in either box: the other side updates as you type. Every other unit in the category is listed below, each ready to copy.\n\nIn a hurry? Type a whole conversion into search, like 10 km to mi or 350 f in c, and the answer appears right there. Both boxes do math too, so 5*12 or 1 1/2 just work.\n\nCool features:\n- 15 categories and 153 units\n- Two-way conversion as you type\n- Quick answers in search\n- Math and fractions in the boxes\n- Favorites and recent conversions\n- Exact factors (an inch is exactly 2.54 cm)\n- Fuel economy and number base (binary, hex and more)\n- Decimals and thousands separator settings\n- Keyboard shortcuts\n- Works offline, in light and dark mode', 
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczOJeSdfaHuQTXk5Q50YMwMdwwG6aqYjuJcNknk6wLnUNZWksU2pSBURZscM8rE1FneQOfpr81QkBWB_XGo3FCPU1Kl1DvuDT9TYGvLudPsRvhbXFQe65RMsWw7flrjNKNHwDCTir9YdViGoDI5JH4ue=w512-h512-c', color:'#0FA38A', price:'Free', age:'4+', version:'1.0', featured:false, 
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczOJeSdfaHuQTXk5Q50YMwMdwwG6aqYjuJcNknk6wLnUNZWksU2pSBURZscM8rE1FneQOfpr81QkBWB_XGo3FCPU1Kl1DvuDT9TYGvLudPsRvhbXFQe65RMsWw7flrjNKNHwDCTir9YdViGoDI5JH4ue=w512-h512-c', color:'#0FA38A', price:'Free', age:'4+', version:'1.0.1', featured:false, 
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Units.html', branch:'main'} 
   },
   {
@@ -95,7 +95,7 @@
     id:'com.benjaminoriginals.simple-present', name:'Simple Present', developer:'Benjamin Originals', verified:true, category:'Productivity',
     tagline:'Sleek presentations. Built in minutes, mastered in seconds.',
     description:'A free and easy to use presentation app that allows you to create and share presentations quickly. It supports text, images, and basic animations. Perfect for students, teachers, and professionals who need to make presentations on the fly.',
-    icon:'https://lh3.googleusercontent.com/pw/AP1GczO-v6F9qXniz29hUG72EYeRhXEP_15NLZlkivUdRdLX0PKuPZv7ocONqNWp1FSqL0gkbcw0cde1VrYjYdL_7iX7nnxs5UIjXVpfuHm4YJ0cJFJnl9bS34X3NCgZqpBw3pTWucaAz8pXKONCMBg60Z-O=w602-h546-c', color:'#e7e7e7', price:'Free', age:'All', version:'1.0', featured:false,
+    icon:'https://lh3.googleusercontent.com/pw/AP1GczO-v6F9qXniz29hUG72EYeRhXEP_15NLZlkivUdRdLX0PKuPZv7ocONqNWp1FSqL0gkbcw0cde1VrYjYdL_7iX7nnxs5UIjXVpfuHm4YJ0cJFJnl9bS34X3NCgZqpBw3pTWucaAz8pXKONCMBg60Z-O=w602-h546-c', color:'#e7e7e7', price:'Free', age:'All', version:'1.1', featured:false,
     github:{repo:'BenjaminOriginals/BenOS-Genesis-Apps', path:'Simple Present.html', branch:'main'}
   },
 ]
