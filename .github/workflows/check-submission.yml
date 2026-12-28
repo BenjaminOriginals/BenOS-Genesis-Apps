@@ -1,0 +1,30 @@
+name: Check community submission
+on: pull_request_target
+permissions:
+  contents: read
+
+jobs:
+  check:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check submitted Git objects
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          git fetch origin "pull/$PR/head"
+          HEAD_SHA=$(git rev-parse --verify FETCH_HEAD)
+          test "$HEAD_SHA" = "$EXPECTED"
+          node tools/check.js --pr --base "$BASE" --head "$HEAD_SHA" --author "$AUTHOR" --author-id "$AUTHOR_ID"
