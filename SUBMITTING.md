@@ -25,24 +25,68 @@ Store app. (The Demo does not run apps, so use an account.)
 
 **With a GitHub account** (you don't need to know Git):
 
-1. Pick an id such as `org.example.notes`. Lowercase letters, numbers and hyphens,
-   at least three parts and up to 80 characters. It can never change.
-2. On your computer, make a folder named exactly like the id, containing:
-   - `app.html`: your app (up to 1,500,000 bytes)
-   - `app.json5`: your listing (up to 10,000 bytes, including comments)
-   - `icon.png`: optional, 64 to 2048 px, up to 300 KB
-3. Press **Fork** at the top of this repository. That makes your own copy.
-4. In your copy, open the `community` folder, choose **Add file → Upload files**, drag your
-   folder in and press **Commit changes**.
-5. Press **Contribute → Open pull request**. An automatic check reads your files and tells
-   you what to fix, if anything. On your first pull request, the check may wait until the
-   maintainer approves it.
-6. The maintainer reviews the app. Once it is merged, it appears in the Store.
-   No BenOS update is needed.
+### Step 1: Make up your app's id
+
+**You invent it yourself. There is nothing to sign up for and nowhere to register it.**
+It is only a unique name for your app, written like this:
+
+```
+com.yourname.yourapp
+```
+
+For example, Alex Kim's notes app could be `com.alexkim.notes`.
+No company? Use your own name or a nickname. Use lowercase letters, numbers and hyphens,
+with no spaces, at least three parts and up to 80 characters. It can never change.
+
+You write it in two places, spelled exactly the same: **the name of your folder** (next step)
+and the `id:` line inside `app.json5`.
+
+### Step 2: Make your folder
+
+On your computer, make a new folder and name it your id. Put these files in it:
+
+```
+com.alexkim.notes/
+  app.html     your app (up to 1,500,000 bytes)
+  app.json5    your app's name and description (up to 10,000 bytes, including comments)
+  icon.png     optional, 64 to 2048 px, up to 300 KB
+```
+
+To get a starting `app.json5`, open [the template one](community/_template/app.json5),
+press the **Download raw file** button, then fill it in
+(see [Fill in your listing](#fill-in-your-listing)).
+
+### Step 3: Make your own copy
+
+Press **Fork** at the top of this repository, then **Create fork**.
+
+### Step 4: Upload your folder
+
+In **your copy**, click the folder named `community` in the list of files.
+(It is a folder, not GitHub's "Community" page.) Then choose **Add file → Upload files**,
+drag your whole folder in and press **Commit changes**.
+
+Can't find it? Go straight there with this address, using your GitHub username:
+
+```
+https://github.com/YOUR-USERNAME/BenOS-Genesis-Apps/upload/main/community
+```
+
+**Only practicing?** Stop here. Your copy is yours, and nothing in it appears in BenOS.
+
+### Step 5: Send it to us
+
+Press **Contribute → Open pull request**. An automatic check reads your files and tells
+you what to fix, if anything. On your first pull request, the check may wait until the
+maintainer approves it.
+
+Nothing appears in BenOS yet. The maintainer reviews your app first, and it only goes
+into the Store if they accept it. Then no BenOS update is needed.
+If it is just a test, put **TEST** in the pull request's title and it will not be accepted.
 
 ## Fill in your listing
 
-Copy `community/_template/` to `community/org.example.notes/` and use your own id.
+Your `app.json5` starts from the template.
 Replace every example, including the tagline and description.
 
 - `name` and `developer` are 2–40 characters each. José and Иван are fine.

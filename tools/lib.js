@@ -349,7 +349,7 @@ function directories() {
   const root = fs.lstatSync('community', {throwIfNoEntry:false});
   if (!root) return [];
   if (!root.isDirectory()) throw Error('Expected community directory');
-  return fs.readdirSync('community').filter(name => name !== '_template' && name !== '.DS_Store').sort();
+  return fs.readdirSync('community').filter(name => !['_template', '.DS_Store', 'README.md'].includes(name)).sort();
 }
 
 function workingFiles(id) {
